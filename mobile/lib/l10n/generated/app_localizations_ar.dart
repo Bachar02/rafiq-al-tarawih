@@ -1949,4 +1949,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupRestored => 'تمت استعادة النسخة الاحتياطية';
+
+  @override
+  String runCelebration(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم متتالٍ. واصل!',
+      many: '$count يومًا متتاليًا. واصل!',
+      few: '$count أيام متتالية. واصل!',
+      two: 'يومان متتاليان. واصل!',
+      one: 'يوم واحد متتالٍ. واصل!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmNumber(int number) {
+    return 'ختمتك رقم $number';
+  }
+
+  @override
+  String get khatmStartAnother => 'ابدأ ختمة أخرى';
+
+  @override
+  String khatmFinishedCount(int count) {
+    return 'الختمات المكتملة · $count';
+  }
+
+  @override
+  String get khatmsCompleted => 'الختمات المكتملة';
+
+  @override
+  String get khatmsCompletedDetail => 'قراءتك أنت، بخطة الختمة';
 }

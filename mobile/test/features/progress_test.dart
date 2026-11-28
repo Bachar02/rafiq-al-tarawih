@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq/app/app.dart';
+import 'package:rafiq/app/components/settings_group.dart';
 import 'package:rafiq/app/providers.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/features/progress/progress_screen.dart';
@@ -78,6 +81,81 @@ void main() {
       await tapNav(tester, 'Bookmarks');
       expect(find.text('Read a page today to start.'), findsOneWidget);
       expect(find.text('No days read yet this year'), findsOneWidget);
+    });
+
+    testWidgets('no khatm yet: no count, not a zero', (tester) async {
+      await launch(tester, history);
+      await openReading(tester);
+      expect(find.text('Khatms completed'), findsNothing);
+    });
+
+    testWidgets('khatms completed are counted, and the count opens the planner', (tester) async {
+      await launch(tester, {
+        ...history,
+        PrefsReadingStore.khatmKey: '{"v":1,"finished":[{"start":"2026-06-01","done":"2026-07-01"},'
+            '{"start":"2026-09-01","done":"2026-10-01"}]}',
+      });
+      await openReading(tester);
+      await tester.ensureVisible(find.text('Khatms completed'));
+      await settle(tester);
+      expect(find.text('Your own reading, with the khatm planner'), findsOneWidget);
+      final row = find.ancestor(of: find.text('Khatms completed'), matching: find.byType(RubricRow));
+      expect(find.descendant(of: row, matching: find.text('2')), findsOneWidget);
+      await tester.tap(find.text('Khatms completed'));
+      await settle(tester);
+      expect(find.text('Finished khatms · 2'.toUpperCase()), findsOneWidget);
+    });
+  });
+
+  group('compliments', () {
+    testWidgets('a third day in a row is said with the pages counted, once', (tester) async {
+      await launch(tester, {...history, 'reading_pending.v1': '{"v":1,"days":{"2026-11-04":[10,11]}}'});
+      await tester.tap(find.text('Count 2 pages'));
+      await settle(tester);
+      expect(find.text('2 pages counted\n3 days in a row. Keep going!'), findsOneWidget);
+      expect(h.prefs.getString('celebrated.v1'), contains('run:3:2026-11-02'));
+
+      // More reading the same day: counted, and nothing said again.
+      await tester.pump(const Duration(seconds: 5));
+      await settle(tester);
+      final c = container(tester);
+      expect(await c.read(celebrationsProvider).take(), isEmpty);
+    });
+
+    testWidgets('updating with a 40-day run and a khatm of yesterday: counting today says neither', (tester) async {
+      final days = {
+        for (var d = DateTime(2026, 9, 26); d.isBefore(DateTime(2026, 11, 4)); d = DateTime(d.year, d.month, d.day + 1))
+          ReadingLog.dayKey(d): [d.day],
+      };
+      await launch(tester, {
+        PrefsReadingStore.logKey: jsonEncode({'v': 1, 'days': days}),
+        PrefsReadingStore.khatmKey: '{"v":1,"finished":[{"start":"2026-10-05","done":"2026-11-03"}]}',
+        'reading_pending.v1': '{"v":1,"days":{"2026-11-04":[10,11]}}',
+      });
+      await tester.tap(find.text('Count 2 pages'));
+      await settle(tester);
+      expect(find.text('2 pages counted'), findsOneWidget, reason: 'the pages, and nothing about the past');
+      expect(find.textContaining('in a row. Keep going'), findsNothing);
+      expect(find.text('Khatm complete'), findsNothing);
+      expect(h.prefs.getString('celebrated.v1'), allOf(contains('run:30:2026-09-26'), contains('khatm:')));
+    });
+
+    testWidgets('pages set aside are not celebrated', (tester) async {
+      await launch(tester, {...history, 'reading_pending.v1': '{"v":1,"days":{"2026-11-04":[10,11]}}'});
+      await tester.tap(find.text('Don’t count these'));
+      await settle(tester);
+      expect(find.textContaining('in a row. Keep going'), findsNothing);
+      expect(h.prefs.getString('celebrated.v1'), '{"v":1,"ids":[]}', reason: 'started, nothing celebrated');
+    });
+
+    testWidgets('two days: nothing to say yet', (tester) async {
+      await launch(tester, {
+        'reading_log.v1': '{"v":1,"days":{"2026-11-03":[4]}}',
+        'reading_pending.v1': '{"v":1,"days":{"2026-11-04":[10]}}',
+      });
+      await tester.tap(find.text('Count 1 page'));
+      await settle(tester);
+      expect(find.text('1 page counted'), findsOneWidget);
     });
 
     testWidgets('pages waiting for review count today, as in the reader bar', (tester) async {

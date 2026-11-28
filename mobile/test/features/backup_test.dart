@@ -7,6 +7,7 @@ import 'package:rafiq/app/app.dart';
 import 'package:rafiq/app/app_scope.dart';
 import 'package:rafiq/app/providers.dart';
 import 'package:rafiq/data/backup.dart';
+import 'package:rafiq/data/milestones.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/features/reader/reader_screen.dart';
 import 'package:rafiq/features/settings/settings_screen.dart';
@@ -75,7 +76,11 @@ void main() {
     expect(find.textContaining('Everything Rafiq holds on this phone is replaced'), findsOneWidget);
     await tester.tap(find.text('Restore'));
     await tester.pumpAndSettle();
-    expect(stored(), values);
+    // Exactly the backup's values; then the app, opened again on a backup
+    // made before celebrations, records that it starts them with nothing
+    // celebrated: what the backup had reached is history (PLAN.md §42).
+    expect({...stored()}..remove(CelebrationStore.key), values);
+    expect(stored()[CelebrationStore.key], '{"v":1,"ids":[]}');
     expect(find.byType(SettingsScreen), findsNothing, reason: 'the app opened again');
     expect(find.text('Backup restored'), findsOneWidget);
     final container = ProviderScope.containerOf(tester.element(find.byType(ReaderScreen)));

@@ -3134,6 +3134,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup restored'**
   String get backupRestored;
+
+  /// Said once when a run of days with counted reading reaches 3, 7, 14, 30, 60, 100 or 365 days, after the pages counted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day in a row. Keep going!} other{{count} days in a row. Keep going!}}'**
+  String runCelebration(int count);
+
+  /// In the khatm celebration: how many khatms the planner has kept, this one included.
+  ///
+  /// In en, this message translates to:
+  /// **'Your khatm number {number}'**
+  String khatmNumber(int number);
+
+  /// No description provided for @khatmStartAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Start another khatm'**
+  String get khatmStartAnother;
+
+  /// No description provided for @khatmFinishedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished khatms · {count}'**
+  String khatmFinishedCount(int count);
+
+  /// No description provided for @khatmsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatms completed'**
+  String get khatmsCompleted;
+
+  /// No description provided for @khatmsCompletedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own reading, with the khatm planner'**
+  String get khatmsCompletedDetail;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

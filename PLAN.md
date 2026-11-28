@@ -1341,3 +1341,52 @@ The owner asked for:
 **Not verified:** on a phone (the Save to and Open screens), goldens: the More screen gained a row (`more.png` needs `mobile/tool/goldens.sh update`), and the Settings screenshots may show the new group.
 
 **For native review:** the duas' meanings, transliterations and notes, like the adhkar's.
+
+## 42. Encouragement, reminders by day, the day planner, size and battery (planned 2026-11-28)
+
+The owner asked for: a day planner around the prayer times; encouraging notes; notifications that depend on the day (Al-Kahf on Friday); random reminders; compliments for consistency; a celebration and a count of completed khatms; a smaller app; less battery.
+
+**The owner's decisions:**
+1. Random reminders use neutral wording ("An ayah for you today", "A moment for reflection"). A notification is never presented as a divine sign.
+2. Encouraging notifications: at most 2–3 a day, each kind with its own setting.
+3. Planned khatms and Taraweeh khatms are counted separately, and the screen says which is which.
+4. The speech model may move to an on-demand Play asset pack, on condition that sideloaded builds keep a working fallback.
+5. The day planner is wanted; reliability first, even if that means after the Ramadan release.
+6. Every ayah, hadith and dua in a reminder or a celebration has a verified reference. No religious quotation is written for the app: ayahs are shown from the app's Quran text (Tanzil) and their meaning from the bundled QuranEnc translations, unchanged; anything else waits for a source the owner approves.
+7. Size and battery: a baseline first, then a measured before and after for each change. No change without a measured gain and the regression tests.
+
+**The shared foundations** (each feature is a client, none has its own scheduler):
+- **F1. One notification planner.** Each feature proposes notifications (`NotificationSource`); one policy applies the daily cap, quiet hours, the space around an adhan and Taraweeh, removes duplicates, gives ids from one registry, and keeps the total of pending alarms under budget (Samsung allows about 500 per app; the adhan alone can hold about 240). Only the adhan (and a task the user timed exactly) uses exact alarms.
+- **F2. The day calendar** (`lib/core/calendar/`): Hijri date (Umm al-Qura, with a ±1–2 day adjustment) and a `DayContext` (weekday, Hijri date, prayer times, Jumuah, Ramadan, the last ten nights).
+- **F3. Milestones from the data.** What was reached is a pure function of the reading log and the khatm book (later the Taraweeh ledger); only the ids already celebrated are stored. Nothing to drift, and a restored backup is right at once.
+- **F4. Content catalogs** (`assets/nudges/`): text in 3 languages and the reference of every quotation, checked by tests like the duas.
+
+**Phases:** A (khatm celebration and count, streak compliments, small measured size wins) → B (F1, the three existing syncs moved onto it, dhikr alarm inexact) → C (F2, notes by day, encouraging notes, F4) → D (random reflections, from the native dhikr shuffle-bag) → E (the day planner). Beside them: the model as an asset pack, and a battery baseline on the Galaxy A16 before any battery change.
+
+### 42.1 Phase A checklist
+
+Size baseline (2026-11-28, HEAD 439df64, `flutter build apk --release --split-per-abi --target-platform android-arm64`): **94,412,304 bytes**. Without `--split-per-abi` the APK is 144,550,171 bytes even for one target platform: sherpa-onnx brings its native libraries for every ABI (armeabi-v7a +18 MB, x86_64 +30 MB). Play's AAB delivery splits by ABI anyway; sideloaded builds must use `--split-per-abi`.
+
+- [x] A0. Baselines: the size above; the whole test suite on the untouched HEAD: 740 pass, 52 goldens skipped without Docker.
+- [x] A1. `lib/data/milestones.dart`, pure: the milestones reached on a day (a run of counted reading days reaching 3, 7, 14, 30, 60, 100, 365 days, then every year; a khatm completed that day), each with a stable id. Counted reading only: pages still waiting for review are not celebrated (they may never be counted). Unit tests with a fixed clock.
+- [x] A2. `CelebrationStore` (`celebrated.v1`): the ids already celebrated, the latest kept. Saved before shown; unreadable means none celebrated (at worst today's milestone is said once more). Part of the backup with no change (every key is).
+- [x] A3. One place that shows them: after the reading review has counted pages, and after the page map marks pages. A run: in the "pages counted" snackbar ("5 pages counted · 7 days in a row"). A khatm: a sheet (its number, how long it took, Fatir 35:29–30 from the app's Quran text with the chosen translation unchanged and named, Start a new khatm). It replaces the reader's "Khatm complete" snackbar, which only showed when the last page was counted from the reader. Never in Taraweeh mode (no review happens there).
+- [x] A4. The count: "Finished khatms" says how many; the Reading screen lists the khatms read with the planner (only once there is one: no zeros). Taraweeh khatms get their own line once their definition is decided (A8).
+- [x] A5. Strings in English, French and Arabic, the l10n tests, the accessibility tests.
+- [x] A6. Size, measured one change at a time (arm64, `--split-per-abi`, bytes; each build alone: a `flutter test` run during a build regenerates the plugin registrant with dev plugins and breaks it):
+
+  | Build | APK | Against the one before | What changed inside |
+  |---|---|---|---|
+  | Baseline, HEAD 439df64 | 94,412,304 | | |
+  | M1: Phase A, without `cupertino_icons` | 94,295,834 | −116,470 (−0.12%) | `CupertinoIcons.ttf` gone (115,944 compressed); `libapp.so` unchanged to the byte (Phase A's code fits in the page padding) |
+  | M3: M1 + `--split-debug-info` | 92,985,114 | −1,310,720 (−1.39%) | `libapp.so` 9.18 → 7.86 MB; 4.4 MB of symbols kept aside |
+  | M2: M1 + `--split-debug-info --obfuscate` | 92,788,506 | −196,608 more than M3 | `libapp.so` |
+
+  **Adopted:** dropping `cupertino_icons`; `--split-debug-info` for every release build (the Dart code behaves the same; only crash stack traces need the symbols, so each release's symbols folder is kept with it, never in git). **Release build:** `flutter build appbundle --release --split-debug-info=<kept folder>` for Play, `flutter build apk --release --split-per-abi --split-debug-info=<kept folder>` for sideloading. **Total:** −1,427,190 bytes (−1.51%) against the baseline.
+
+  **Not adopted:** `--obfuscate`: 0.2% more, and it renames Dart names (the settings store enum names; Dart keeps those constant, but only a release build on a phone can prove it). Worth it only with a device test, and not for 0.2%. **Deferred:** subsetting Amiri: both files are 491 KB compressed in the APK, so at most a few hundred KB (under 0.5%); it needs `fonttools` (a download: the owner's approval first) and the goldens to check every Arabic block.
+- [x] A6b. History is never celebrated (the owner's check before committing). No readable `celebrated.v1` means this version's first launch, a restored backup made before it, or a damaged record: at launch, before any reading can be counted, everything already reached is marked celebrated without a word (`Celebrations.start`, queued before every `take`). Without it, a user updating with an ongoing 40-day run would have been told "40 days in a row" on the first count. Proved by: a 40-day run and yesterday's khatm at the first launch (nothing handed out, both ids recorded), through the app (counting today says only the pages), a take asked during the start, a new user's first 3-day run still said, the next threshold of a run that was history (60 after 30) still said, a record already there left alone, and a restore (the stored values are the backup's exactly, then the start record). Runs that ended and khatms older than a week were already excluded by `milestonesOn`.
+- [x] A7. 773 tests pass (53 goldens skipped on Windows; was 766 before A6b), `flutter analyze` clean; goldens in Docker: 56 pass. Re-rendered: `khatm_active.png` (the count in the group label), `more.png` (the Duas row of §41, left over), and a new `khatm_celebration.png`. New tests: milestones and their store (16), the celebration from the review, from the page map, and in Arabic (3, replacing "said once"), the count and the compliments on the Reading screen (5), accessibility in both themes and at 200% (3).
+- [ ] A8. **Decided by the owner (2026-11-28):** when the Taraweeh progress reaches the last juz, ask once after the night whether the imam completed the khatm; a confirmed completion is saved permanently (its own record: the ledger keeps only 60 nights) and counted on its own line, apart from the planner's khatms. No count from recognition alone. To build after the Phase A commit has been reviewed.
+
+**Not verified:** on a phone (the sheet over the reader and the Khatm screen; a release build with `--split-debug-info`). **For native review:** the new French and Arabic strings. **Kept by the owner:** Fatir 35:29–30 for the khatm celebration (the text and its meaning come from the app's own files, unchanged).

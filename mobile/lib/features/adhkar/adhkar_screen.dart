@@ -254,7 +254,7 @@ class DhikrCard extends ConsumerWidget {
                   Text(meaning, style: RubricText.label.copyWith(color: c.inkSecondary)),
                 ],
                 for (final passage in dhikr.passages)
-                  _Passage(passage: passage, fontSize: fontSize, color: ink, scale: scale),
+                  QuranPassageText(passage: passage, fontSize: fontSize, color: ink, scale: scale),
                 if (note != null) ...[
                   const SizedBox(height: RubricSpace.s2),
                   Text(note, style: RubricText.caption.copyWith(color: c.ink)),
@@ -298,9 +298,10 @@ class DhikrCard extends ConsumerWidget {
 }
 
 /// Ayahs inside a dhikr: the surah's name, its basmala for a whole surah,
-/// then the text with its end markers, from the app's Quran text.
-class _Passage extends ConsumerWidget {
-  const _Passage({required this.passage, required this.fontSize, required this.color, required this.scale});
+/// then the text with its end markers, from the app's Quran text. Also the
+/// ayahs of the khatm celebration.
+class QuranPassageText extends ConsumerWidget {
+  const QuranPassageText({super.key, required this.passage, required this.fontSize, required this.color, required this.scale});
 
   final QuranPassage passage;
   final double fontSize;

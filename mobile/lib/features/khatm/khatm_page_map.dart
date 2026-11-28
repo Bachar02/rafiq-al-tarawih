@@ -8,6 +8,7 @@ import '../../app/theme.dart';
 import '../../data/khatm.dart';
 import '../../data/quran.dart';
 import '../../l10n/l10n.dart';
+import '../progress/celebrations.dart';
 
 /// The pages of each juz, as a printed mushaf lists them: from the page the
 /// juz starts on to the page before the next juz starts (juz 3: pages 42 to
@@ -133,9 +134,21 @@ class _JuzSheet extends ConsumerStatefulWidget {
 class _JuzSheetState extends ConsumerState<_JuzSheet> {
   String? _error;
 
+  /// This sheet closed itself (the khatm was completed): the plan's end
+  /// must not close whatever opens next.
+  bool _closed = false;
+
   Future<void> _set(Iterable<int> pages, bool read) async {
+    final navigator = Navigator.of(context);
+    final celebrations = ref.read(celebrationsProvider);
     final ok = await ref.read(khatmProvider.notifier).setRead(pages, read: read);
-    if (mounted) setState(() => _error = ok ? null : context.l10n.khatmSaveFailed);
+    if (!mounted) return;
+    setState(() => _error = ok ? null : context.l10n.khatmSaveFailed);
+    if (!ok || ref.read(khatmProvider).active != null) return;
+    // The last page completed the khatm: close, then celebrate it.
+    _closed = true;
+    navigator.pop();
+    await celebrateKhatms(navigator, await celebrations.take(), onKhatmScreen: true);
   }
 
   @override
@@ -146,7 +159,7 @@ class _JuzSheetState extends ConsumerState<_JuzSheet> {
     if (plan == null) {
       // The last page completed the khatm (or it was stopped): nothing to mark.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).maybePop();
+        if (mounted && !_closed) Navigator.of(context).maybePop();
       });
       return const SizedBox.shrink();
     }

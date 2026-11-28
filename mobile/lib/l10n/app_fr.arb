@@ -506,5 +506,11 @@
   "backupRestoreAsk": "Restaurer la sauvegarde du {date} ?",
   "backupRestoreWarning": "Tout ce que Rafiq contient sur ce téléphone est remplacé par la sauvegarde : signets, notes, khatm, historique de lecture et réglages.",
   "backupRestoreConfirm": "Restaurer",
-  "backupRestored": "Sauvegarde restaurée"
+  "backupRestored": "Sauvegarde restaurée",
+  "runCelebration": "{count, plural, =1{1 jour d’affilée. Continuez !} other{{count} jours d’affilée. Continuez !}}",
+  "khatmNumber": "Votre khatm n° {number}",
+  "khatmStartAnother": "Commencer une autre khatm",
+  "khatmFinishedCount": "Khatms terminées · {count}",
+  "khatmsCompleted": "Khatms terminées",
+  "khatmsCompletedDetail": "Votre propre lecture, avec le plan de khatm"
 }

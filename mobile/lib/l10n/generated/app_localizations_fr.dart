@@ -1917,4 +1917,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupRestored => 'Sauvegarde restaurée';
+
+  @override
+  String runCelebration(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours d’affilée. Continuez !',
+      one: '1 jour d’affilée. Continuez !',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmNumber(int number) {
+    return 'Votre khatm n° $number';
+  }
+
+  @override
+  String get khatmStartAnother => 'Commencer une autre khatm';
+
+  @override
+  String khatmFinishedCount(int count) {
+    return 'Khatms terminées · $count';
+  }
+
+  @override
+  String get khatmsCompleted => 'Khatms terminées';
+
+  @override
+  String get khatmsCompletedDetail => 'Votre propre lecture, avec le plan de khatm';
 }

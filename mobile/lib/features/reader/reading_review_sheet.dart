@@ -5,9 +5,12 @@ import '../../app/components/place_tile.dart' show relativeDay;
 import '../../app/components/page_toggle.dart';
 import '../../app/components/sheet.dart';
 import '../../app/providers.dart';
+import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../data/milestones.dart';
 import '../../data/reading_store.dart';
 import '../../l10n/l10n.dart';
+import '../progress/celebrations.dart';
 import '../progress/reminder.dart';
 
 /// "Count this reading?": the pages that stayed on screen long enough to
@@ -20,18 +23,27 @@ Future<void> showReadingReview(BuildContext context, WidgetRef ref) async {
   final shown = ref.read(readingSessionProvider).pending;
   if (shown.isEmpty) return;
   final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
+  final onKhatmScreen = ModalRoute.of(context)?.settings.name == AppRoutes.khatmName;
   final l = context.l10n;
+  // Read now: counting the last page of a khatm replaces the widget that
+  // asked (the plan's card on the Khatm screen).
+  final celebrations = ref.read(celebrationsProvider);
   final counted = await showRubricSheet<ReadingLog>(context, builder: (_) => _ReviewSheet(shown: shown));
   if (counted == null) return; // not now
   final ok = await ref.read(readingSessionProvider.notifier).review(shown: shown, counted: counted);
-  // Queued, not replacing: a "Khatm complete" just shown stays first.
+  // What this reading reached (a run of days, a khatm), each said once.
+  final reached = ok && !counted.isEmpty ? await celebrations.take() : const <Milestone>[];
+  final run = runCelebration(l, reached);
+  // Queued, not replacing: a message already showing stays first.
   messenger.showSnackBar(SnackBar(
     content: Text(!ok
         ? l.reviewFailed
         : counted.isEmpty
             ? l.reviewCount(0)
-            : l.reviewCounted(counted.length)),
+            : [l.reviewCounted(counted.length), if (run != null) run].join('\n')),
   ));
+  await celebrateKhatms(navigator, reached, onKhatmScreen: onKhatmScreen);
   // The first reading counted: a good moment to offer the daily reminder.
   if (ok && counted.length > 0 && context.mounted) await maybeOfferReminder(context, ref);
 }

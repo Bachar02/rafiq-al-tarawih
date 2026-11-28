@@ -251,6 +251,28 @@ void main() {
       await expectGolden(tester, 'khatm_active');
     });
 
+    testWidgets('khatm complete: the celebration, light', (tester) async {
+      final plan = KhatmPlan(startedOn: DateTime(2026, 10, 8), endsOn: DateTime(2026, 11, 6), startPage: 1)
+          .reading(DateTime(2026, 10, 8), [for (var p = 1; p <= 600; p++) p]);
+      final book = KhatmBook(
+        active: plan,
+        finished: [KhatmRecord(startedOn: DateTime(2026, 9, 12), completedOn: DateTime(2026, 10, 7))],
+      );
+      await launch(
+        tester,
+        prefs: {
+          PrefsReadingStore.khatmKey: jsonEncode(book.toJson()),
+          'theme_mode': 'light',
+          PrefsReadingStore.pendingKey: '{"v":1,"days":{"2026-11-04":[601,602,603,604]}}',
+        },
+        taraweeh: false,
+      );
+      await settle(tester);
+      await tester.tap(find.text('Count 4 pages'));
+      await settle(tester);
+      await expectGolden(tester, 'khatm_celebration');
+    });
+
     testWidgets('reading review: count this reading?, light', (tester) async {
       await launch(
         tester,

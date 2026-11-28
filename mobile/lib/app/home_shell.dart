@@ -97,6 +97,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onShow: _shown, onHide: _syncReminders);
+    // First, before any reading is counted: what was reached before this
+    // version (or before a restored backup) is not celebrated.
+    ref.read(celebrationsProvider).start();
     final restored = ref.read(restoredProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _shown(force: restored);

@@ -40,7 +40,7 @@ class KhatmScreen extends ConsumerWidget {
           if (plan == null) const _NewPlan() else ...[_ActivePlan(plan: plan), KhatmPageMap(plan: plan)],
           if (book.finished.isNotEmpty)
             RubricGroup(
-              label: l.khatmFinished,
+              label: l.khatmFinishedCount(book.finished.length),
               children: [
                 for (final r in book.finished)
                   RubricRow(

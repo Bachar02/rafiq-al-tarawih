@@ -12,6 +12,7 @@ import '../data/adhkar.dart';
 import '../data/cities.dart';
 import '../data/duas.dart';
 import '../data/khatm.dart';
+import '../data/milestones.dart';
 import '../data/note.dart';
 import '../data/prayer_settings.dart';
 import '../data/quran.dart';
@@ -25,6 +26,7 @@ import '../l10n/l10n.dart';
 import '../features/adhkar/adhkar_controller.dart';
 import '../features/adhkar/dhikr_reminders.dart';
 import '../features/khatm/khatm_controller.dart';
+import '../features/progress/celebrations.dart';
 import '../features/progress/reminder.dart';
 import '../features/listen/listen_controller.dart';
 import '../features/notes/notes_controller.dart';
@@ -205,6 +207,13 @@ final adhanStatusProvider = FutureProvider.autoDispose<AdhanStatus>((ref) async 
 
 /// The khatm plan, if one is running, and the finished khatms.
 final khatmProvider = NotifierProvider<KhatmController, KhatmBook>(KhatmController.new);
+
+/// The milestones already celebrated (PLAN.md §42, F3). Part of the backup
+/// like every stored key.
+final celebrationStoreProvider = Provider<CelebrationStore>((ref) => CelebrationStore(ref.watch(preferencesProvider)));
+
+/// The milestones reached and not celebrated yet, each handed out once.
+final celebrationsProvider = Provider<Celebrations>(Celebrations.new);
 
 /// The user's notes, newest edit first, one per ayah.
 final notesProvider = NotifierProvider<NotesController, List<Note>>(NotesController.new);

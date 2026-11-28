@@ -506,5 +506,11 @@
   "backupRestoreAsk": "استعادة نسخة {date}؟",
   "backupRestoreWarning": "يُستبدل بالنسخة كل ما في رفيق على هذا الهاتف: العلامات والملاحظات والختمة وسجل القراءة والإعدادات.",
   "backupRestoreConfirm": "استعادة",
-  "backupRestored": "تمت استعادة النسخة الاحتياطية"
+  "backupRestored": "تمت استعادة النسخة الاحتياطية",
+  "runCelebration": "{count, plural, =1{يوم واحد متتالٍ. واصل!} =2{يومان متتاليان. واصل!} few{{count} أيام متتالية. واصل!} many{{count} يومًا متتاليًا. واصل!} other{{count} يوم متتالٍ. واصل!}}",
+  "khatmNumber": "ختمتك رقم {number}",
+  "khatmStartAnother": "ابدأ ختمة أخرى",
+  "khatmFinishedCount": "الختمات المكتملة · {count}",
+  "khatmsCompleted": "الختمات المكتملة",
+  "khatmsCompletedDetail": "قراءتك أنت، بخطة الختمة"
 }

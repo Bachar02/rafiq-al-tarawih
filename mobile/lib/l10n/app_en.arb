@@ -1377,5 +1377,34 @@
   },
   "backupRestoreWarning": "Everything Rafiq holds on this phone is replaced by the backup: bookmarks, notes, khatm, reading history and settings.",
   "backupRestoreConfirm": "Restore",
-  "backupRestored": "Backup restored"
+  "backupRestored": "Backup restored",
+  "runCelebration": "{count, plural, =1{1 day in a row. Keep going!} other{{count} days in a row. Keep going!}}",
+  "@runCelebration": {
+    "description": "Said once when a run of days with counted reading reaches 3, 7, 14, 30, 60, 100 or 365 days, after the pages counted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmNumber": "Your khatm number {number}",
+  "@khatmNumber": {
+    "description": "In the khatm celebration: how many khatms the planner has kept, this one included.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmStartAnother": "Start another khatm",
+  "khatmFinishedCount": "Finished khatms · {count}",
+  "@khatmFinishedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmsCompleted": "Khatms completed",
+  "khatmsCompletedDetail": "Your own reading, with the khatm planner"
 }
