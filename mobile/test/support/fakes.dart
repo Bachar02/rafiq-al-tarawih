@@ -23,6 +23,7 @@ import 'package:rafiq/data/quran.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/data/settings.dart';
 import 'package:rafiq/data/study_text.dart';
+import 'package:rafiq/data/taraweeh_khatm.dart';
 import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/data/surah_names.dart';
 import 'package:rafiq/services/backup_files.dart';
@@ -314,6 +315,10 @@ class FailingStore implements ReadingStore {
   TaraweehLedger? taraweehLedger() => _inner.taraweehLedger();
   @override
   Future<bool> saveTaraweehLedger(TaraweehLedger l) async => !failing && await _inner.saveTaraweehLedger(l);
+  @override
+  TaraweehKhatms taraweehKhatms() => _inner.taraweehKhatms();
+  @override
+  Future<bool> saveTaraweehKhatms(TaraweehKhatms k) async => !failing && await _inner.saveTaraweehKhatms(k);
   @override
   List<Bookmark> bookmarks() => _inner.bookmarks();
   @override

@@ -3170,6 +3170,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your own reading, with the khatm planner'**
   String get khatmsCompletedDetail;
+
+  /// Asked once after a Taraweeh night that ended in the last juz. Recognition never counts a khatm: only a yes does.
+  ///
+  /// In en, this message translates to:
+  /// **'Did the imam complete the Quran?'**
+  String get taraweehKhatmAsk;
+
+  /// No description provided for @taraweehKhatmAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{night}, Taraweeh reached {place}. A Taraweeh khatm is counted only if you confirm it.'**
+  String taraweehKhatmAskBody(String night, String place);
+
+  /// No description provided for @taraweehKhatmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, the khatm was completed'**
+  String get taraweehKhatmYes;
+
+  /// No description provided for @taraweehKhatmNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get taraweehKhatmNotYet;
+
+  /// No description provided for @taraweehKhatmSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Taraweeh khatm saved'**
+  String get taraweehKhatmSaved;
+
+  /// No description provided for @taraweehNightTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get taraweehNightTonight;
+
+  /// No description provided for @taraweehNightLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night'**
+  String get taraweehNightLast;
+
+  /// No description provided for @taraweehNightOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On the night of {date}'**
+  String taraweehNightOn(String date);
+
+  /// No description provided for @taraweehKhatms.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatms in Taraweeh'**
+  String get taraweehKhatms;
+
+  /// No description provided for @taraweehKhatmsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'With the imam, as you confirmed them'**
+  String get taraweehKhatmsDetail;
+
+  /// No description provided for @taraweehKhatmsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Taraweeh khatms · {count}'**
+  String taraweehKhatmsCount(int count);
+
+  /// No description provided for @taraweehKhatmNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night of {date}'**
+  String taraweehKhatmNight(String date);
+
+  /// No description provided for @taraweehKhatmSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your answer. Try again.'**
+  String get taraweehKhatmSaveFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

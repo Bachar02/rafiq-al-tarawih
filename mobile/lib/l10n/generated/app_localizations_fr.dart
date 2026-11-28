@@ -1947,4 +1947,51 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get khatmsCompletedDetail => 'Votre propre lecture, avec le plan de khatm';
+
+  @override
+  String get taraweehKhatmAsk => 'L’imam a-t-il terminé le Coran ?';
+
+  @override
+  String taraweehKhatmAskBody(String night, String place) {
+    return '$night, les Tarawih ont atteint $place. Une khatm des Tarawih n’est comptée que si vous la confirmez.';
+  }
+
+  @override
+  String get taraweehKhatmYes => 'Oui, la khatm est terminée';
+
+  @override
+  String get taraweehKhatmNotYet => 'Pas encore';
+
+  @override
+  String get taraweehKhatmSaved => 'Khatm des Tarawih enregistrée';
+
+  @override
+  String get taraweehNightTonight => 'Ce soir';
+
+  @override
+  String get taraweehNightLast => 'Hier soir';
+
+  @override
+  String taraweehNightOn(String date) {
+    return 'La nuit du $date';
+  }
+
+  @override
+  String get taraweehKhatms => 'Khatms des Tarawih';
+
+  @override
+  String get taraweehKhatmsDetail => 'Avec l’imam, telles que vous les avez confirmées';
+
+  @override
+  String taraweehKhatmsCount(int count) {
+    return 'Khatms des Tarawih · $count';
+  }
+
+  @override
+  String taraweehKhatmNight(String date) {
+    return 'Nuit du $date';
+  }
+
+  @override
+  String get taraweehKhatmSaveFailed => 'Impossible d’enregistrer votre réponse. Réessayez.';
 }

@@ -334,18 +334,23 @@ class TaraweehLedger {
 
   /// Where Taraweeh stopped: the latest night that says so reliably. A weak
   /// or contradictory night keeps the progress of the nights before it.
-  TaraweehProgress? progress(Quran quran) {
-    TaraweehProgress? out;
+  TaraweehProgress? progress(Quran quran) => history(quran).lastOrNull;
+
+  /// Where each night that says so reliably stopped, oldest first (each
+  /// judged against the nights before it, as [progress] is). A weak or
+  /// contradictory night is not in it.
+  List<TaraweehProgress> history(Quran quran) {
+    final out = <TaraweehProgress>[];
     for (final night in nights) {
-      final verdict = judge(night, out?.verseId, quran);
+      final verdict = judge(night, out.lastOrNull?.verseId, quran);
       if (verdict.reliable) {
-        out = TaraweehProgress(
+        out.add(TaraweehProgress(
           verseId: verdict.end!,
           night: night.key,
           at: verdict.at!,
           ayahs: verdict.ayahs,
           fixedBy: night.fixed != null ? night.fixedBy : null,
-        );
+        ));
       }
     }
     return out;

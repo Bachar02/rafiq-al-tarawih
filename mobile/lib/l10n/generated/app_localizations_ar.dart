@@ -1982,4 +1982,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmsCompletedDetail => 'قراءتك أنت، بخطة الختمة';
+
+  @override
+  String get taraweehKhatmAsk => 'هل ختم الإمام القرآن؟';
+
+  @override
+  String taraweehKhatmAskBody(String night, String place) {
+    return '$night، بلغت التراويح $place. لا تُحسب ختمة التراويح إلا إذا أكّدتها.';
+  }
+
+  @override
+  String get taraweehKhatmYes => 'نعم، اكتملت الختمة';
+
+  @override
+  String get taraweehKhatmNotYet => 'ليس بعد';
+
+  @override
+  String get taraweehKhatmSaved => 'حُفظت ختمة التراويح';
+
+  @override
+  String get taraweehNightTonight => 'الليلة';
+
+  @override
+  String get taraweehNightLast => 'البارحة';
+
+  @override
+  String taraweehNightOn(String date) {
+    return 'ليلة $date';
+  }
+
+  @override
+  String get taraweehKhatms => 'ختمات التراويح';
+
+  @override
+  String get taraweehKhatmsDetail => 'مع الإمام، كما أكّدتها';
+
+  @override
+  String taraweehKhatmsCount(int count) {
+    return 'ختمات التراويح · $count';
+  }
+
+  @override
+  String taraweehKhatmNight(String date) {
+    return 'ليلة $date';
+  }
+
+  @override
+  String get taraweehKhatmSaveFailed => 'تعذّر حفظ إجابتك. حاول مجددًا.';
 }

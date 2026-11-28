@@ -1406,5 +1406,23 @@
     }
   },
   "khatmsCompleted": "Khatms completed",
-  "khatmsCompletedDetail": "Your own reading, with the khatm planner"
+  "khatmsCompletedDetail": "Your own reading, with the khatm planner",
+  "taraweehKhatmAsk": "Did the imam complete the Quran?",
+  "@taraweehKhatmAsk": {"description": "Asked once after a Taraweeh night that ended in the last juz. Recognition never counts a khatm: only a yes does."},
+  "taraweehKhatmAskBody": "{night}, Taraweeh reached {place}. A Taraweeh khatm is counted only if you confirm it.",
+  "@taraweehKhatmAskBody": {"placeholders": {"night": {"type": "String"}, "place": {"type": "String"}}},
+  "taraweehKhatmYes": "Yes, the khatm was completed",
+  "taraweehKhatmNotYet": "Not yet",
+  "taraweehKhatmSaved": "Taraweeh khatm saved",
+  "taraweehNightTonight": "Tonight",
+  "taraweehNightLast": "Last night",
+  "taraweehNightOn": "On the night of {date}",
+  "@taraweehNightOn": {"placeholders": {"date": {"type": "String"}}},
+  "taraweehKhatms": "Khatms in Taraweeh",
+  "taraweehKhatmsDetail": "With the imam, as you confirmed them",
+  "taraweehKhatmsCount": "Taraweeh khatms · {count}",
+  "@taraweehKhatmsCount": {"placeholders": {"count": {"type": "int"}}},
+  "taraweehKhatmNight": "Night of {date}",
+  "@taraweehKhatmNight": {"placeholders": {"date": {"type": "String"}}},
+  "taraweehKhatmSaveFailed": "Could not save your answer. Try again."
 }

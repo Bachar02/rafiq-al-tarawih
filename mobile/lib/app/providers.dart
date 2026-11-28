@@ -21,6 +21,7 @@ import '../data/reading_store.dart';
 import '../data/settings.dart';
 import '../data/study_text.dart';
 import '../data/surah_names.dart';
+import '../data/taraweeh_khatm.dart';
 import '../data/taraweeh_ledger.dart';
 import '../l10n/l10n.dart';
 import '../features/adhkar/adhkar_controller.dart';
@@ -33,6 +34,7 @@ import '../features/notes/notes_controller.dart';
 import '../features/prayer/adhan_sync.dart';
 import '../features/prayer/prayer_controller.dart';
 import '../features/listen/listen_state.dart';
+import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/listen/taraweeh_position.dart';
 import '../features/reader/bookmarks.dart';
 import '../features/reader/reading_position.dart';
@@ -207,6 +209,11 @@ final adhanStatusProvider = FutureProvider.autoDispose<AdhanStatus>((ref) async 
 
 /// The khatm plan, if one is running, and the finished khatms.
 final khatmProvider = NotifierProvider<KhatmController, KhatmBook>(KhatmController.new);
+
+/// The Taraweeh khatms the user confirmed (PLAN.md §42.2), apart from the
+/// planner's.
+final taraweehKhatmsProvider =
+    NotifierProvider<TaraweehKhatmController, TaraweehKhatms>(TaraweehKhatmController.new);
 
 /// The milestones already celebrated (PLAN.md §42, F3). Part of the backup
 /// like every stored key.

@@ -1390,3 +1390,37 @@ Size baseline (2026-11-28, HEAD 439df64, `flutter build apk --release --split-pe
 - [ ] A8. **Decided by the owner (2026-11-28):** when the Taraweeh progress reaches the last juz, ask once after the night whether the imam completed the khatm; a confirmed completion is saved permanently (its own record: the ledger keeps only 60 nights) and counted on its own line, apart from the planner's khatms. No count from recognition alone. To build after the Phase A commit has been reviewed.
 
 **Not verified:** on a phone (the sheet over the reader and the Khatm screen; a release build with `--split-debug-info`). **For native review:** the new French and Arabic strings. **Kept by the owner:** Fatir 35:29–30 for the khatm celebration (the text and its meaning come from the app's own files, unchanged).
+
+### 42.2 A8: the Taraweeh khatm, confirmed by the user (2026-11-28)
+
+**Decided by the owner:** ask once after Taraweeh reaches the last juz whether the imam completed the Quran that night; count it only on an explicit yes; keep confirmed completions permanently; show them apart from the planner's khatms; never count from recognition alone.
+
+**Design:**
+- **Where each night ended** is the ledger's own judgement (§39), now exposed night by night: `TaraweehLedger.history(quran)`, the reliable nights in order (`progress` is its last). Nothing about recognition changes.
+- **The question is a pure function** (`taraweehKhatmQuestion`): from the ledger's history, the confirmed khatms and the clock, which night to ask about, or none. Asked when all hold:
+  1. the latest night with a reliable end ended in juz 30 (by its passage, or by "Taraweeh ended here");
+  2. that end was reached at most 3 days ago (a later night, or a correction, makes the question about that night instead);
+  3. that night is not confirmed;
+  4. it is not in the same cycle as a confirmed khatm: once a khatm is confirmed, the nights after it that stay in juz 30 (short surahs, a last night of duas) are not asked about; a night ending outside juz 30 starts a new cycle;
+  5. the user did not answer "Not yet" for that night, unless the night's passage moved on after the answer (the user said "Not yet" during a break and went back in).
+- **Asked in the app, never during prayer, and no notification:** when Taraweeh mode is closed, and when the app is opened or shown again, after the reading review, only with nothing else on top. A dismissed sheet (back, swipe) records nothing and is asked again the next time the app is opened, not again in the same run. A question waiting is a pure value: when the notification planner exists (F1), surfacing it would be one more source, with no change here.
+- **The record** (`taraweeh_khatms.v1`, in the reading store, with its rule: an unreadable record is kept aside, never overwritten): the confirmed khatms (night, where it ended, when confirmed), one per night, kept forever, and the "Not yet" answers of the last 60 nights. Saved before shown; "Yes" can be undone from the snackbar. Part of the backup with no change; a restore opens the app again and the question follows the restored data.
+- **Shown apart:** the Reading screen gets "Khatms in Taraweeh" (with the imam, as you confirmed) under "Khatms completed"; the Khatm screen lists them in their own group. Only once there is one.
+
+**Checklist:**
+- [x] A8.1 `TaraweehLedger.history`, `progress` from it; tests that `progress` is unchanged.
+- [x] A8.2 `lib/data/taraweeh_khatm.dart`: the record, its JSON, and `taraweehKhatmQuestion`; unit tests for every rule above (juz 29 vs 30, weak night, window, cycle, new cycle, Not yet then more heard, duplicate confirmation, clock).
+- [x] A8.3 The store (`ReadingStore`), kept aside when unreadable; store tests.
+- [x] A8.4 The controller and the sheet; asked from the home shell after the review and after Taraweeh mode closes; never over Taraweeh mode.
+- [x] A8.5 The counts on the Reading and Khatm screens; strings in 3 languages; accessibility.
+- [x] A8.6 Widget tests: asked after leaving Taraweeh mode, yes / undo / not yet / dismissed / restart / restore, not asked during Taraweeh mode, not asked without juz 30.
+- [x] A8.7 Full suite, analyze, goldens in Docker, results here, commit. No phone was connected (`adb devices` empty, checked twice): not run on a device.
+
+**Results:**
+- **Tests:** 811 pass (54 goldens skipped on Windows; 773 before A8), `flutter analyze` clean. Goldens in Docker: 57 pass; the only image added is `taraweeh_khatm_question.png`, no existing screenshot changed by a pixel.
+- **New tests (38):** the question and the record (22: juz 29 against 30, a weak night, the 3-day window to the minute, a later night, "Taraweeh ended here" as the way to a night the app missed, yes, a second yes for the same night, undo, "Not yet" during a break then the imam goes on, not yet then yes, the "Not yet" cap, a cycle after a confirmed khatm, a new cycle, a confirmation later than any night kept, the round trip, order, unreadable records and parts, the Quran's juz boundary); the store (3, an unreadable record kept aside); in the app (10: asked at launch and counted on its own line apart from the planner's, kept after a restart; undo; not yet; dismissed then asked at the next launch; never over Taraweeh mode, even when the phone wakes during it, then asked when the mode closes; juz 29 asks nothing; the reading review first, then the question; a failed save said and nothing counted; a restored backup with and without the confirmation); accessibility (3: both themes, 200% text).
+- **`progress` unchanged:** it is now the last entry of `history`; the 55 ledger, replay, progress and correction tests pass untouched.
+- **Found by the tests:** at launch, the question opened before the reading review, which then stood aside (it waits for nothing on top): the review was skipped. The question now waits one frame, so whatever the same moment starts (the review, the reminder offer after a first count) goes first and the question follows it.
+- **No notification, by design:** the answer is only needed in the app, and a notification at the end of Taraweeh would sound in the mosque. A waiting question is a pure value (`taraweehKhatmQuestion`), so the notification planner (F1) can surface it later as one more source with no change here.
+
+**Limits:** a night the app never heard (the phone stayed home) is not asked about unless the user sets "Taraweeh ended here" in the last juz within 3 days; a "Not yet" for a night whose passage does not move on afterwards is final for that night (the next night in the last juz asks again).

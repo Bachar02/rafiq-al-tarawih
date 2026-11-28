@@ -512,5 +512,18 @@
   "khatmStartAnother": "ابدأ ختمة أخرى",
   "khatmFinishedCount": "الختمات المكتملة · {count}",
   "khatmsCompleted": "الختمات المكتملة",
-  "khatmsCompletedDetail": "قراءتك أنت، بخطة الختمة"
+  "khatmsCompletedDetail": "قراءتك أنت، بخطة الختمة",
+  "taraweehKhatmAsk": "هل ختم الإمام القرآن؟",
+  "taraweehKhatmAskBody": "{night}، بلغت التراويح {place}. لا تُحسب ختمة التراويح إلا إذا أكّدتها.",
+  "taraweehKhatmYes": "نعم، اكتملت الختمة",
+  "taraweehKhatmNotYet": "ليس بعد",
+  "taraweehKhatmSaved": "حُفظت ختمة التراويح",
+  "taraweehNightTonight": "الليلة",
+  "taraweehNightLast": "البارحة",
+  "taraweehNightOn": "ليلة {date}",
+  "taraweehKhatms": "ختمات التراويح",
+  "taraweehKhatmsDetail": "مع الإمام، كما أكّدتها",
+  "taraweehKhatmsCount": "ختمات التراويح · {count}",
+  "taraweehKhatmNight": "ليلة {date}",
+  "taraweehKhatmSaveFailed": "تعذّر حفظ إجابتك. حاول مجددًا."
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq/data/reading_store.dart';
+import 'package:rafiq/data/taraweeh_khatm.dart';
 import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -127,6 +128,44 @@ void main() {
       final raw = jsonEncode({'v': 1, 'nights': nights});
       final (s, prefs) = await store({PrefsReadingStore.taraweehLedgerKey: raw});
       expect(s.taraweehLedger()!.nights.single.runs.single.last, 302);
+      await pumpEventQueue();
+      expect(prefs.getKeys().where((k) => k.contains('.unreadable.')).map(prefs.getString), [raw]);
+    });
+  });
+
+  group('Taraweeh khatms', () {
+    final confirmedAt = DateTime(2027, 3, 4, 23, 5);
+
+    test('none at first; a confirmed khatm and a "not yet" are kept as they were', () async {
+      final (s, prefs) = await store();
+      expect(s.taraweehKhatms(), TaraweehKhatms.empty);
+      final khatms = TaraweehKhatms.empty
+          .confirm('2027-03-04', 6236, confirmedAt)
+          .notYetFor('2027-03-02', DateTime(2027, 3, 2, 22));
+      expect(await s.saveTaraweehKhatms(khatms), isTrue);
+      expect(PrefsReadingStore(prefs).taraweehKhatms(), khatms);
+    });
+
+    test('an unreadable record is kept aside, never overwritten', () async {
+      for (final raw in ['{not json', '{"v":2,"khatms":[]}', '{"v":1,"khatms":{}}']) {
+        final (s, prefs) = await store({PrefsReadingStore.taraweehKhatmsKey: raw});
+        expect(s.taraweehKhatms(), TaraweehKhatms.empty, reason: raw);
+        expect(await s.saveTaraweehKhatms(TaraweehKhatms.empty.confirm('2027-03-04', 6236, confirmedAt)), isTrue);
+        final kept = prefs.getKeys().where((k) => k.contains('.unreadable.')).map(prefs.getString);
+        expect(kept, [raw], reason: raw);
+      }
+    });
+
+    test('a damaged khatm is left out, the others kept, the original set aside', () async {
+      final raw = jsonEncode({
+        'v': 1,
+        'khatms': [
+          {'night': '2027-03-04', 'verse': 6236, 'confirmed': '2027-03-04T22:00:00.000Z'},
+          'junk',
+        ],
+      });
+      final (s, prefs) = await store({PrefsReadingStore.taraweehKhatmsKey: raw});
+      expect(s.taraweehKhatms().khatms.single.night, '2027-03-04');
       await pumpEventQueue();
       expect(prefs.getKeys().where((k) => k.contains('.unreadable.')).map(prefs.getString), [raw]);
     });

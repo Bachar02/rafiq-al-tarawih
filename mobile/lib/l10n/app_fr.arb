@@ -512,5 +512,18 @@
   "khatmStartAnother": "Commencer une autre khatm",
   "khatmFinishedCount": "Khatms terminées · {count}",
   "khatmsCompleted": "Khatms terminées",
-  "khatmsCompletedDetail": "Votre propre lecture, avec le plan de khatm"
+  "khatmsCompletedDetail": "Votre propre lecture, avec le plan de khatm",
+  "taraweehKhatmAsk": "L’imam a-t-il terminé le Coran ?",
+  "taraweehKhatmAskBody": "{night}, les Tarawih ont atteint {place}. Une khatm des Tarawih n’est comptée que si vous la confirmez.",
+  "taraweehKhatmYes": "Oui, la khatm est terminée",
+  "taraweehKhatmNotYet": "Pas encore",
+  "taraweehKhatmSaved": "Khatm des Tarawih enregistrée",
+  "taraweehNightTonight": "Ce soir",
+  "taraweehNightLast": "Hier soir",
+  "taraweehNightOn": "La nuit du {date}",
+  "taraweehKhatms": "Khatms des Tarawih",
+  "taraweehKhatmsDetail": "Avec l’imam, telles que vous les avez confirmées",
+  "taraweehKhatmsCount": "Khatms des Tarawih · {count}",
+  "taraweehKhatmNight": "Nuit du {date}",
+  "taraweehKhatmSaveFailed": "Impossible d’enregistrer votre réponse. Réessayez."
 }
