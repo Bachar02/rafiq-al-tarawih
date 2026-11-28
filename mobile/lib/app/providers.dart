@@ -25,16 +25,15 @@ import '../data/taraweeh_khatm.dart';
 import '../data/taraweeh_ledger.dart';
 import '../l10n/l10n.dart';
 import '../features/adhkar/adhkar_controller.dart';
-import '../features/adhkar/dhikr_reminders.dart';
 import '../features/khatm/khatm_controller.dart';
 import '../features/progress/celebrations.dart';
-import '../features/progress/reminder.dart';
 import '../features/listen/listen_controller.dart';
 import '../features/notes/notes_controller.dart';
 import '../features/prayer/adhan_sync.dart';
 import '../features/prayer/prayer_controller.dart';
 import '../features/listen/listen_state.dart';
 import '../features/listen/taraweeh_khatm_prompt.dart';
+import '../features/notifications/notification_planner.dart';
 import '../features/listen/taraweeh_position.dart';
 import '../features/reader/bookmarks.dart';
 import '../features/reader/reading_position.dart';
@@ -162,11 +161,9 @@ final resumeVerseProvider = Provider<int>(
   ),
 );
 
-/// Keeps the scheduled daily reminders in step with the app.
-final reminderSyncProvider = Provider<ReminderSync>(ReminderSync.new);
-
-/// Keeps the scheduled dhikr reminders in step with the app.
-final dhikrSyncProvider = Provider<DhikrSync>(DhikrSync.new);
+/// Keeps every scheduled notification in step with the app: the reading
+/// reminder, the dhikr, the adhan (PLAN.md §42.3).
+final notificationPlannerProvider = Provider<NotificationPlanner>(NotificationPlanner.new);
 
 /// Loaded once at startup (see main.dart) and injected with an override.
 final prayerStoreProvider =
@@ -196,9 +193,6 @@ final locationProvider = Provider<LocationSource>((ref) => const DeviceLocation(
 
 /// What the phone's clock shows for an instant (tests fix the time zone).
 final wallClockProvider = Provider<DateTime Function(DateTime utc)>((ref) => (utc) => utc.toLocal());
-
-/// Keeps the scheduled adhans in step with the app.
-final adhanSyncProvider = Provider<AdhanSync>(AdhanSync.new);
 
 /// Whether Android lets the adhan be shown, and on the minute. Read again
 /// when the app comes back from the phone's settings.

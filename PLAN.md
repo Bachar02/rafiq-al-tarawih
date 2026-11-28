@@ -1424,3 +1424,38 @@ Size baseline (2026-11-28, HEAD 439df64, `flutter build apk --release --split-pe
 - **No notification, by design:** the answer is only needed in the app, and a notification at the end of Taraweeh would sound in the mosque. A waiting question is a pure value (`taraweehKhatmQuestion`), so the notification planner (F1) can surface it later as one more source with no change here.
 
 **Limits:** a night the app never heard (the phone stayed home) is not asked about unless the user sets "Taraweeh ended here" in the last juz within 3 days; a "Not yet" for a night whose passage does not move on afterwards is final for that night (the next night in the last juz asks again).
+
+### 42.3 Phase B: one notification planner (2026-11-28)
+
+**Before:** three syncs (`ReminderSync`, `DhikrSync`, `AdhanSync`), each with its own "has it changed?" memory, its own off-since-start rule, its own Taraweeh quiet (two 3-hour constants), its own error handling. Only the adhan's scheduling was serialised. The id ranges were constants spread over `reminders.dart` and `LocalReminders` (reading 0–15, dhikr 1000–1499, adhan 2000–2499); nothing counted the alarms they add up to. Every new kind of notification (Phase C) would have been a fourth sync.
+
+**Decision: coordinate above the delivery, do not rewrite it.** `LocalReminders` (the plugin calls, the adhan's change-only scheduling and its full re-arm after a force-stop, the reading channel, Android 16's grouping) and `Dhikr.kt` stay as they are: they were checked on the emulator and carry the phone-specific fixes. The ids keep their values, so alarms already pending on a phone carry over an update untouched.
+
+**The shape** (`lib/core/notifications/`, `lib/features/notifications/`):
+- **Sources** say what they want, from the app's state and a `PlanContext` (now, Android's exact permission, the Taraweeh quiet): reading (a list), adhan (a list), dhikr (a rule the phone follows). Their content logic is moved, not changed.
+- **The planner** (`NotificationPlanner`) owns, once for all: one queue per source (no two schedulings of a kind interleave), the change check and the force after a restore, the off-since-start rule, the Taraweeh quiet (one constant), error isolation (one source failing never stops another), the id registry, and the alarm budget.
+- **The id registry:** one table of ranges, checked disjoint by a test; a new kind adds a row.
+- **The alarm budget:** each source a share of a total kept well under Samsung's ~500 pending alarms per app; a list over its share keeps its soonest items. Today's sources fit with room (measured in a test), so nothing is cut today.
+- **The nudge policy** (pure, for Phase C's encouraging notes and day notes): at most N a day (the owner: 2–3), none in quiet hours, none within 10 minutes of an adhan, none during the Taraweeh quiet. Tested now on test sources; used when the first nudge source arrives.
+- **Exact alarms:** the adhan, and the reading reminder (a time the user chose), as before. **The dhikr becomes inexact** (the owner's decision in §42): its native alarm no longer asks for the minute. Its catch-up rule (a late alarm still brings the due dhikr, never a pile) already covers phones without the exact permission.
+
+**Checklist:**
+- [x] B1. Registry and budget (pure), with tests: ranges disjoint, today's worst case counted.
+- [x] B2. Nudge policy (pure), with tests.
+- [x] B3. Sources: reading, adhan, dhikr, moved from the three syncs with their logic unchanged.
+- [x] B4. The planner: queue, change check, force, off-since-start, Taraweeh quiet, error isolation; call sites moved; the three syncs removed.
+- [x] B5. The dhikr alarm in a 10-minute window (`setWindow`, the owner's choice 2, 2026-11-28). Checked on the emulator (Android 16, release build, exact alarms *denied*): Android's table shows the dhikr at 16:00 with `window=+10m0s0ms` and no exact permission used; with the clock moved to 16:11 the card was on screen (top right, `APPLICATION_OVERLAY`) and the next dhikr armed for 18:00, again `window=+10m`. In Doze it does not wake the phone: the catch-up rule brings the due dhikr when the phone wakes.
+- [x] B6. The existing reminder tests pass unchanged in what they check; new planner tests (ordering, isolation, budget, quiet).
+- [x] B7. Full suite, analyze, goldens in Docker, emulator (no phone connected), results here, committed.
+
+**Results:**
+- **Tests:** 830 pass (54 goldens skipped on Windows; 811 before), `flutter analyze` clean; goldens in Docker 57/57, no image changed. The existing reminder, dhikr and adhan tests pass unchanged in what they check: two lines now call the planner instead of the dhikr sync.
+- **New tests (19):** the id table (disjoint; each kind fits its range; the native dhikr notification's id read from `Dhikr.kt` equals the table's), the budget (under 500; today's worst case, 151 adhan alarms and 7 reading, fits; a list over its share keeps its soonest), the nudge policy (night, around an adhan, Taraweeh, per day by priority), the planner (sent once, force, only some, off since start, a rule once a day, a failing source isolated and reported, a slow adhan never holding up the reading reminder, a source's schedulings never interleaving and stale work not sent, one Taraweeh quiet, the budget applied).
+- **A refinement over the design:** one queue per source, not one for all. The first adhan scheduling of a process takes seconds on a phone by design (about 150 alarms, spaced); with one queue, turning on the reading reminder right after launch would have waited for it. Kinds have their own ids, so they cannot disturb each other.
+- **Size:** 92,985,114 bytes, unchanged to the byte (arm64, `--split-per-abi --split-debug-info`).
+- **Emulator (Android 16), release build, Android's own alarm table (`dumpsys alarm`):** through the planner, the reading reminders are exact (`window=0`, 18:10, seven days) and the dhikr rule is armed by the native code. With the inexact change, the dhikr alarm read `window=+1h0m0s0ms` (no exact reason) although exact alarms were allowed: inexact as intended, but Android 16 gives it an hour's window. With "every hour", a dhikr could come at 16:59 and the next at 17:00. That is a change users would see, not known when §42 said "inexact": put back to exact (and checked: `window=0`) until the owner chooses.
+
+**The dhikr's alarm, the options the owner chose from (chosen: 2):**
+1. **Exact, as now:** on the minute, one wake-up per dhikr (up to 15 a day at "every hour").
+2. **A bounded window** (`setWindow`, about 10 minutes): late by at most ~10 minutes while the phone is in use; in Doze it does not wake the phone, and the due dhikr comes when the screen turns on (the catch-up rule already does that). No exact permission needed.
+3. **Inexact** (`setAndAllowWhileIdle`): up to an hour late on Android 16, as measured.

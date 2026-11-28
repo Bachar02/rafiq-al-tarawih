@@ -8,16 +8,13 @@ import '../../core/prayer/prayer_times.dart';
 import '../../data/prayer_settings.dart';
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
+import '../notifications/notification_planner.dart';
 import 'prayer_controller.dart';
 
 /// The adhans are scheduled this far ahead, so they are called with the app
 /// closed; each time the app is shown or hidden the month moves on. On the
 /// last day, a notification asks the user to open Rafiq once.
 const adhanDays = 30;
-
-/// Taraweeh mode keeps the adhan silent this long: the microphone is
-/// listening to the imam.
-const adhanQuietDuringTaraweeh = Duration(hours: 3);
 
 /// The last day's "open Rafiq" notice comes this long after its Isha.
 const adhanRenewAfter = Duration(minutes: 30);
@@ -26,30 +23,44 @@ const adhanRenewAfter = Duration(minutes: 30);
 /// times of the day).
 const _renewIndex = 7;
 
-/// Keeps the phone's scheduled adhans in step with the prayer settings, the
-/// interface language, what Android allows, and Taraweeh mode.
-class AdhanSync {
-  AdhanSync(this._ref);
+/// The adhans, as a notification source (PLAN.md §42.3): a month ahead,
+/// following the prayer settings, the interface language, what Android
+/// allows, and Taraweeh mode.
+class AdhanSource implements NotificationSource {
+  AdhanSource(this._ref);
 
   final Ref _ref;
-  List<Reminder>? _scheduled;
-  DateTime? _quietUntil;
 
-  /// One scheduling at a time, in the order asked.
-  Future<void> _last = Future.value();
+  @override
+  NotificationSourceId get id => NotificationSourceId.adhan;
 
-  /// The adhans that should be scheduled now. [exact]: Android lets them
-  /// come on the minute; if not, each is a silent notification, because a
-  /// call to prayer an hour late is worse than none.
-  List<Reminder> plan({required bool exact}) {
+  @override
+  bool get isOn {
+    final settings = _ref.read(prayerSettingsProvider);
+    return settings.adhanOn && settings.place != null;
+  }
+
+  @override
+  SourceOutput plan(PlanContext context) => ScheduledOutput(
+        ReminderKind.adhan,
+        reminders(context),
+        channelName: lookupAppLocalizations(_ref.read(appLocaleProvider)).adhan,
+      );
+
+  /// The adhans that should be scheduled now. Without [PlanContext.exact]
+  /// (Android does not let them come on the minute) each is a silent
+  /// notification, because a call to prayer an hour late is worse than
+  /// none; during the Taraweeh quiet too.
+  List<Reminder> reminders(PlanContext context) {
     final settings = _ref.read(prayerSettingsProvider);
     final place = settings.place;
     if (!settings.adhanOn || place == null) return const [];
     final locale = _ref.read(appLocaleProvider);
     final l = lookupAppLocalizations(locale);
-    final now = _ref.read(clockProvider)();
+    final now = context.now;
     final wallClock = _ref.read(wallClockProvider);
-    final quietUntil = _quietUntil;
+    final quietUntil = context.quietUntil;
+    final exact = context.exact;
     final silent = ReminderTone.silent(channelName: l.adhanChannelSilent);
 
     ReminderTone tone(AdhanAlert alert, DateTime at) {
@@ -97,38 +108,12 @@ class AdhanSync {
     }
     return reminders;
   }
-
-  /// Taraweeh mode began (or ended): the adhan stays silent for the next
-  /// few hours (or is called as usual again).
-  Future<void> taraweeh({required bool on}) {
-    _quietUntil = on ? _ref.read(clockProvider)().add(adhanQuietDuringTaraweeh) : null;
-    return sync();
-  }
-
-  /// Schedules [plan] if it changed ([force]: whatever this run scheduled
-  /// before, as after a backup is restored). Never throws: an adhan that
-  /// cannot be scheduled must not break anything else.
-  Future<void> sync({bool force = false}) => _last = _last.then((_) => _sync(force));
-
-  Future<void> _sync(bool force) async {
-    try {
-      final settings = _ref.read(prayerSettingsProvider);
-      final on = settings.adhanOn && settings.place != null;
-      // Off since the app started: leave the notification system alone
-      // (turning off cancels through here, once something was scheduled).
-      if (!force && !on && _scheduled == null) return;
-      final reminders = _ref.read(remindersProvider);
-      final exact = !on || await reminders.canScheduleExact();
-      final next = plan(exact: exact);
-      if (!force && _scheduled != null && sameReminders(_scheduled!, next)) return;
-      final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
-      await reminders.replace(next, channelName: l.adhan, kind: ReminderKind.adhan);
-      _scheduled = next;
-    } catch (e, stack) {
-      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'adhan'));
-    }
-  }
 }
+
+/// The adhans sent again now (a setting changed). Not awaited by screens:
+/// the first scheduling of a session takes a while.
+Future<void> syncAdhan(Ref ref) =>
+    ref.read(notificationPlannerProvider).sync(only: const {NotificationSourceId.adhan});
 
 /// What stands between the adhan and the user, as far as Android tells.
 typedef AdhanStatus = ({bool allowed, bool exact});
@@ -189,7 +174,7 @@ Future<void> allowAdhanAlarms(WidgetRef ref) async {
     // No such setting on this phone.
   }
   ref.invalidate(adhanStatusProvider);
-  await ref.read(adhanSyncProvider).sync();
+  await ref.read(notificationPlannerProvider).sync(only: const {NotificationSourceId.adhan});
 }
 
 /// Call the adhan now, as it will be at prayer time: the chosen recording,

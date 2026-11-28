@@ -55,9 +55,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// [force]: whatever this run of the app scheduled before (a backup was
   /// just restored: what it says is on or off decides, not this phone's).
   void _syncReminders({bool force = false}) {
-    ref.read(reminderSyncProvider).sync(force: force);
-    ref.read(dhikrSyncProvider).sync(force: force);
-    ref.read(adhanSyncProvider).sync(force: force);
+    unawaited(ref.read(notificationPlannerProvider).sync(force: force));
   }
 
   /// On screen again, perhaps in another town: a place that came from the

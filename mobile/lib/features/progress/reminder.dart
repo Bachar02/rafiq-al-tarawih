@@ -8,6 +8,7 @@ import '../../data/khatm.dart' show dateOnly;
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
+import '../notifications/notification_planner.dart';
 
 /// The days ahead that get a reminder: at most this many, so someone away
 /// from the app for a week is not nagged.
@@ -26,21 +27,31 @@ List<DateTime> reminderTimes({required DateTime now, required int minutes, requi
 String formatMinutes(BuildContext context, int minutes) =>
     TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
 
-/// Keeps the phone's scheduled reminders in step with the app. Each fires
-/// only if nothing changed since it was scheduled, so its text (the day's
-/// target, where to continue) is computed now: any reading reschedules them,
-/// as does showing or hiding the app.
-class ReminderSync {
-  ReminderSync(this._ref);
+/// The daily reading reminder, as a notification source (PLAN.md §42.3).
+/// Each fires only if nothing changed since it was scheduled, so its text
+/// (the day's target, where to continue) is computed now: any reading
+/// reschedules them, as does showing or hiding the app.
+class ReadingReminderSource implements NotificationSource {
+  ReadingReminderSource(this._ref);
 
   final Ref _ref;
-  List<Reminder>? _scheduled;
 
-  /// The reminders that should be scheduled now.
-  List<Reminder> plan() {
+  @override
+  NotificationSourceId get id => NotificationSourceId.reading;
+
+  @override
+  bool get isOn => _ref.read(settingsProvider).reminderOn;
+
+  @override
+  SourceOutput plan(PlanContext context) {
+    final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
+    return ScheduledOutput(ReminderKind.reading, reminders(context.now), channelName: l.reminderChannel);
+  }
+
+  /// The reminders that should be scheduled at [now].
+  List<Reminder> reminders(DateTime now) {
     final settings = _ref.read(settingsProvider);
     if (!settings.reminderOn) return const [];
-    final now = _ref.read(clockProvider)();
     final stats = ReadingStats(
       _ref.read(readingProgressProvider),
       _ref.read(readingSessionProvider).pending,
@@ -66,24 +77,11 @@ class ReminderSync {
         ),
     ];
   }
-
-  /// Schedules [plan] if it changed. Never throws: a reminder that cannot be
-  /// scheduled must not break reading.
-  Future<void> sync({bool force = false}) async {
-    final next = plan();
-    // Off since the app started and nothing scheduled by this run: leave the
-    // notification system alone (turning off cancels explicitly).
-    if (!force && next.isEmpty && _scheduled == null) return;
-    if (!force && _scheduled != null && sameReminders(_scheduled!, next)) return;
-    try {
-      final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
-      await _ref.read(remindersProvider).replace(next, channelName: l.reminderChannel);
-      _scheduled = next;
-    } catch (e, stack) {
-      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'reminders'));
-    }
-  }
 }
+
+/// The reading reminders sent again now (a setting changed).
+Future<void> syncReadingReminder(WidgetRef ref, {bool force = false}) =>
+    ref.read(notificationPlannerProvider).sync(force: force, only: const {NotificationSourceId.reading});
 
 /// Turn the reminder on (at [minutes], else the saved time), after asking
 /// for permission to notify. False, with a message, if notifications are off.
@@ -103,7 +101,7 @@ Future<bool> turnOnReminder(BuildContext context, WidgetRef ref, {int? minutes})
   await ref.read(settingsProvider.notifier).update(
         (s) => s.copyWith(reminderOn: true, reminderMinutes: minutes ?? s.reminderMinutes, reminderOffered: true),
       );
-  await ref.read(reminderSyncProvider).sync(force: true);
+  await syncReadingReminder(ref, force: true);
   if (context.mounted) {
     final time = formatMinutes(context, ref.read(settingsProvider).reminderMinutes);
     messenger.showSnackBar(SnackBar(content: Text(l.reminderSet(time))));
@@ -113,7 +111,7 @@ Future<bool> turnOnReminder(BuildContext context, WidgetRef ref, {int? minutes})
 
 Future<void> turnOffReminder(WidgetRef ref) async {
   await ref.read(settingsProvider.notifier).update((s) => s.copyWith(reminderOn: false));
-  await ref.read(reminderSyncProvider).sync(force: true);
+  await syncReadingReminder(ref, force: true);
 }
 
 /// Pick the reminder's time (the system time picker, in the interface
@@ -130,7 +128,7 @@ Future<void> chooseReminderTime(BuildContext context, WidgetRef ref) async {
   final minutes = await pickReminderTime(context, ref.read(settingsProvider).reminderMinutes);
   if (minutes == null) return;
   await ref.read(settingsProvider.notifier).update((s) => s.copyWith(reminderMinutes: minutes));
-  await ref.read(reminderSyncProvider).sync();
+  await syncReadingReminder(ref);
 }
 
 /// After the first counted reading, offer the reminder once. Never again,

@@ -10,6 +10,7 @@ import '../../data/cities.dart';
 import '../../data/prayer_settings.dart';
 import '../../l10n/l10n.dart';
 import '../../services/location.dart';
+import 'adhan_sync.dart' show syncAdhan;
 
 /// A place found by the phone's location is moved only when the phone is
 /// this far from it: the next town, not the next street.
@@ -29,7 +30,7 @@ class PrayerSettingsController extends Notifier<PrayerSettings> {
     state = next;
     // Not awaited: the first scheduling of a session takes a while, and
     // the screen should not wait for it.
-    unawaited(ref.read(adhanSyncProvider).sync());
+    unawaited(syncAdhan(ref));
     return true;
   }
 

@@ -12,6 +12,10 @@ import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'notification_ids.dart';
+
+export 'notification_ids.dart';
+
 /// One notification: when (local time) and what it says.
 class Reminder {
   const Reminder({
@@ -242,14 +246,6 @@ class DhikrDeck {
   }
 }
 
-/// Dhikr ids, where the plugin schedules them (not Android): [dhikrIdBase] +
-/// the hour's place in a cycle of [dhikrIdCycle] hours (about three weeks),
-/// so each hour of the [dhikrDays] scheduled ahead has its own id. On
-/// Android these ids only name what flutter_local_notifications scheduled up
-/// to 0.8, cancelled once: the app's own code now shows the dhikr.
-const dhikrIdBase = 1000;
-const dhikrIdCycle = 500;
-
 /// Where the plugin schedules the dhikr (not Android): this many days ahead.
 const dhikrDays = 14;
 
@@ -266,12 +262,6 @@ bool isAdhanPayload(String payload) => payload == adhanPayload || payload.starts
 
 /// How long an adhan stays in the shade: by then the prayer is under way.
 const adhanShownFor = Duration(minutes: 30);
-
-/// Adhan ids: [adhanIdBase] + the reminder's [Reminder.slot], below
-/// [adhanIdBase] + [adhanIdCycle]. The last id is the test's.
-const adhanIdBase = 2000;
-const adhanIdCycle = 500;
-const adhanTestId = adhanIdBase + adhanIdCycle - 1;
 
 /// The slots of a day's adhans: [adhanSlotsPerDay] for each of
 /// [adhanSlotDays] days, after which the days come round again.
@@ -371,9 +361,6 @@ class LocalReminders implements Reminders {
   /// Nothing scheduled by this process yet: its first adhans are all set
   /// again, whatever the plugin's list says.
   bool _adhanUnchecked = true;
-
-  /// Reading reminders use ids 0 to this (a week, with room to spare).
-  static const _readingIds = 16;
 
   /// The monochrome book drawn in the status bar (res/drawable).
   static const _icon = 'ic_stat_rafiq';
@@ -542,7 +529,7 @@ class LocalReminders implements Reminders {
 
   Future<void> _replaceReading(List<Reminder> reminders, String channelName) async {
     // Cancelling also clears one already shown: read today, it goes.
-    for (var id = 0; id < _readingIds; id++) {
+    for (var id = readingIdBase; id < readingIdBase + readingIdCount; id++) {
       await _plugin.cancel(id: id);
     }
     final details = NotificationDetails(
@@ -565,8 +552,8 @@ class LocalReminders implements Reminders {
     // Android's window (up to an hour).
     final mode =
         await canScheduleExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
-    for (final (i, r) in reminders.take(_readingIds).indexed) {
-      await _schedule(i, r, details, mode: mode, payload: readingPayload);
+    for (final (i, r) in reminders.take(readingIdCount).indexed) {
+      await _schedule(readingIdBase + i, r, details, mode: mode, payload: readingPayload);
     }
   }
 

@@ -169,6 +169,9 @@ object DhikrSchedule {
     private const val EARLY_MS = 60_000L
     private const val HOUR_MS = 3_600_000L
 
+    /** How late a dhikr may come: Android's shortest window for `setWindow` (Android 12+). */
+    private const val WINDOW_MS = 10 * 60_000L
+
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
@@ -210,8 +213,13 @@ object DhikrSchedule {
     )
 
     /**
-     * Sets the alarm for the next slot, on the minute if Android lets the app
-     * set exact alarms (the adhan asks for that), else within Android's window.
+     * Sets the alarm for the next slot, within a window of [WINDOW_MS] after it
+     * (PLAN.md §42.3). A dhikr needs no exact minute: the window lets Android
+     * fold its wake-up into others, and needs no exact-alarm permission (kept
+     * for the adhan). In Doze it does not wake the phone at all: it comes when
+     * the phone wakes, and [catchUp] then brings the dhikr still in its turn.
+     * An inexact `setAndAllowWhileIdle` was measured at an hour's window on
+     * Android 16: too loose for a dhikr every hour.
      */
     fun arm(context: Context) {
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
@@ -221,17 +229,7 @@ object DhikrSchedule {
         if (plan.items.isEmpty()) return
         val after = maxOf(System.currentTimeMillis(), prefs(context).getLong(KEY_LAST_SLOT, 0L))
         val next = plan.next(after) ?: return
-        val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
-        try {
-            if (exact) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
-            } else {
-                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
-            }
-        } catch (e: SecurityException) {
-            // The permission was taken back between the check and the call.
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
-        }
+        manager.setWindow(AlarmManager.RTC_WAKEUP, next, WINDOW_MS, pending)
     }
 
     /** The alarm went off: the dhikr that is due, then the next alarm. */

@@ -318,10 +318,10 @@ void main() {
     testWidgets('sent again when it changes and once a day, not each time the app shows', (tester) async {
       await launch(tester, {'dhikr_reminders_on': true});
       expect(h.reminders.dhikrReplaced, 1);
-      await ref(tester).read(dhikrSyncProvider).sync();
+      await ref(tester).read(notificationPlannerProvider).sync();
       expect(h.reminders.dhikrReplaced, 1, reason: 'nothing changed');
       h.now = DateTime(2026, 11, 5, 9);
-      await ref(tester).read(dhikrSyncProvider).sync();
+      await ref(tester).read(notificationPlannerProvider).sync();
       expect(h.reminders.dhikrReplaced, 2, reason: 'a new day');
     });
 
