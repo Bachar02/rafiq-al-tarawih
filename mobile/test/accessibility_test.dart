@@ -12,7 +12,9 @@ import 'package:rafiq/app/app.dart';
 import 'package:rafiq/app/components/quran_text.dart';
 import 'package:rafiq/core/prayer/prayer_times.dart';
 import 'package:rafiq/core/recognition/models.dart';
+import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/prayer_settings.dart';
+import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/features/adhkar/adhkar_screen.dart';
 import 'package:rafiq/features/progress/progress_screen.dart';
 import 'package:rafiq/services/location.dart';
@@ -48,6 +50,16 @@ void main() {
         .withAlert(Prayer.asr, AdhanAlert.off)
         .withOffset(Prayer.fajr, 2)
         .toJson()),
+  };
+
+  /// A plan with two pages left (started Nov 1), and those two waiting to
+  /// be counted: counting them completes the khatm.
+  final lastPagesOfKhatm = {
+    PrefsReadingStore.khatmKey: jsonEncode(KhatmBook(
+      active: KhatmPlan(startedOn: DateTime(2026, 11, 1), endsOn: DateTime(2026, 11, 30), startPage: 1)
+          .reading(DateTime(2026, 11, 1), [for (var p = 1; p <= 602; p++) p]),
+    ).toJson()),
+    PrefsReadingStore.pendingKey: '{"v":1,"days":{"2026-11-04":[603,604]}}',
   };
 
   /// The Reading screen's own (vertical) list: the year grid scrolls too.
@@ -181,6 +193,14 @@ void main() {
         await meetsGuidelines(tester);
       });
 
+      testWidgets('a khatm completed: the celebration', (tester) async {
+        await launch(tester, {'theme_mode': theme, ...lastPagesOfKhatm});
+        await tester.tap(find.text('Count 2 pages'));
+        await settle(tester);
+        expect(find.text('Khatm complete'), findsOneWidget);
+        await meetsGuidelines(tester);
+      });
+
       testWidgets('reviewing the last session', (tester) async {
         await launch(tester, {
           'theme_mode': theme,
@@ -301,6 +321,21 @@ void main() {
       });
     });
   }
+
+  testWidgets('200% system text: the khatm celebration scrolls, nothing overflows', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await launch(tester, lastPagesOfKhatm);
+    await tester.ensureVisible(find.text('Count 2 pages'));
+    await settle(tester);
+    await tester.tap(find.text('Count 2 pages'));
+    await settle(tester);
+    expect(find.text('Khatm complete'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'celebration sheet');
+    await tester.ensureVisible(find.text('Start another khatm'));
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'its last button');
+  });
 
   testWidgets('200% system text: the review and the juz sheets', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;

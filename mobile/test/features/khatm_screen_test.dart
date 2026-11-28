@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -7,7 +8,9 @@ import 'package:rafiq/app/app.dart';
 import 'package:rafiq/app/providers.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/reading_store.dart';
+import 'package:rafiq/features/adhkar/adhkar_screen.dart' show QuranPassageText;
 import 'package:rafiq/features/khatm/khatm_screen.dart';
+import 'package:rafiq/features/progress/celebrations.dart';
 import 'package:rafiq/features/reader/reader_screen.dart';
 import 'package:rafiq/services/reminders.dart' show readingPayload;
 
@@ -200,7 +203,7 @@ void main() {
       },
     );
     await openPlanner(tester);
-    expect(find.text('Finished khatms'.toUpperCase()), findsOneWidget);
+    expect(find.text('Finished khatms · 1'.toUpperCase()), findsOneWidget, reason: 'how many, at a glance');
     expect(find.text('Completed Oct 29, 2026'), findsOneWidget);
     expect(find.text('in 29 days'), findsOneWidget);
   });
@@ -277,16 +280,69 @@ void main() {
     expect(find.text('KHATM'), findsNothing);
   });
 
-  testWidgets('counting the last pages completes the khatm, said once', (tester) async {
+  testWidgets('counting the last pages completes the khatm: celebrated once, with Fatir 35:29-30', (tester) async {
     final container = await launch(tester, prefs: {
-      ...khatmPrefs(planWith(read: pages(1, 602))),
+      ...khatmPrefs(planWith(read: pages(1, 602)), finished: [
+        KhatmRecord(startedOn: DateTime(2026, 6, 1), completedOn: DateTime(2026, 7, 1)),
+      ]),
       PrefsReadingStore.pendingKey: '{"v":1,"days":{"2026-11-04":[603,604]}}',
     });
     await tester.pumpAndSettle();
     await tester.tap(find.text('Count 2 pages'));
     await tester.pumpAndSettle();
     expect(container.read(khatmProvider).active, isNull);
-    expect(find.text('Khatm complete · in 4 days'), findsOneWidget);
-    expect(saved().finished.single.completedOn, DateTime(2026, 11, 4));
+    expect(saved().finished.first.completedOn, DateTime(2026, 11, 4));
+
+    // The sheet: the second khatm kept, the ayahs from the Quran text, their
+    // meaning as published, and who published it.
+    expect(find.text('Khatm complete'), findsOneWidget);
+    expect(find.text('Your khatm number 2 · in 4 days'), findsOneWidget);
+    expect(find.text('Fatir 35:29–30'), findsOneWidget);
+    expect(find.byType(QuranPassageText), findsOneWidget);
+    expect(find.textContaining('(29) Indeed, those who recite the Book of Allāh'), findsOneWidget);
+    expect(find.textContaining('[1250]- i.e., He gives much in return for little'), findsOneWidget);
+    expect(find.textContaining('QuranEnc.com'), findsOneWidget);
+
+    // On from the reader: the planner, ready for another.
+    await tapText(tester, 'Start another khatm');
+    expect(find.byType(KhatmScreen), findsOneWidget);
+    expect(find.text('Start khatm'), findsOneWidget);
+
+    // Said once: launching again the same day shows nothing more.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(await container.read(celebrationsProvider).take(), isEmpty);
+  });
+
+  testWidgets('marking the last page on the page map closes the juz and celebrates; another stays here', (tester) async {
+    await launch(tester, prefs: khatmPrefs(planWith(read: pages(1, 603))));
+    await openPlanner(tester);
+    expect(find.bySemanticsLabel('Juz 30, 22 of 23 pages read'), findsOneWidget);
+    await tapText(tester, '30');
+    await tapText(tester, 'Mark all read');
+    expect(saved().active, isNull);
+    expect(find.byType(FilterChip), findsNothing, reason: 'the juz sheet closed itself');
+    expect(find.text('Your khatm number 1 · in 4 days'), findsOneWidget);
+    await tapText(tester, 'Start another khatm');
+    expect(find.byType(KhatmScreen), findsOneWidget);
+    expect(find.text('Start khatm'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(KhatmScreen), findsNothing, reason: 'one planner, not two stacked');
+  });
+
+  testWidgets('an Arabic interface reads the ayahs themselves: no translation under them', (tester) async {
+    await launch(tester, prefs: {
+      ...khatmPrefs(planWith(read: pages(1, 603))),
+      'language': 'ar',
+    });
+    final container = ProviderScope.containerOf(tester.element(find.byType(ReaderScreen)));
+    await container.read(khatmProvider.notifier).setRead([604], read: true);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
+    unawaited(celebrateKhatms(navigator, await container.read(celebrationsProvider).take(), onKhatmScreen: false));
+    await tester.pumpAndSettle();
+    expect(find.byType(KhatmCelebration), findsOneWidget);
+    expect(find.byType(QuranPassageText), findsOneWidget);
+    expect(find.textContaining('QuranEnc.com'), findsNothing);
   });
 }

@@ -263,14 +263,8 @@ class ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBindingO
     final position = ref.read(readingPositionProvider.notifier);
     final bookmarked = {for (final b in ref.watch(bookmarksProvider)) b.verseId};
     final noted = {for (final n in ref.watch(notesProvider)) n.verseId};
-    // The last page of a khatm was just read: say so, once, calmly.
-    ref.listen(khatmProvider, (before, after) {
-      if (before == null || after.finished.length <= before.finished.length) return;
-      final l = context.l10n;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('${l.khatmComplete} · ${l.khatmInDays(after.finished.first.days)}')));
-    });
+    // A khatm completed by counting its last pages is celebrated by the
+    // reading review (features/progress/celebrations.dart).
     // Reading time runs only while the Read tab is shown. Leaving the tab
     // ends the way back: the user has gone somewhere else.
     ref.listen(homeTabProvider, (_, tab) {
