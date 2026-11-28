@@ -25,6 +25,7 @@ class Reminder {
     this.expanded,
     this.tone,
     this.slot = 0,
+    this.payload,
   });
 
   final DateTime at;
@@ -44,9 +45,14 @@ class Reminder {
   /// prayer of the same day keeps its slot from one scheduling to the next.
   final int slot;
 
+  /// What tapping it opens ([ReminderKind.note] only: the other kinds each
+  /// open one place).
+  final String? payload;
+
   @override
   bool operator ==(Object other) =>
       other is Reminder &&
+      other.payload == payload &&
       other.at == at &&
       other.title == title &&
       other.body == body &&
@@ -55,7 +61,7 @@ class Reminder {
       other.slot == slot;
 
   @override
-  int get hashCode => Object.hash(at, title, body, expanded, tone, slot);
+  int get hashCode => Object.hash(at, title, body, expanded, tone, slot, payload);
 }
 
 /// How an adhan makes itself known: a recording, a vibration, or neither.
@@ -118,6 +124,10 @@ enum ReminderKind {
   /// The adhan: at the prayer's minute where Android allows it, each with
   /// its own [Reminder.tone].
   adhan,
+
+  /// Notes (Al-Kahf on Fridays, encouragement): in the shade, never on the
+  /// minute, each opening its own place ([Reminder.payload]).
+  note,
 }
 
 /// What a reading reminder opens when tapped: the reader, where the user
@@ -126,6 +136,9 @@ const readingPayload = 'reading';
 
 /// What a dhikr notification opens when tapped.
 const dhikrPayload = 'adhkar';
+
+/// What the Friday note opens: the reader at the start of Al-Kahf.
+const kahfPayload = 'kahf';
 
 /// One dhikr as the reminders show it: the Arabic words, how to say them in
 /// Latin letters ([said]), and what they mean. [said] and [meaning] are for
@@ -433,6 +446,8 @@ class LocalReminders implements Reminders {
         await _replaceReading(reminders, channelName);
       case ReminderKind.adhan:
         await _replaceAdhan(reminders);
+      case ReminderKind.note:
+        await _replaceNotes(reminders, channelName);
     }
   }
 
@@ -554,6 +569,36 @@ class LocalReminders implements Reminders {
         await canScheduleExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
     for (final (i, r) in reminders.take(readingIdCount).indexed) {
       await _schedule(readingIdBase + i, r, details, mode: mode, payload: readingPayload);
+    }
+  }
+
+  static const _noteChannel = 'notes';
+  static const _noteGroup = 'notes';
+
+  /// Notes: all cancelled (one already shown goes too: what it asked is
+  /// done, or a newer note says it), then the new ones, within Android's
+  /// window. A note needs no exact minute.
+  Future<void> _replaceNotes(List<Reminder> reminders, String channelName) async {
+    for (var id = noteIdBase; id < noteIdBase + noteIdCount; id++) {
+      await _plugin.cancel(id: id);
+    }
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _noteChannel,
+        channelName,
+        icon: _icon,
+        // In the shade with the phone's sound, not over what the user does.
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+        category: AndroidNotificationCategory.reminder,
+        visibility: NotificationVisibility.public,
+        // Its own group (Android 16 silences an ungrouped newcomer).
+        groupKey: _noteGroup,
+      ),
+      iOS: const DarwinNotificationDetails(),
+    );
+    for (final (i, r) in reminders.take(noteIdCount).indexed) {
+      await _schedule(noteIdBase + i, r, details, payload: r.payload ?? readingPayload);
     }
   }
 

@@ -3248,6 +3248,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save your answer. Try again.'**
   String get taraweehKhatmSaveFailed;
+
+  /// No description provided for @notesChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Al-Kahf and encouragement'**
+  String get notesChannel;
+
+  /// The Friday note. No hadith is quoted: the app writes no religious text (PLAN.md §42).
+  ///
+  /// In en, this message translates to:
+  /// **'Friday: Surat Al-Kahf'**
+  String get noteKahfTitle;
+
+  /// No description provided for @noteKahfBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open Al-Kahf.'**
+  String get noteKahfBody;
+
+  /// No description provided for @noteRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day in a row} other{{count} days in a row}}'**
+  String noteRunTitle(int count);
+
+  /// No description provided for @noteRunBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A page tonight keeps it going.'**
+  String get noteRunBody;
+
+  /// No description provided for @noteBackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reading is waiting'**
+  String get noteBackTitle;
+
+  /// No description provided for @noteBackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One page is enough to come back: {surah}, page {page}.'**
+  String noteBackBody(String surah, int page);
+
+  /// No description provided for @moreReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'More reminders'**
+  String get moreReminders;
+
+  /// No description provided for @noteKahfSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Al-Kahf on Fridays'**
+  String get noteKahfSetting;
+
+  /// No description provided for @noteKahfDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A note on Friday morning, unless you have opened it already'**
+  String get noteKahfDetail;
+
+  /// No description provided for @noteEncouragementSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Encouragement'**
+  String get noteEncouragementSetting;
+
+  /// No description provided for @noteEncouragementDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'When a run of days is at stake, or reading has stopped for a few days'**
+  String get noteEncouragementDetail;
+
+  /// No description provided for @notesLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Two a day at most, never at night or at prayer time.'**
+  String get notesLimit;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

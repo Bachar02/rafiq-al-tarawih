@@ -525,5 +525,18 @@
   "taraweehKhatmsDetail": "مع الإمام، كما أكّدتها",
   "taraweehKhatmsCount": "ختمات التراويح · {count}",
   "taraweehKhatmNight": "ليلة {date}",
-  "taraweehKhatmSaveFailed": "تعذّر حفظ إجابتك. حاول مجددًا."
+  "taraweehKhatmSaveFailed": "تعذّر حفظ إجابتك. حاول مجددًا.",
+  "notesChannel": "الكهف والتشجيع",
+  "noteKahfTitle": "الجمعة: سورة الكهف",
+  "noteKahfBody": "المس لفتح سورة الكهف.",
+  "noteRunTitle": "{count, plural, =1{يوم واحد متتالٍ} =2{يومان متتاليان} few{{count} أيام متتالية} many{{count} يومًا متتاليًا} other{{count} يوم متتالٍ}}",
+  "noteRunBody": "صفحة الليلة تحفظ سلسلتك.",
+  "noteBackTitle": "قراءتك بانتظارك",
+  "noteBackBody": "صفحة واحدة تكفي للعودة: {surah}، صفحة {page}.",
+  "moreReminders": "تذكيرات أخرى",
+  "noteKahfSetting": "الكهف يوم الجمعة",
+  "noteKahfDetail": "تنبيه صباح الجمعة، إلا إن كنت قد فتحتها",
+  "noteEncouragementSetting": "تشجيع",
+  "noteEncouragementDetail": "حين تكون سلسلة أيامك على المحك، أو بعد أيام بلا قراءة",
+  "notesLimit": "اثنان في اليوم على الأكثر، لا ليلًا ولا وقت الصلاة."
 }

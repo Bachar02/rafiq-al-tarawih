@@ -1994,4 +1994,53 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taraweehKhatmSaveFailed => 'Impossible d’enregistrer votre réponse. Réessayez.';
+
+  @override
+  String get notesChannel => 'Al-Kahf et encouragements';
+
+  @override
+  String get noteKahfTitle => 'Vendredi : sourate Al-Kahf';
+
+  @override
+  String get noteKahfBody => 'Touchez pour ouvrir Al-Kahf.';
+
+  @override
+  String noteRunTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours d’affilée',
+      one: '1 jour d’affilée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteRunBody => 'Une page ce soir, et la série continue.';
+
+  @override
+  String get noteBackTitle => 'Votre lecture vous attend';
+
+  @override
+  String noteBackBody(String surah, int page) {
+    return 'Une page suffit pour reprendre : $surah, page $page.';
+  }
+
+  @override
+  String get moreReminders => 'Autres rappels';
+
+  @override
+  String get noteKahfSetting => 'Al-Kahf le vendredi';
+
+  @override
+  String get noteKahfDetail => 'Une note le vendredi matin, sauf si vous l’avez déjà ouverte';
+
+  @override
+  String get noteEncouragementSetting => 'Encouragements';
+
+  @override
+  String get noteEncouragementDetail => 'Quand une série de jours est en jeu, ou après quelques jours sans lecture';
+
+  @override
+  String get notesLimit => 'Deux par jour au plus, jamais la nuit ni à l’heure de la prière.';
 }

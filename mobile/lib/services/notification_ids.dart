@@ -49,10 +49,16 @@ const adhanIdBase = 2000;
 const adhanIdCycle = 500;
 const adhanTestId = adhanIdBase + adhanIdCycle - 1;
 
+/// Notes (PLAN.md §42, Phase C): Al-Kahf on Fridays, encouragement. Two a
+/// day at most, a fortnight ahead, with room to spare.
+const noteIdBase = 3000;
+const noteIdCount = 48;
+
 /// The table.
 const notificationIdRanges = [
   IdRange('reading', readingIdBase, readingIdCount),
   IdRange('dhikr', dhikrIdBase, dhikrIdCycle),
   IdRange('dhikr card', dhikrCardId, 1),
   IdRange('adhan', adhanIdBase, adhanIdCycle),
+  IdRange('notes', noteIdBase, noteIdCount),
 ];

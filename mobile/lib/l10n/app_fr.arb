@@ -525,5 +525,18 @@
   "taraweehKhatmsDetail": "Avec l’imam, telles que vous les avez confirmées",
   "taraweehKhatmsCount": "Khatms des Tarawih · {count}",
   "taraweehKhatmNight": "Nuit du {date}",
-  "taraweehKhatmSaveFailed": "Impossible d’enregistrer votre réponse. Réessayez."
+  "taraweehKhatmSaveFailed": "Impossible d’enregistrer votre réponse. Réessayez.",
+  "notesChannel": "Al-Kahf et encouragements",
+  "noteKahfTitle": "Vendredi : sourate Al-Kahf",
+  "noteKahfBody": "Touchez pour ouvrir Al-Kahf.",
+  "noteRunTitle": "{count, plural, =1{1 jour d’affilée} other{{count} jours d’affilée}}",
+  "noteRunBody": "Une page ce soir, et la série continue.",
+  "noteBackTitle": "Votre lecture vous attend",
+  "noteBackBody": "Une page suffit pour reprendre : {surah}, page {page}.",
+  "moreReminders": "Autres rappels",
+  "noteKahfSetting": "Al-Kahf le vendredi",
+  "noteKahfDetail": "Une note le vendredi matin, sauf si vous l’avez déjà ouverte",
+  "noteEncouragementSetting": "Encouragements",
+  "noteEncouragementDetail": "Quand une série de jours est en jeu, ou après quelques jours sans lecture",
+  "notesLimit": "Deux par jour au plus, jamais la nuit ni à l’heure de la prière."
 }

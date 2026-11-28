@@ -2029,4 +2029,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get taraweehKhatmSaveFailed => 'تعذّر حفظ إجابتك. حاول مجددًا.';
+
+  @override
+  String get notesChannel => 'الكهف والتشجيع';
+
+  @override
+  String get noteKahfTitle => 'الجمعة: سورة الكهف';
+
+  @override
+  String get noteKahfBody => 'المس لفتح سورة الكهف.';
+
+  @override
+  String noteRunTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم متتالٍ',
+      many: '$count يومًا متتاليًا',
+      few: '$count أيام متتالية',
+      two: 'يومان متتاليان',
+      one: 'يوم واحد متتالٍ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteRunBody => 'صفحة الليلة تحفظ سلسلتك.';
+
+  @override
+  String get noteBackTitle => 'قراءتك بانتظارك';
+
+  @override
+  String noteBackBody(String surah, int page) {
+    return 'صفحة واحدة تكفي للعودة: $surah، صفحة $page.';
+  }
+
+  @override
+  String get moreReminders => 'تذكيرات أخرى';
+
+  @override
+  String get noteKahfSetting => 'الكهف يوم الجمعة';
+
+  @override
+  String get noteKahfDetail => 'تنبيه صباح الجمعة، إلا إن كنت قد فتحتها';
+
+  @override
+  String get noteEncouragementSetting => 'تشجيع';
+
+  @override
+  String get noteEncouragementDetail => 'حين تكون سلسلة أيامك على المحك، أو بعد أيام بلا قراءة';
+
+  @override
+  String get notesLimit => 'اثنان في اليوم على الأكثر، لا ليلًا ولا وقت الصلاة.';
 }

@@ -10,7 +10,7 @@ import '../features/navigate/navigate_screen.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/reader/reading_review_sheet.dart';
 import '../l10n/l10n.dart';
-import '../services/reminders.dart' show dhikrPayload, isAdhanPayload, readingPayload;
+import '../services/reminders.dart' show dhikrPayload, isAdhanPayload, kahfPayload, readingPayload;
 import 'navigation.dart';
 import 'providers.dart';
 import 'routes.dart';
@@ -108,6 +108,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         (route) => route.isFirst || route is PopupRoute || route.settings.name == AppRoutes.taraweehName,
       );
       ref.read(readerRequestsProvider.notifier).open(ref.read(resumeVerseProvider), mark: true);
+    } else if (payload == kahfPayload) {
+      // The Friday note: Al-Kahf from its first ayah.
+      Navigator.of(context).popUntil(
+        (route) => route.isFirst || route is PopupRoute || route.settings.name == AppRoutes.taraweehName,
+      );
+      ref.read(readerRequestsProvider.notifier).open(ref.read(quranProvider).verseId(18, 1)!, mark: true);
     } else if (payload == dhikrPayload) {
       AppRoutes.adhkar(context);
     } else if (isAdhanPayload(payload)) {

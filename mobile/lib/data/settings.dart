@@ -40,6 +40,8 @@ class AppSettings {
     this.reminderOffered = false,
     this.dhikrRemindersOn = false,
     this.dhikrEveryHours = defaultDhikrEveryHours,
+    this.noteKahf = true,
+    this.noteEncouragement = true,
     this.useServer = false,
     this.wordHighlight = false,
     this.wordStaleSeconds = defaultWordStaleSeconds,
@@ -125,6 +127,12 @@ class AppSettings {
   final bool dhikrRemindersOn;
   final int dhikrEveryHours;
 
+  /// Notes (PLAN.md §42, Phase C), each its own setting: Al-Kahf on a
+  /// Friday morning; a word when a run of days is at stake or reading has
+  /// stopped for a while. On by default; at most two notes a day in all.
+  final bool noteKahf;
+  final bool noteEncouragement;
+
   /// The intervals offered, in hours.
   static const dhikrIntervals = [1, 2, 3, 4];
   static const defaultDhikrEveryHours = 2;
@@ -148,6 +156,8 @@ class AppSettings {
     bool? reminderOffered,
     bool? dhikrRemindersOn,
     int? dhikrEveryHours,
+    bool? noteKahf,
+    bool? noteEncouragement,
     bool? useServer,
     bool? wordHighlight,
     double? wordStaleSeconds,
@@ -171,6 +181,8 @@ class AppSettings {
         reminderOffered: reminderOffered ?? this.reminderOffered,
         dhikrRemindersOn: dhikrRemindersOn ?? this.dhikrRemindersOn,
         dhikrEveryHours: dhikrEveryHours ?? this.dhikrEveryHours,
+        noteKahf: noteKahf ?? this.noteKahf,
+        noteEncouragement: noteEncouragement ?? this.noteEncouragement,
         useServer: useServer ?? this.useServer,
         wordHighlight: wordHighlight ?? this.wordHighlight,
         wordStaleSeconds: wordStaleSeconds ?? this.wordStaleSeconds,
@@ -201,6 +213,8 @@ class SettingsStore {
   static const _reminderOffered = 'reminder_offered';
   static const _dhikr = 'dhikr_reminders_on';
   static const _dhikrEvery = 'dhikr_every_hours';
+  static const _noteKahf = 'note_kahf';
+  static const _noteEncouragement = 'note_encouragement';
   static const _useServer = 'recognition_server';
   static const _wordHighlight = 'word_highlight';
   static const _wordStale = 'word_stale_seconds';
@@ -229,6 +243,8 @@ class SettingsStore {
       reminderOffered: _prefs.getBool(_reminderOffered) ?? d.reminderOffered,
       dhikrRemindersOn: _prefs.getBool(_dhikr) ?? d.dhikrRemindersOn,
       dhikrEveryHours: _knownInterval(_prefs.getInt(_dhikrEvery)) ?? d.dhikrEveryHours,
+      noteKahf: _prefs.getBool(_noteKahf) ?? d.noteKahf,
+      noteEncouragement: _prefs.getBool(_noteEncouragement) ?? d.noteEncouragement,
       useServer: _prefs.getBool(_useServer) ?? d.useServer,
       wordHighlight: _prefs.getBool(_wordHighlight) ?? d.wordHighlight,
       wordStaleSeconds: _knownStale(_prefs.getDouble(_wordStale)) ?? d.wordStaleSeconds,
@@ -254,6 +270,8 @@ class SettingsStore {
     await _prefs.setBool(_reminderOffered, s.reminderOffered);
     await _prefs.setBool(_dhikr, s.dhikrRemindersOn);
     await _prefs.setInt(_dhikrEvery, s.dhikrEveryHours);
+    await _prefs.setBool(_noteKahf, s.noteKahf);
+    await _prefs.setBool(_noteEncouragement, s.noteEncouragement);
     await _prefs.setBool(_useServer, s.useServer);
     await _prefs.setBool(_wordHighlight, s.wordHighlight);
     await _prefs.setDouble(_wordStale, s.wordStaleSeconds);

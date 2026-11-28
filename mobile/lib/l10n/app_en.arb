@@ -1424,5 +1424,21 @@
   "@taraweehKhatmsCount": {"placeholders": {"count": {"type": "int"}}},
   "taraweehKhatmNight": "Night of {date}",
   "@taraweehKhatmNight": {"placeholders": {"date": {"type": "String"}}},
-  "taraweehKhatmSaveFailed": "Could not save your answer. Try again."
+  "taraweehKhatmSaveFailed": "Could not save your answer. Try again.",
+  "notesChannel": "Al-Kahf and encouragement",
+  "noteKahfTitle": "Friday: Surat Al-Kahf",
+  "@noteKahfTitle": {"description": "The Friday note. No hadith is quoted: the app writes no religious text (PLAN.md §42)."},
+  "noteKahfBody": "Tap to open Al-Kahf.",
+  "noteRunTitle": "{count, plural, =1{1 day in a row} other{{count} days in a row}}",
+  "@noteRunTitle": {"placeholders": {"count": {"type": "int"}}},
+  "noteRunBody": "A page tonight keeps it going.",
+  "noteBackTitle": "Your reading is waiting",
+  "noteBackBody": "One page is enough to come back: {surah}, page {page}.",
+  "@noteBackBody": {"placeholders": {"surah": {"type": "String"}, "page": {"type": "int"}}},
+  "moreReminders": "More reminders",
+  "noteKahfSetting": "Al-Kahf on Fridays",
+  "noteKahfDetail": "A note on Friday morning, unless you have opened it already",
+  "noteEncouragementSetting": "Encouragement",
+  "noteEncouragementDetail": "When a run of days is at stake, or reading has stopped for a few days",
+  "notesLimit": "Two a day at most, never at night or at prayer time."
 }

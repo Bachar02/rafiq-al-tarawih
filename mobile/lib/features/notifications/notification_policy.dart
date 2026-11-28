@@ -9,7 +9,7 @@ import '../../data/khatm.dart' show dateOnly;
 import '../../services/reminders.dart';
 
 /// The sources, in the order the planner serves them.
-enum NotificationSourceId { reading, dhikr, adhan }
+enum NotificationSourceId { reading, dhikr, adhan, notes }
 
 /// What every source plans with, computed once per scheduling.
 @immutable
@@ -106,6 +106,8 @@ abstract final class AlarmBudget {
     NotificationSourceId.dhikr: 1,
     // 31 days of 5 prayers and the last day's "open Rafiq" notice.
     NotificationSourceId.adhan: 31 * 5 + 1,
+    // A fortnight of notes, two a day at most (the ids reserve 48).
+    NotificationSourceId.notes: 28,
   };
 
   /// What is left for sources still to come (Phase C's notes, the planner's

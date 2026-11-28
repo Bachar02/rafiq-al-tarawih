@@ -149,6 +149,11 @@ class FakeReminders implements Reminders {
   int adhanReplaced = 0;
   List<Reminder> adhan = const [];
 
+  /// The notes (Al-Kahf on Fridays, encouragement).
+  int notesReplaced = 0;
+  List<Reminder> notes = const [];
+  String? notesChannel;
+
   /// Whether Android lets notifications come on the minute, how often the
   /// user was sent to its setting, and what they do there.
   bool exact = true;
@@ -194,6 +199,10 @@ class FakeReminders implements Reminders {
       case ReminderKind.adhan:
         adhanReplaced++;
         adhan = List.of(reminders);
+      case ReminderKind.note:
+        notesReplaced++;
+        notes = List.of(reminders);
+        notesChannel = channelName;
     }
   }
 

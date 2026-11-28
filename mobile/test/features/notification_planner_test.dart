@@ -88,7 +88,8 @@ void main() {
   group('the alarm budget', () {
     test('well under Samsung\'s ~500, shares within it, room left for what comes', () {
       expect(AlarmBudget.total, lessThan(500));
-      expect(AlarmBudget.unassigned, greaterThanOrEqualTo(200));
+      // Room for the day planner's reminders (Phase E): a fortnight of 10 a day.
+      expect(AlarmBudget.unassigned, greaterThanOrEqualTo(14 * 10));
     });
 
     test('today\'s most fits its share: nothing is cut', () {
@@ -96,6 +97,8 @@ void main() {
       // Every day of the month, all five prayers, and the renewal notice.
       expect(adhanDays * 5 + 1, lessThanOrEqualTo(AlarmBudget.shares[NotificationSourceId.adhan]!));
       expect(AlarmBudget.shares[NotificationSourceId.dhikr], 1);
+      expect(14 * 2, lessThanOrEqualTo(AlarmBudget.shares[NotificationSourceId.notes]!), reason: 'two notes a day');
+      expect(AlarmBudget.shares[NotificationSourceId.notes], lessThanOrEqualTo(noteIdCount));
     });
 
     test('a list over its share keeps its soonest', () {

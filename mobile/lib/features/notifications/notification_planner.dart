@@ -6,6 +6,7 @@ import '../../data/khatm.dart' show dateOnly;
 import '../adhkar/dhikr_reminders.dart' show DhikrSource;
 import '../prayer/adhan_sync.dart' show AdhanSource;
 import '../progress/reminder.dart' show ReadingReminderSource;
+import 'notes_source.dart';
 import 'notification_policy.dart';
 
 export 'notification_policy.dart';
@@ -38,7 +39,7 @@ abstract interface class NotificationSource {
 /// - a source that fails never stops another, and never throws to the app.
 class NotificationPlanner {
   NotificationPlanner(this._ref, {List<NotificationSource>? sources})
-      : sources = sources ?? [ReadingReminderSource(_ref), DhikrSource(_ref), AdhanSource(_ref)];
+      : sources = sources ?? [ReadingReminderSource(_ref), DhikrSource(_ref), AdhanSource(_ref), NotesSource(_ref)];
 
   final Ref _ref;
   final List<NotificationSource> sources;
