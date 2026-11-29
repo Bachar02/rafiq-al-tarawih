@@ -10,7 +10,7 @@ import '../features/navigate/navigate_screen.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/reader/reading_review_sheet.dart';
 import '../l10n/l10n.dart';
-import '../services/reminders.dart' show dhikrPayload, isAdhanPayload, kahfPayload, readingPayload;
+import '../services/reminders.dart' show dhikrPayload, isAdhanPayload, kahfPayload, khatmPayload, readingPayload;
 import 'navigation.dart';
 import 'providers.dart';
 import 'routes.dart';
@@ -100,6 +100,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// ayah marked. Screens opened over it close; Taraweeh mode, and a sheet
   /// such as the reading review, stay.
   /// A dhikr reminder: the adhkar.
+  /// Ramadan is near: the khatm screen.
   /// An adhan: the prayer times, once (a second tap finds them open).
   void _opened(String payload) {
     if (!mounted) return;
@@ -114,6 +115,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         (route) => route.isFirst || route is PopupRoute || route.settings.name == AppRoutes.taraweehName,
       );
       ref.read(readerRequestsProvider.notifier).open(ref.read(quranProvider).verseId(18, 1)!, mark: true);
+    } else if (payload == khatmPayload) {
+      // Ramadan is near: the khatm screen, once (a second tap finds it open).
+      Navigator.of(context).popUntil((route) => route.settings.name != AppRoutes.khatmName);
+      AppRoutes.khatm(context);
     } else if (payload == dhikrPayload) {
       AppRoutes.adhkar(context);
     } else if (isAdhanPayload(payload)) {

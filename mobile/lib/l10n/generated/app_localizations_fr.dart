@@ -1996,7 +1996,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taraweehKhatmSaveFailed => 'Impossible d’enregistrer votre réponse. Réessayez.';
 
   @override
-  String get notesChannel => 'Al-Kahf et encouragements';
+  String get notesChannel => 'Al-Kahf, Ramadan et encouragements';
 
   @override
   String get noteKahfTitle => 'Vendredi : sourate Al-Kahf';
@@ -2043,4 +2043,92 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notesLimit => 'Deux par jour au plus, jamais la nuit ni à l’heure de la prière.';
+
+  @override
+  String get hijriDate => 'Date hégirienne';
+
+  @override
+  String hijriDateFormat(int day, String month, int year) {
+    return '$day $month $year H';
+  }
+
+  @override
+  String get hijriMuharram => 'Mouharram';
+
+  @override
+  String get hijriSafar => 'Safar';
+
+  @override
+  String get hijriRabiAwwal => 'Rabi’ al-awwal';
+
+  @override
+  String get hijriRabiThani => 'Rabi’ ath-thani';
+
+  @override
+  String get hijriJumadaUla => 'Joumada al-oula';
+
+  @override
+  String get hijriJumadaAkhirah => 'Joumada ath-thania';
+
+  @override
+  String get hijriRajab => 'Rajab';
+
+  @override
+  String get hijriShaban => 'Chaabane';
+
+  @override
+  String get hijriRamadan => 'Ramadan';
+
+  @override
+  String get hijriShawwal => 'Chawwal';
+
+  @override
+  String get hijriDhulQidah => 'Dhou al-qi’da';
+
+  @override
+  String get hijriDhulHijjah => 'Dhou al-hijja';
+
+  @override
+  String get hijriDateExplanation =>
+      'Calculée sur le téléphone, elle peut différer d’un ou deux jours de la date annoncée chez vous. Choisissez la date d’aujourd’hui telle qu’elle y est annoncée.';
+
+  @override
+  String hijriCalculated(String date) {
+    return '$date · calculée';
+  }
+
+  @override
+  String get noteRamadanTitle => 'Le Ramadan approche';
+
+  @override
+  String noteRamadanBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return 'Attendu dans $_temp0, selon la date hégirienne calculée.';
+  }
+
+  @override
+  String get noteRamadanPlan => 'Planifier une khatma pour le mois ?';
+
+  @override
+  String get noteLastTenTitle => 'Les dix dernières nuits du Ramadan';
+
+  @override
+  String get noteLastTenBody => 'Elles commencent ce soir, selon la date hégirienne des réglages.';
+
+  @override
+  String get noteRamadanSetting => 'Le Ramadan approche';
+
+  @override
+  String get noteRamadanDetail => 'Trois jours avant le Ramadan, selon la date hégirienne';
+
+  @override
+  String get noteLastTenSetting => 'Les dix dernières nuits';
+
+  @override
+  String get noteLastTenDetail => 'L’après-midi qui précède la 21e nuit';
 }

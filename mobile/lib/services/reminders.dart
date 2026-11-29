@@ -140,6 +140,10 @@ const dhikrPayload = 'adhkar';
 /// What the Friday note opens: the reader at the start of Al-Kahf.
 const kahfPayload = 'kahf';
 
+/// A Ramadan note (PLAN.md §42, Phase C part 2): the khatm screen, to plan
+/// the month's khatm.
+const khatmPayload = 'khatm';
+
 /// One dhikr as the reminders show it: the Arabic words, how to say them in
 /// Latin letters ([said]), and what they mean. [said] and [meaning] are for
 /// an interface that is not Arabic.

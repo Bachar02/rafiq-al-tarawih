@@ -3252,7 +3252,7 @@ abstract class AppLocalizations {
   /// No description provided for @notesChannel.
   ///
   /// In en, this message translates to:
-  /// **'Al-Kahf and encouragement'**
+  /// **'Al-Kahf, Ramadan and encouragement'**
   String get notesChannel;
 
   /// The Friday note. No hadith is quoted: the app writes no religious text (PLAN.md §42).
@@ -3326,6 +3326,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Two a day at most, never at night or at prayer time.'**
   String get notesLimit;
+
+  /// No description provided for @hijriDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri date'**
+  String get hijriDate;
+
+  /// A Hijri date: day, month name, year.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} {month} {year} AH'**
+  String hijriDateFormat(int day, String month, int year);
+
+  /// No description provided for @hijriMuharram.
+  ///
+  /// In en, this message translates to:
+  /// **'Muharram'**
+  String get hijriMuharram;
+
+  /// No description provided for @hijriSafar.
+  ///
+  /// In en, this message translates to:
+  /// **'Safar'**
+  String get hijriSafar;
+
+  /// No description provided for @hijriRabiAwwal.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabi’ al-Awwal'**
+  String get hijriRabiAwwal;
+
+  /// No description provided for @hijriRabiThani.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabi’ al-Thani'**
+  String get hijriRabiThani;
+
+  /// No description provided for @hijriJumadaUla.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumada al-Ula'**
+  String get hijriJumadaUla;
+
+  /// No description provided for @hijriJumadaAkhirah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumada al-Akhirah'**
+  String get hijriJumadaAkhirah;
+
+  /// No description provided for @hijriRajab.
+  ///
+  /// In en, this message translates to:
+  /// **'Rajab'**
+  String get hijriRajab;
+
+  /// No description provided for @hijriShaban.
+  ///
+  /// In en, this message translates to:
+  /// **'Sha’ban'**
+  String get hijriShaban;
+
+  /// No description provided for @hijriRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get hijriRamadan;
+
+  /// No description provided for @hijriShawwal.
+  ///
+  /// In en, this message translates to:
+  /// **'Shawwal'**
+  String get hijriShawwal;
+
+  /// No description provided for @hijriDhulQidah.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhu al-Qi’dah'**
+  String get hijriDhulQidah;
+
+  /// No description provided for @hijriDhulHijjah.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhu al-Hijjah'**
+  String get hijriDhulHijjah;
+
+  /// No description provided for @hijriDateExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated on the phone, it can differ by a day or two from the date announced where you live. Choose today’s date as it is announced there.'**
+  String get hijriDateExplanation;
+
+  /// No description provided for @hijriCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · as calculated'**
+  String hijriCalculated(String date);
+
+  /// Hijri notes (PLAN.md §42, Phase C part 2). No religious text is quoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is near'**
+  String get noteRamadanTitle;
+
+  /// No description provided for @noteRamadanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected in {days, plural, =1{1 day} other{{days} days}}, by the calculated Hijri date.'**
+  String noteRamadanBody(int days);
+
+  /// No description provided for @noteRamadanPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a khatm for the month?'**
+  String get noteRamadanPlan;
+
+  /// No description provided for @noteLastTenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ten nights of Ramadan'**
+  String get noteLastTenTitle;
+
+  /// No description provided for @noteLastTenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They begin tonight, by the Hijri date in Settings.'**
+  String get noteLastTenBody;
+
+  /// No description provided for @noteRamadanSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is near'**
+  String get noteRamadanSetting;
+
+  /// No description provided for @noteRamadanDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Three days before Ramadan, by the Hijri date'**
+  String get noteRamadanDetail;
+
+  /// No description provided for @noteLastTenSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ten nights'**
+  String get noteLastTenSetting;
+
+  /// No description provided for @noteLastTenDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'On the afternoon before the 21st night'**
+  String get noteLastTenDetail;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

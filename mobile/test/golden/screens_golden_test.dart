@@ -4,6 +4,7 @@
 /// typefaces; these can.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -745,6 +746,31 @@ void main() {
       await tester.tap(find.byTooltip('Settings'));
       await settle(tester);
       await expectGolden(tester, 'settings');
+    });
+
+    /// Settings scrolled until [target] stands at [alignment] of the view
+    /// (0: the top, 1: the bottom).
+    Future<void> scrollSettingsTo(WidgetTester tester, Finder target, {double alignment = 0.5}) async {
+      await tester.scrollUntilVisible(target, 300, scrollable: find.byType(Scrollable).first);
+      unawaited(Scrollable.ensureVisible(tester.element(target), alignment: alignment));
+      await settle(tester);
+    }
+
+    testWidgets('settings: more reminders and the Hijri date, light', (tester) async {
+      await launch(tester, prefs: {'theme_mode': 'light'}, taraweeh: false);
+      await openSettings(tester);
+      await scrollSettingsTo(tester, find.text('MORE REMINDERS'), alignment: 0.05);
+      await expectGolden(tester, 'settings_reminders');
+    });
+
+    testWidgets('Arabic interface: the Hijri date, a day added, right to left, dark', (tester) async {
+      await launch(tester, prefs: {'language': 'ar', 'theme_mode': 'dark', 'hijri_adjustment': 1}, taraweeh: false);
+      await openSettings(tester, more: 'المزيد', settings: 'الإعدادات');
+      await scrollSettingsTo(tester, find.byKey(const ValueKey('hijri-date')));
+      await tester.tap(find.byKey(const ValueKey('hijri-date')));
+      await settle(tester);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await expectGolden(tester, 'ar_hijri_date');
     });
 
     testWidgets('hint sheet', (tester) async {

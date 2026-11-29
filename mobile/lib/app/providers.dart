@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/audio/audio_source.dart';
+import '../core/calendar/day_context.dart';
 import '../core/recognition/recognition_engine.dart';
 import '../data/adhkar.dart';
 import '../data/cities.dart';
@@ -201,13 +202,21 @@ final adhanStatusProvider = FutureProvider.autoDispose<AdhanStatus>((ref) async 
   return (allowed: await reminders.allowed(), exact: await reminders.canScheduleExact());
 });
 
+/// What kind of day a calendar day is (PLAN.md §42, F2): its Hijri date,
+/// moved by the user's adjustment, and its prayer times where a place is
+/// set.
+final dayContextProvider = Provider<DayContext Function(DateTime day)>((ref) {
+  final adjustment = ref.watch(settingsProvider.select((s) => s.hijriAdjustment));
+  final prayer = ref.watch(prayerSettingsProvider);
+  return (day) => DayContext.of(day, hijriAdjustment: adjustment, prayer: prayer.timesOn(day));
+});
+
 /// The khatm plan, if one is running, and the finished khatms.
 final khatmProvider = NotifierProvider<KhatmController, KhatmBook>(KhatmController.new);
 
 /// The Taraweeh khatms the user confirmed (PLAN.md §42.2), apart from the
 /// planner's.
-final taraweehKhatmsProvider =
-    NotifierProvider<TaraweehKhatmController, TaraweehKhatms>(TaraweehKhatmController.new);
+final taraweehKhatmsProvider = NotifierProvider<TaraweehKhatmController, TaraweehKhatms>(TaraweehKhatmController.new);
 
 /// The milestones already celebrated (PLAN.md §42, F3). Part of the backup
 /// like every stored key.

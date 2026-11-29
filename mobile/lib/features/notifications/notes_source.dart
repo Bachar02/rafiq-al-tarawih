@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/calendar/hijri.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../data/khatm.dart' show dateOnly, daysBetween;
 import '../../data/reading_stats.dart';
@@ -16,6 +17,12 @@ import 'notification_planner.dart';
 ///   [runAtStake] days or more not read yet today, at [runAt] (only when the
 ///   daily reminder is off: else it already says so); and once, after
 ///   [lapseDays] days without reading, at [backAt]: the way back.
+/// - **Ramadan is near** ([AppSettings.noteRamadan]): [ramadanLeadDays]
+///   days before 1 Ramadan by the Hijri date (calculated, moved by the
+///   user's adjustment), at [ramadanAt], opening the khatm screen.
+/// - **The last ten nights** ([AppSettings.noteLastTenNights]): on the day
+///   whose evening is the 21st night, [afterAsr] after Asr where the prayer
+///   times are known (else at [lastTenAt]).
 ///
 /// No religious quotation is written here: the words are the app's own
 /// (PLAN.md §42, rule 6). Every note passes [policy]: at most two a day,
@@ -29,6 +36,12 @@ class NotesSource implements NotificationSource {
   static const kahfAt = (hour: 9, minute: 0);
   static const runAt = (hour: 20, minute: 30);
   static const backAt = (hour: 19, minute: 0);
+  static const ramadanAt = (hour: 10, minute: 0);
+  static const lastTenAt = (hour: 16, minute: 0);
+  static const afterAsr = Duration(minutes: 30);
+
+  /// Time to plan the month's khatm before it begins.
+  static const ramadanLeadDays = 3;
 
   /// A run this long is worth keeping.
   static const runAtStake = 3;
@@ -45,7 +58,7 @@ class NotesSource implements NotificationSource {
   @override
   bool get isOn {
     final s = _ref.read(settingsProvider);
-    return s.noteKahf || s.noteEncouragement;
+    return s.noteKahf || s.noteEncouragement || s.noteRamadan || s.noteLastTenNights;
   }
 
   @override
@@ -57,10 +70,13 @@ class NotesSource implements NotificationSource {
   /// The notes to schedule, after the policy.
   List<Reminder> notes(PlanContext context) {
     final settings = _ref.read(settingsProvider);
-    if (!settings.noteKahf && !settings.noteEncouragement) return const [];
+    if (!isOn) return const [];
     final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
     final now = context.now;
     final today = dateOnly(now);
+    final dayOf = _ref.read(dayContextProvider);
+    final days = [for (var d = 0; d < horizonDays; d++) dayOf(DateTime(today.year, today.month, today.day + d))];
+    final wallClock = _ref.read(wallClockProvider);
     final counted = _ref.read(readingProgressProvider);
     final pending = _ref.read(readingSessionProvider).pending;
     DateTime on(DateTime day, ({int hour, int minute}) t) => DateTime(day.year, day.month, day.day, t.hour, t.minute);
@@ -72,12 +88,46 @@ class NotesSource implements NotificationSource {
         for (var p = quran.pageOf(quran.verseId(18, 1)!); p <= quran.pageOf(quran.verseId(18, 110)!); p++) p,
       };
       bool kahfOpened(DateTime day) => {...counted.on(day), ...pending.on(day)}.any(kahf.contains);
-      for (var d = 0; d < horizonDays; d++) {
-        final day = DateTime(today.year, today.month, today.day + d);
-        if (day.weekday != DateTime.friday || (d == 0 && kahfOpened(day))) continue;
+      for (final day in days) {
+        if (!day.isJumuah || (day.date == today && kahfOpened(day.date))) continue;
         candidates.add(Nudge(
-          Reminder(at: on(day, kahfAt), title: l.noteKahfTitle, body: l.noteKahfBody, payload: kahfPayload),
+          Reminder(at: on(day.date, kahfAt), title: l.noteKahfTitle, body: l.noteKahfBody, payload: kahfPayload),
           priority: 2,
+        ));
+      }
+    }
+
+    if (settings.noteRamadan) {
+      final planned = _ref.read(khatmProvider).active != null;
+      for (final day in days) {
+        final ahead = day.hijri.plusDays(ramadanLeadDays);
+        if (ahead.month != HijriDate.ramadan || ahead.day != 1) continue;
+        // No date formatted: the note comes exactly that many days ahead.
+        final body = l.noteRamadanBody(ramadanLeadDays);
+        candidates.add(Nudge(
+          Reminder(
+            at: on(day.date, ramadanAt),
+            title: l.noteRamadanTitle,
+            body: planned ? body : '$body ${l.noteRamadanPlan}',
+            payload: khatmPayload,
+          ),
+          priority: 3,
+        ));
+      }
+    }
+
+    if (settings.noteLastTenNights) {
+      for (final day in days) {
+        if (!day.lastTenNightsBeginTonight) continue;
+        final asr = day.prayer?.at(Prayer.asr);
+        candidates.add(Nudge(
+          Reminder(
+            at: asr != null ? wallClock(asr).add(afterAsr) : on(day.date, lastTenAt),
+            title: l.noteLastTenTitle,
+            body: l.noteLastTenBody,
+            payload: readingPayload,
+          ),
+          priority: 3,
         ));
       }
     }
@@ -111,20 +161,14 @@ class NotesSource implements NotificationSource {
       }
     }
 
-    return policy.apply(candidates, now: now, adhans: _adhans(today), quietUntil: context.quietUntil);
-  }
-
-  /// The prayer times of the horizon, where a place is set (whether or not
-  /// the adhan is on): no note comes on top of a prayer.
-  List<DateTime> _adhans(DateTime today) {
-    final settings = _ref.read(prayerSettingsProvider);
-    if (settings.place == null) return const [];
-    final wallClock = _ref.read(wallClockProvider);
-    return [
-      for (var d = 0; d < horizonDays; d++)
-        if (settings.timesOn(DateTime(today.year, today.month, today.day + d)) case final times?)
+    // The prayer times of the horizon, where a place is set (whether or not
+    // the adhan is on): no note comes on top of a prayer.
+    final adhans = [
+      for (final day in days)
+        if (day.prayer case final times?)
           for (final prayer in Prayer.called) wallClock(times.at(prayer)),
     ];
+    return policy.apply(candidates, now: now, adhans: adhans, quietUntil: context.quietUntil);
   }
 
   /// The latest day with reading, counted or waiting.

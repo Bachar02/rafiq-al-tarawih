@@ -1984,7 +1984,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taraweehKhatmSaveFailed => 'Could not save your answer. Try again.';
 
   @override
-  String get notesChannel => 'Al-Kahf and encouragement';
+  String get notesChannel => 'Al-Kahf, Ramadan and encouragement';
 
   @override
   String get noteKahfTitle => 'Friday: Surat Al-Kahf';
@@ -2031,4 +2031,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notesLimit => 'Two a day at most, never at night or at prayer time.';
+
+  @override
+  String get hijriDate => 'Hijri date';
+
+  @override
+  String hijriDateFormat(int day, String month, int year) {
+    return '$day $month $year AH';
+  }
+
+  @override
+  String get hijriMuharram => 'Muharram';
+
+  @override
+  String get hijriSafar => 'Safar';
+
+  @override
+  String get hijriRabiAwwal => 'Rabi’ al-Awwal';
+
+  @override
+  String get hijriRabiThani => 'Rabi’ al-Thani';
+
+  @override
+  String get hijriJumadaUla => 'Jumada al-Ula';
+
+  @override
+  String get hijriJumadaAkhirah => 'Jumada al-Akhirah';
+
+  @override
+  String get hijriRajab => 'Rajab';
+
+  @override
+  String get hijriShaban => 'Sha’ban';
+
+  @override
+  String get hijriRamadan => 'Ramadan';
+
+  @override
+  String get hijriShawwal => 'Shawwal';
+
+  @override
+  String get hijriDhulQidah => 'Dhu al-Qi’dah';
+
+  @override
+  String get hijriDhulHijjah => 'Dhu al-Hijjah';
+
+  @override
+  String get hijriDateExplanation =>
+      'Calculated on the phone, it can differ by a day or two from the date announced where you live. Choose today’s date as it is announced there.';
+
+  @override
+  String hijriCalculated(String date) {
+    return '$date · as calculated';
+  }
+
+  @override
+  String get noteRamadanTitle => 'Ramadan is near';
+
+  @override
+  String noteRamadanBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Expected in $_temp0, by the calculated Hijri date.';
+  }
+
+  @override
+  String get noteRamadanPlan => 'Plan a khatm for the month?';
+
+  @override
+  String get noteLastTenTitle => 'The last ten nights of Ramadan';
+
+  @override
+  String get noteLastTenBody => 'They begin tonight, by the Hijri date in Settings.';
+
+  @override
+  String get noteRamadanSetting => 'Ramadan is near';
+
+  @override
+  String get noteRamadanDetail => 'Three days before Ramadan, by the Hijri date';
+
+  @override
+  String get noteLastTenSetting => 'The last ten nights';
+
+  @override
+  String get noteLastTenDetail => 'On the afternoon before the 21st night';
 }
