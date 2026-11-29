@@ -8,6 +8,7 @@ import 'app/app_scope.dart';
 import 'app/providers.dart';
 import 'app/theme.dart';
 import 'data/adhkar.dart';
+import 'data/ayah_catalog.dart';
 import 'data/duas.dart';
 import 'data/prayer_settings.dart';
 import 'data/quran.dart';
@@ -26,6 +27,7 @@ Future<void> main() async {
     final texts = StudyCatalog.fromJson(await rootBundle.loadString('assets/texts/catalog.json'));
     final adhkar = await _loadAdhkar(quran);
     final duas = await _loadDuas(quran);
+    final ayahs = await _loadAyahs(quran);
     final prefs = await SharedPreferences.getInstance();
     runApp(
       // A scope that a restored backup can open again from scratch.
@@ -37,6 +39,7 @@ Future<void> main() async {
           studyCatalogProvider.overrideWithValue(texts),
           adhkarProvider.overrideWithValue(adhkar),
           duasProvider.overrideWithValue(duas),
+          ayahCatalogProvider.overrideWithValue(ayahs),
           adhkarStoreProvider.overrideWithValue(AdhkarStore(prefs)),
           prayerStoreProvider.overrideWithValue(PrayerSettingsStore(prefs)),
           settingsStoreProvider.overrideWithValue(SettingsStore(prefs)),
@@ -70,6 +73,17 @@ Future<Duas> _loadDuas(Quran quran) async {
   } catch (e, stack) {
     FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'duas'));
     return Duas.empty;
+  }
+}
+
+/// The ayah list of "An ayah for you today", or none if the file cannot be
+/// read (as the adhkar).
+Future<AyahCatalog> _loadAyahs(Quran quran) async {
+  try {
+    return AyahCatalog.fromJson(await rootBundle.loadString('assets/nudges/ayahs.json'), quran);
+  } catch (e, stack) {
+    FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'ayahs'));
+    return AyahCatalog.empty;
   }
 }
 

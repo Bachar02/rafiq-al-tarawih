@@ -6,6 +6,7 @@ import '../../data/khatm.dart' show dateOnly;
 import '../adhkar/dhikr_reminders.dart' show DhikrSource;
 import '../prayer/adhan_sync.dart' show AdhanSource;
 import '../progress/reminder.dart' show ReadingReminderSource;
+import 'ayah_source.dart';
 import 'notes_source.dart';
 import 'notification_policy.dart';
 
@@ -30,7 +31,7 @@ abstract interface class NotificationSource {
 /// - one queue per source (two schedulings of a kind never interleave; kinds
 ///   have their own ids, so a long adhan scheduling never holds up another);
 /// - the change check: a source whose output did not change is not sent
-///   again, except a rule (the dhikr), sent again once a day;
+///   again, except a rule (the dhikr, the ayah), sent again once a day;
 /// - [sync] with `force` sends whatever this run sent before (after a
 ///   restore, or when the user turns something on or off);
 /// - off since the app started: nothing is sent (turning off sends);
@@ -39,7 +40,8 @@ abstract interface class NotificationSource {
 /// - a source that fails never stops another, and never throws to the app.
 class NotificationPlanner {
   NotificationPlanner(this._ref, {List<NotificationSource>? sources})
-      : sources = sources ?? [ReadingReminderSource(_ref), DhikrSource(_ref), AdhanSource(_ref), NotesSource(_ref)];
+      : sources = sources ??
+            [ReadingReminderSource(_ref), DhikrSource(_ref), AdhanSource(_ref), NotesSource(_ref), AyahSource(_ref)];
 
   final Ref _ref;
   final List<NotificationSource> sources;
@@ -93,13 +95,16 @@ class NotificationPlanner {
       final exact = !source.isOn || await reminders.canScheduleExact();
       final next = AlarmBudget.fit(id, source.plan(context(exact: exact)));
       final today = dateOnly(_now);
-      final unchanged = _sent[id] == next && (next is! RuleOutput || next.isEmpty || _sentOn[id] == today);
+      final rule = next is RuleOutput || next is AyahRuleOutput;
+      final unchanged = _sent[id] == next && (!rule || next.isEmpty || _sentOn[id] == today);
       if (!force && unchanged) return;
       switch (next) {
         case ScheduledOutput(:final kind, reminders: final list, :final channelName):
           await reminders.replace(list, channelName: channelName, kind: kind);
         case RuleOutput(:final plan, :final channelName, :final closeLabel):
           await reminders.scheduleDhikr(plan, channelName: channelName, closeLabel: closeLabel);
+        case AyahRuleOutput(:final plan, :final channelName):
+          await reminders.scheduleAyahs(plan, channelName: channelName);
       }
       _sent[id] = next;
       _sentOn[id] = today;

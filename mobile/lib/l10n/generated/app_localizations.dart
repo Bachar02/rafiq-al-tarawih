@@ -3476,6 +3476,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the afternoon before the 21st night'**
   String get noteLastTenDetail;
+
+  /// Titles of the random ayah reminder (PLAN.md §42, Phase D): neutral wording, never 'a sign' (the owner's rule).
+  ///
+  /// In en, this message translates to:
+  /// **'An ayah for you today'**
+  String get ayahForYouToday;
+
+  /// No description provided for @momentForReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'A moment for reflection'**
+  String get momentForReflection;
+
+  /// No description provided for @ayahChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'An ayah for you today'**
+  String get ayahChannel;
+
+  /// No description provided for @ayahSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'An ayah for you today'**
+  String get ayahSetting;
+
+  /// No description provided for @ayahDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day at a random time, an ayah in Arabic; tap it for its meaning'**
+  String get ayahDetail;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

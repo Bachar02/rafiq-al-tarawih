@@ -1469,5 +1469,11 @@
   "noteRamadanSetting": "Ramadan is near",
   "noteRamadanDetail": "Three days before Ramadan, by the Hijri date",
   "noteLastTenSetting": "The last ten nights",
-  "noteLastTenDetail": "On the afternoon before the 21st night"
+  "noteLastTenDetail": "On the afternoon before the 21st night",
+  "ayahForYouToday": "An ayah for you today",
+  "@ayahForYouToday": {"description": "Titles of the random ayah reminder (PLAN.md §42, Phase D): neutral wording, never 'a sign' (the owner's rule)."},
+  "momentForReflection": "A moment for reflection",
+  "ayahChannel": "An ayah for you today",
+  "ayahSetting": "An ayah for you today",
+  "ayahDetail": "Once a day at a random time, an ayah in Arabic; tap it for its meaning"
 }

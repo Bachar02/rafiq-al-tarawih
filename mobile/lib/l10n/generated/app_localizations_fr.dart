@@ -2131,4 +2131,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noteLastTenDetail => 'L’après-midi qui précède la 21e nuit';
+
+  @override
+  String get ayahForYouToday => 'Un verset pour vous aujourd’hui';
+
+  @override
+  String get momentForReflection => 'Un moment de réflexion';
+
+  @override
+  String get ayahChannel => 'Un verset pour vous aujourd’hui';
+
+  @override
+  String get ayahSetting => 'Un verset pour vous aujourd’hui';
+
+  @override
+  String get ayahDetail => 'Une fois par jour à une heure au hasard, un verset en arabe ; touchez-le pour son sens';
 }

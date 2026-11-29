@@ -2119,4 +2119,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noteLastTenDetail => 'On the afternoon before the 21st night';
+
+  @override
+  String get ayahForYouToday => 'An ayah for you today';
+
+  @override
+  String get momentForReflection => 'A moment for reflection';
+
+  @override
+  String get ayahChannel => 'An ayah for you today';
+
+  @override
+  String get ayahSetting => 'An ayah for you today';
+
+  @override
+  String get ayahDetail => 'Once a day at a random time, an ayah in Arabic; tap it for its meaning';
 }

@@ -54,6 +54,10 @@ const adhanTestId = adhanIdBase + adhanIdCycle - 1;
 const noteIdBase = 3000;
 const noteIdCount = 48;
 
+/// "An ayah for you today", posted by the app's own Android code
+/// (android/.../Ayah.kt, `AyahNotification.ID`): one at a time.
+const ayahNoteId = 3100;
+
 /// The table.
 const notificationIdRanges = [
   IdRange('reading', readingIdBase, readingIdCount),
@@ -61,4 +65,5 @@ const notificationIdRanges = [
   IdRange('dhikr card', dhikrCardId, 1),
   IdRange('adhan', adhanIdBase, adhanIdCycle),
   IdRange('notes', noteIdBase, noteIdCount),
+  IdRange('ayah', ayahNoteId, 1),
 ];

@@ -10,7 +10,8 @@ import '../features/navigate/navigate_screen.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/reader/reading_review_sheet.dart';
 import '../l10n/l10n.dart';
-import '../services/reminders.dart' show dhikrPayload, isAdhanPayload, kahfPayload, khatmPayload, readingPayload;
+import '../services/reminders.dart'
+    show ayahPayloadVerse, dhikrPayload, isAdhanPayload, kahfPayload, khatmPayload, readingPayload;
 import 'navigation.dart';
 import 'providers.dart';
 import 'routes.dart';
@@ -101,6 +102,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// such as the reading review, stay.
   /// A dhikr reminder: the adhkar.
   /// Ramadan is near: the khatm screen.
+  /// An ayah for you today: the passage with its meaning.
   /// An adhan: the prayer times, once (a second tap finds them open).
   void _opened(String payload) {
     if (!mounted) return;
@@ -119,6 +121,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       // Ramadan is near: the khatm screen, once (a second tap finds it open).
       Navigator.of(context).popUntil((route) => route.settings.name != AppRoutes.khatmName);
       AppRoutes.khatm(context);
+    } else if (ayahPayloadVerse(payload) case final verse?) {
+      // An ayah for you today: the passage with its meaning (the
+      // translation unchanged, its footnotes and credit), over the reader.
+      Navigator.of(context).popUntil(
+        (route) => route.isFirst || route is PopupRoute || route.settings.name == AppRoutes.taraweehName,
+      );
+      if (verse >= 1 && verse <= ref.read(quranProvider).verses.length) AppRoutes.study(context, verseId: verse);
     } else if (payload == dhikrPayload) {
       AppRoutes.adhkar(context);
     } else if (isAdhanPayload(payload)) {

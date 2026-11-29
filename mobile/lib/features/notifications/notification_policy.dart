@@ -9,7 +9,7 @@ import '../../data/khatm.dart' show dateOnly;
 import '../../services/reminders.dart';
 
 /// The sources, in the order the planner serves them.
-enum NotificationSourceId { reading, dhikr, adhan, notes }
+enum NotificationSourceId { reading, dhikr, adhan, notes, ayah }
 
 /// What every source plans with, computed once per scheduling.
 @immutable
@@ -88,6 +88,27 @@ final class RuleOutput extends SourceOutput {
   int get hashCode => Object.hash(plan, channelName, closeLabel);
 }
 
+/// "An ayah for you today": a rule the phone follows by itself, like the
+/// dhikr (PLAN.md §42, Phase D).
+final class AyahRuleOutput extends SourceOutput {
+  const AyahRuleOutput(this.plan, {required this.channelName});
+
+  final AyahPlan plan;
+  final String channelName;
+
+  @override
+  bool get isEmpty => plan.isOff;
+
+  @override
+  int get alarms => plan.isOff ? 0 : 1;
+
+  @override
+  bool operator ==(Object other) => other is AyahRuleOutput && other.plan == plan && other.channelName == channelName;
+
+  @override
+  int get hashCode => Object.hash(plan, channelName);
+}
+
 /// How many alarms the app keeps pending, at most, and each source's share.
 ///
 /// Samsung's One UI refuses an app's alarms past about 500 pending: the
@@ -108,6 +129,8 @@ abstract final class AlarmBudget {
     NotificationSourceId.adhan: 31 * 5 + 1,
     // A fortnight of notes, two a day at most (the ids reserve 48).
     NotificationSourceId.notes: 28,
+    // One alarm at a time, like the dhikr.
+    NotificationSourceId.ayah: 1,
   };
 
   /// What is left for sources still to come (Phase C's notes, the planner's

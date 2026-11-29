@@ -62,8 +62,9 @@ class NoteSettings extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     bool on,
-    AppSettings Function(AppSettings, bool) change,
-  ) async {
+    AppSettings Function(AppSettings, bool) change, {
+    NotificationSourceId source = NotificationSourceId.notes,
+  }) async {
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
     if (on) {
@@ -79,7 +80,7 @@ class NoteSettings extends ConsumerWidget {
       }
     }
     await ref.read(settingsProvider.notifier).update((s) => change(s, on));
-    await ref.read(notificationPlannerProvider).sync(force: true, only: const {NotificationSourceId.notes});
+    await ref.read(notificationPlannerProvider).sync(force: true, only: {source});
   }
 
   @override
@@ -95,6 +96,14 @@ class NoteSettings extends ConsumerWidget {
     Future<void> setRamadan(bool on) => _set(context, ref, on, (s, v) => s.copyWith(noteRamadan: v));
     Future<void> setLastTen(bool on) => _set(context, ref, on, (s, v) => s.copyWith(noteLastTenNights: v));
     final today = HijriDate.of(ref.watch(clockProvider)(), adjustment: adjustment);
+    final ayah = ref.watch(settingsProvider.select((s) => s.ayahRemindersOn));
+    Future<void> setAyah(bool on) => _set(
+          context,
+          ref,
+          on,
+          (s, v) => s.copyWith(ayahRemindersOn: v),
+          source: NotificationSourceId.ayah,
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -124,6 +133,12 @@ class NoteSettings extends ConsumerWidget {
               detail: l.noteLastTenDetail,
               onTap: () => setLastTen(!lastTen),
               trailing: Switch(value: lastTen, onChanged: setLastTen),
+            ),
+            RubricRow(
+              label: l.ayahSetting,
+              detail: l.ayahDetail,
+              onTap: () => setAyah(!ayah),
+              trailing: Switch(value: ayah, onChanged: setAyah),
             ),
             RubricRow(
               key: const ValueKey('hijri-date'),

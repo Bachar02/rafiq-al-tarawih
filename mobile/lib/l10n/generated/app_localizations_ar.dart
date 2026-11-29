@@ -2172,4 +2172,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noteLastTenDetail => 'عصر اليوم الذي تسبق ليلته الحادية والعشرين';
+
+  @override
+  String get ayahForYouToday => 'آية لك اليوم';
+
+  @override
+  String get momentForReflection => 'لحظة تدبّر';
+
+  @override
+  String get ayahChannel => 'آية لك اليوم';
+
+  @override
+  String get ayahSetting => 'آية لك اليوم';
+
+  @override
+  String get ayahDetail => 'مرة في اليوم في وقت عشوائي، آية بالعربية؛ المسها لترى معناها';
 }

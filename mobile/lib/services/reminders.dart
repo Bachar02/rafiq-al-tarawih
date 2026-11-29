@@ -144,6 +144,121 @@ const kahfPayload = 'kahf';
 /// the month's khatm.
 const khatmPayload = 'khatm';
 
+/// "An ayah for you today" (PLAN.md §42, Phase D): `ayah|<verse id>`, the
+/// passage's first ayah, opened with its meaning.
+const ayahPayloadPrefix = 'ayah|';
+
+/// The verse an ayah payload opens, or null when [payload] is not one.
+int? ayahPayloadVerse(String payload) =>
+    payload.startsWith(ayahPayloadPrefix) ? int.tryParse(payload.substring(ayahPayloadPrefix.length)) : null;
+
+/// What the native side sends when an ayah notification is tapped:
+/// `ayah:<verse id>` (android/.../Ayah.kt), and the dhikr's `adhkar`.
+String? payloadOfNativeOpen(String? open) {
+  if (open == null) return null;
+  if (open.startsWith('ayah:')) return '$ayahPayloadPrefix${open.substring(5)}';
+  return dhikrPayload;
+}
+
+/// One passage as the ayah reminder shows it: [reference] above it (the
+/// surah's name and the numbers, in the interface language) and the ayahs
+/// in Arabic from the app's Quran text. [verseId], its first ayah, is what
+/// a tap opens, with the meaning. [ramadanOnly]: drawn only in Ramadan.
+@immutable
+class AyahText {
+  const AyahText({
+    required this.id,
+    required this.arabic,
+    required this.reference,
+    required this.verseId,
+    this.ramadanOnly = false,
+  });
+
+  final String id;
+  final String arabic;
+  final String reference;
+  final int verseId;
+  final bool ramadanOnly;
+
+  Map<String, Object?> toMap() =>
+      {'id': id, 'arabic': arabic, 'reference': reference, 'verse': verseId, 'ramadanOnly': ramadanOnly};
+
+  @override
+  bool operator ==(Object other) =>
+      other is AyahText &&
+      other.id == id &&
+      other.arabic == arabic &&
+      other.reference == reference &&
+      other.verseId == verseId &&
+      other.ramadanOnly == ramadanOnly;
+
+  @override
+  int get hashCode => Object.hash(id, arabic, reference, verseId, ramadanOnly);
+}
+
+/// A span of time: [start] inclusive, [end] exclusive.
+typedef TimeSpan = ({DateTime start, DateTime end});
+
+/// "An ayah for you today" as a rule the phone follows by itself
+/// (android/.../Ayah.kt), like the dhikr: once a day at a minute drawn for
+/// that day between [fromHour] and [toHour], moved out of the [avoid] spans
+/// (the prayers of the coming weeks), none at or before [quietUntil]
+/// (Taraweeh). Each comes from a shuffled bag of [items], the passages
+/// marked [AyahText.ramadanOnly] only within [ramadan]; the [titles] take
+/// turns. No [items]: off.
+@immutable
+class AyahPlan {
+  const AyahPlan({
+    required this.titles,
+    required this.fromHour,
+    required this.toHour,
+    required this.items,
+    this.avoid = const [],
+    this.ramadan = const [],
+    this.quietUntil,
+  });
+
+  static const off = AyahPlan(titles: [], fromHour: 0, toHour: 0, items: []);
+
+  final List<String> titles;
+  final int fromHour;
+  final int toHour;
+  final List<AyahText> items;
+  final List<TimeSpan> avoid;
+  final List<TimeSpan> ramadan;
+  final DateTime? quietUntil;
+
+  bool get isOff => items.isEmpty;
+
+  static List<List<int>> _spans(List<TimeSpan> spans) => [
+        for (final s in spans) [s.start.millisecondsSinceEpoch, s.end.millisecondsSinceEpoch],
+      ];
+
+  Map<String, Object?> toMap() => {
+        'titles': titles,
+        'from': fromHour,
+        'to': toHour,
+        'quietUntil': quietUntil?.millisecondsSinceEpoch,
+        'avoid': _spans(avoid),
+        'ramadan': _spans(ramadan),
+        'items': [for (final i in items) i.toMap()],
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is AyahPlan &&
+      listEquals(other.titles, titles) &&
+      other.fromHour == fromHour &&
+      other.toHour == toHour &&
+      other.quietUntil == quietUntil &&
+      listEquals(other.avoid, avoid) &&
+      listEquals(other.ramadan, ramadan) &&
+      listEquals(other.items, items);
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(titles), fromHour, toHour, quietUntil, avoid.length, items.length);
+}
+
 /// One dhikr as the reminders show it: the Arabic words, how to say them in
 /// Latin letters ([said]), and what they mean. [said] and [meaning] are for
 /// an interface that is not Arabic.
@@ -308,6 +423,10 @@ abstract interface class Reminders {
   /// [closeLabel] is what a screen reader says closes a dhikr's card.
   Future<void> scheduleDhikr(DhikrPlan plan, {required String channelName, required String closeLabel});
 
+  /// From now on, "An ayah for you today" follows [plan] ([AyahPlan.off]:
+  /// none). Android only: elsewhere nothing is scheduled.
+  Future<void> scheduleAyahs(AyahPlan plan, {required String channelName});
+
   /// Calls [handler] with the payload of a notification the user taps,
   /// including one that launched the app.
   Future<void> onOpen(void Function(String payload) handler);
@@ -423,7 +542,7 @@ class LocalReminders implements Reminders {
     if (_nativeDhikr) {
       // A dhikr's notification (no "Appear on top") opens the app itself.
       _native.setMethodCallHandler((call) async {
-        if (call.method == 'open') _onOpen?.call(dhikrPayload);
+        if (call.method == 'open') _onOpen?.call(payloadOfNativeOpen(call.arguments as String?)!);
       });
     }
     if (_launchHandled) return;
@@ -432,8 +551,9 @@ class LocalReminders implements Reminders {
     final payload = launch?.notificationResponse?.payload;
     if ((launch?.didNotificationLaunchApp ?? false) && payload != null) {
       handler(payload);
-    } else if (_nativeDhikr && await _native.invokeMethod<String>('takeLaunchOpen') != null) {
-      handler(dhikrPayload);
+    } else if (_nativeDhikr) {
+      final open = payloadOfNativeOpen(await _native.invokeMethod<String>('takeLaunchOpen'));
+      if (open != null) handler(open);
     }
   }
 
@@ -468,6 +588,17 @@ class LocalReminders implements Reminders {
     } else {
       await _replaceDhikr(plan, channelName);
     }
+  }
+
+  @override
+  Future<void> scheduleAyahs(AyahPlan plan, {required String channelName}) async {
+    // Android only (android/.../Ayah.kt): the app ships for Android; there
+    // is no plugin fallback to keep a daily draw going elsewhere.
+    if (!_nativeDhikr) return;
+    await _native.invokeMethod<void>('scheduleAyah', {
+      'plan': plan.isOff ? null : plan.toMap(),
+      'channelName': channelName,
+    });
   }
 
   /// Not Android: which dhikr each notification brings.

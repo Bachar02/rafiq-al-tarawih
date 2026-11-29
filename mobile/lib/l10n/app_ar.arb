@@ -563,5 +563,10 @@
   "noteRamadanSetting": "رمضان على الأبواب",
   "noteRamadanDetail": "قبل رمضان بثلاثة أيام، بحسب التاريخ الهجري",
   "noteLastTenSetting": "العشر الأواخر",
-  "noteLastTenDetail": "عصر اليوم الذي تسبق ليلته الحادية والعشرين"
+  "noteLastTenDetail": "عصر اليوم الذي تسبق ليلته الحادية والعشرين",
+  "ayahForYouToday": "آية لك اليوم",
+  "momentForReflection": "لحظة تدبّر",
+  "ayahChannel": "آية لك اليوم",
+  "ayahSetting": "آية لك اليوم",
+  "ayahDetail": "مرة في اليوم في وقت عشوائي، آية بالعربية؛ المسها لترى معناها"
 }

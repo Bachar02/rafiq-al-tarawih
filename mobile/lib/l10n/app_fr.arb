@@ -563,5 +563,10 @@
   "noteRamadanSetting": "Le Ramadan approche",
   "noteRamadanDetail": "Trois jours avant le Ramadan, selon la date hégirienne",
   "noteLastTenSetting": "Les dix dernières nuits",
-  "noteLastTenDetail": "L’après-midi qui précède la 21e nuit"
+  "noteLastTenDetail": "L’après-midi qui précède la 21e nuit",
+  "ayahForYouToday": "Un verset pour vous aujourd’hui",
+  "momentForReflection": "Un moment de réflexion",
+  "ayahChannel": "Un verset pour vous aujourd’hui",
+  "ayahSetting": "Un verset pour vous aujourd’hui",
+  "ayahDetail": "Une fois par jour à une heure au hasard, un verset en arabe ; touchez-le pour son sens"
 }

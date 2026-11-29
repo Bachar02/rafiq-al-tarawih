@@ -10,6 +10,7 @@ import '../core/audio/audio_source.dart';
 import '../core/calendar/day_context.dart';
 import '../core/recognition/recognition_engine.dart';
 import '../data/adhkar.dart';
+import '../data/ayah_catalog.dart';
 import '../data/cities.dart';
 import '../data/duas.dart';
 import '../data/khatm.dart';
@@ -106,6 +107,10 @@ final adhkarProvider = Provider<Adhkar>((ref) => Adhkar.empty);
 /// The bundled duas (main.dart loads them; without them the Duas screen is
 /// empty and nothing else changes).
 final duasProvider = Provider<Duas>((ref) => Duas.empty);
+
+/// The passages "An ayah for you today" may show (PLAN.md §42, Phase D):
+/// read at startup, none if the file cannot be read.
+final ayahCatalogProvider = Provider<AyahCatalog>((ref) => AyahCatalog.empty);
 
 /// Loaded once at startup (see main.dart) and injected with an override.
 final adhkarStoreProvider =
