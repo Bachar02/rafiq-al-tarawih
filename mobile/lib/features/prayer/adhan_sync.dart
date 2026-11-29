@@ -112,8 +112,7 @@ class AdhanSource implements NotificationSource {
 
 /// The adhans sent again now (a setting changed). Not awaited by screens:
 /// the first scheduling of a session takes a while.
-Future<void> syncAdhan(Ref ref) =>
-    ref.read(notificationPlannerProvider).sync(only: const {NotificationSourceId.adhan});
+Future<void> syncAdhan(Ref ref) => ref.read(notificationPlannerProvider).sync(only: const {NotificationSourceId.adhan});
 
 /// What stands between the adhan and the user, as far as Android tells.
 typedef AdhanStatus = ({bool allowed, bool exact});

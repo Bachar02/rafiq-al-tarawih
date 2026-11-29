@@ -68,8 +68,7 @@ void main() {
     await launch(tester, kept);
   }
 
-  ProviderContainer container(WidgetTester tester) =>
-      ProviderScope.containerOf(tester.element(find.byType(RafiqApp)));
+  ProviderContainer container(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(RafiqApp)));
 
   TaraweehKhatms saved() => PrefsReadingStore(h.prefs).taraweehKhatms();
 
@@ -90,7 +89,8 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('asked when the app opens after a night that ended in the last juz; yes counts it, apart', (tester) async {
+  testWidgets('asked when the app opens after a night that ended in the last juz; yes counts it, apart',
+      (tester) async {
     await launch(tester, lastNightToTheEnd);
     expect(find.text(question), findsOneWidget);
     expect(find.text(lastNightBody), findsOneWidget);

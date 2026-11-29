@@ -402,6 +402,7 @@ class Harness {
   final audio = FakeAudioSource();
   final awake = FakeScreenAwake();
   final sharer = FakeSharer();
+
   /// Replace before launching to watch or slow down the scheduling.
   FakeReminders reminders = FakeReminders();
   final location = FakeLocation();

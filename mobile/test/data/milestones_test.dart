@@ -21,12 +21,37 @@ void main() {
 
   group('the run threshold', () {
     test('nothing below 3 days, then the largest reached', () {
-      expect([for (final d in [0, 1, 2, 3, 6, 7, 13, 14, 29, 30, 59, 60, 99, 100, 364]) runThreshold(d)],
-          [null, null, null, 3, 3, 7, 7, 14, 14, 30, 30, 60, 60, 100, 100]);
+      expect([
+        for (final d in [0, 1, 2, 3, 6, 7, 13, 14, 29, 30, 59, 60, 99, 100, 364]) runThreshold(d)
+      ], [
+        null,
+        null,
+        null,
+        3,
+        3,
+        7,
+        7,
+        14,
+        14,
+        30,
+        30,
+        60,
+        60,
+        100,
+        100
+      ]);
     });
 
     test('after a year, each further year', () {
-      expect([for (final d in [365, 400, 729, 730, 1095]) runThreshold(d)], [365, 365, 365, 730, 1095]);
+      expect([
+        for (final d in [365, 400, 729, 730, 1095]) runThreshold(d)
+      ], [
+        365,
+        365,
+        365,
+        730,
+        1095
+      ]);
     });
   });
 
@@ -105,7 +130,8 @@ void main() {
     test('a khatm comes before the run', () {
       final book = KhatmBook(finished: [khatm(DateTime(2026, 10, 1), DateTime(2026, 11, 4))]);
       final log = daysRead(DateTime(2026, 10, 28), DateTime(2026, 11, 4));
-      expect(milestonesOn(evening, counted: log, khatm: book).map((m) => m.runtimeType), [KhatmMilestone, RunMilestone]);
+      expect(
+          milestonesOn(evening, counted: log, khatm: book).map((m) => m.runtimeType), [KhatmMilestone, RunMilestone]);
     });
   });
 

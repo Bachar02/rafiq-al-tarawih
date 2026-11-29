@@ -139,7 +139,10 @@ class CelebrationStore {
     try {
       final json = jsonDecode(raw);
       if (json is! Map || json['v'] != 1 || json['ids'] is! List) return null;
-      return [for (final id in json['ids'] as List) if (id is String) id];
+      return [
+        for (final id in json['ids'] as List)
+          if (id is String) id
+      ];
     } on FormatException {
       return null;
     }

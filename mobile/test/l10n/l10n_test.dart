@@ -51,7 +51,10 @@ void main() {
             m[1]!,
         ];
         final seen = <String>{};
-        expect([for (final k in keys) if (!seen.add(k)) k], isEmpty, reason: locale);
+        expect([
+          for (final k in keys)
+            if (!seen.add(k)) k
+        ], isEmpty, reason: locale);
       }
     });
 

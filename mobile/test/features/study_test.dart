@@ -233,7 +233,8 @@ void main() {
 
       await openSettings(tester);
       // Below the reminders: scrolled to, as a user would.
-      await tester.scrollUntilVisible(find.text('Saheeh International'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Saheeh International'), 200,
+          scrollable: find.byType(Scrollable).first);
       await settle(tester);
       expect(find.text('Saheeh International'), findsOneWidget);
       expect(find.text('At-Tafsir Al-Muyassar'), findsOneWidget);

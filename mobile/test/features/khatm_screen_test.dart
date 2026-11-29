@@ -314,7 +314,8 @@ void main() {
     expect(await container.read(celebrationsProvider).take(), isEmpty);
   });
 
-  testWidgets('marking the last page on the page map closes the juz and celebrates; another stays here', (tester) async {
+  testWidgets('marking the last page on the page map closes the juz and celebrates; another stays here',
+      (tester) async {
     await launch(tester, prefs: khatmPrefs(planWith(read: pages(1, 603))));
     await openPlanner(tester);
     expect(find.bySemanticsLabel('Juz 30, 22 of 23 pages read'), findsOneWidget);

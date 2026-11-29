@@ -60,7 +60,8 @@ final _nightKey = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 @immutable
 class TaraweehKhatms {
   TaraweehKhatms({List<TaraweehKhatm> khatms = const [], Map<String, DateTime> notYet = const {}})
-      : khatms = List<TaraweehKhatm>.unmodifiable(<TaraweehKhatm>[...khatms]..sort((a, b) => a.night.compareTo(b.night))),
+      : khatms =
+            List<TaraweehKhatm>.unmodifiable(<TaraweehKhatm>[...khatms]..sort((a, b) => a.night.compareTo(b.night))),
         notYet = Map.unmodifiable(notYet);
 
   static final empty = TaraweehKhatms();
@@ -85,7 +86,10 @@ class TaraweehKhatms {
 
   /// Undo of [confirm].
   TaraweehKhatms unconfirm(String night) => confirmed(night)
-      ? TaraweehKhatms(khatms: [for (final k in khatms) if (k.night != night) k], notYet: notYet)
+      ? TaraweehKhatms(khatms: [
+          for (final k in khatms)
+            if (k.night != night) k
+        ], notYet: notYet)
       : this;
 
   /// "Not yet" for [night], at [at]; only the latest nights are kept.

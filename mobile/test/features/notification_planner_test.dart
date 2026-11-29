@@ -53,7 +53,8 @@ class GatedReminders extends FakeReminders {
   final order = <String>[];
 
   @override
-  Future<void> replace(List<Reminder> reminders, {required String channelName, ReminderKind kind = ReminderKind.reading}) async {
+  Future<void> replace(List<Reminder> reminders,
+      {required String channelName, ReminderKind kind = ReminderKind.reading}) async {
     if (kind == ReminderKind.adhan && adhanGate != null) await adhanGate!.future;
     order.add('${kind.name}:${reminders.length}');
     return super.replace(reminders, channelName: channelName, kind: kind);
@@ -104,11 +105,13 @@ void main() {
     test('a list over its share keeps its soonest', () {
       final base = DateTime(2026, 11, 4);
       final many = [for (var i = 30; i >= 0; i--) at(base.add(Duration(hours: i)))];
-      final fitted = AlarmBudget.fit(NotificationSourceId.reading, ScheduledOutput(ReminderKind.reading, many, channelName: 'r'))
-          as ScheduledOutput;
+      final fitted =
+          AlarmBudget.fit(NotificationSourceId.reading, ScheduledOutput(ReminderKind.reading, many, channelName: 'r'))
+              as ScheduledOutput;
       expect(fitted.reminders, hasLength(AlarmBudget.shares[NotificationSourceId.reading]));
       expect(fitted.reminders.first.at, base);
-      expect(fitted.reminders.last.at, base.add(Duration(hours: AlarmBudget.shares[NotificationSourceId.reading]! - 1)));
+      expect(
+          fitted.reminders.last.at, base.add(Duration(hours: AlarmBudget.shares[NotificationSourceId.reading]! - 1)));
     });
   });
 

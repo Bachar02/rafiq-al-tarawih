@@ -187,7 +187,12 @@ void main() {
     });
 
     test('unreadable as a whole: null', () {
-      for (final json in [null, 'x', {'v': 2, 'khatms': []}, {'v': 1}]) {
+      for (final json in [
+        null,
+        'x',
+        {'v': 2, 'khatms': []},
+        {'v': 1}
+      ]) {
         expect(TaraweehKhatms.fromJson(json), isNull, reason: '$json');
       }
     });
