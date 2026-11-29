@@ -1,0 +1,10 @@
+ayahs.json: the passages "An ayah for you today" may show (PLAN.md §42, Phase D).
+
+References only. Nothing in this file is quoted text: the Arabic is shown
+from the app's Quran text (assets/quran, Tanzil), and a tap opens the
+passage with its meaning from the bundled QuranEnc translations, unchanged,
+with their footnotes and credit (assets/texts).
+
+The list was drafted for the owner's review: passages that read as complete
+on their own (no rulings or narratives out of context, no sajda ayah).
+Passages with the theme "ramadan" are only drawn during Ramadan.

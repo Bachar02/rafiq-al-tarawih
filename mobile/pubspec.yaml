@@ -91,6 +91,8 @@ flutter:
     - assets/adhkar/adhkar.json
     # The duas by purpose (lib/data/duas.dart; sources in assets/duas/NOTICE.txt).
     - assets/duas/duas.json
+    # "An ayah for you today": references only (assets/nudges/NOTICE.txt).
+    - assets/nudges/ayahs.json
     # The towns a place is chosen from (lib/data/cities.dart; GeoNames, see
     # assets/places/NOTICE.txt).
     - assets/places/cities.tsv
