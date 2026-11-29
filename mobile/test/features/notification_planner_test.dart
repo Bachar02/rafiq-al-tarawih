@@ -84,6 +84,11 @@ void main() {
       final kotlin = File('android/app/src/main/kotlin/app/rafiq/rafiq/Dhikr.kt').readAsStringSync();
       expect(RegExp(r'private const val ID = (\d+)').firstMatch(kotlin)![1], '$dhikrCardId');
     });
+
+    test('the native ayah notification uses the id the table gives it', () {
+      final kotlin = File('android/app/src/main/kotlin/app/rafiq/rafiq/Ayah.kt').readAsStringSync();
+      expect(RegExp(r'private const val ID = (\d+)').firstMatch(kotlin)![1], '$ayahNoteId');
+    });
   });
 
   group('the alarm budget', () {
@@ -98,6 +103,7 @@ void main() {
       // Every day of the month, all five prayers, and the renewal notice.
       expect(adhanDays * 5 + 1, lessThanOrEqualTo(AlarmBudget.shares[NotificationSourceId.adhan]!));
       expect(AlarmBudget.shares[NotificationSourceId.dhikr], 1);
+      expect(AlarmBudget.shares[NotificationSourceId.ayah], 1, reason: 'one alarm at a time, like the dhikr');
       expect(14 * 2, lessThanOrEqualTo(AlarmBudget.shares[NotificationSourceId.notes]!), reason: 'two notes a day');
       expect(AlarmBudget.shares[NotificationSourceId.notes], lessThanOrEqualTo(noteIdCount));
     });

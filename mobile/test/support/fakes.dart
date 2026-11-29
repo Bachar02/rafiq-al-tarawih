@@ -14,6 +14,7 @@ import 'package:rafiq/core/engine/tracker.dart' show TrackerState;
 import 'package:rafiq/core/recognition/models.dart';
 import 'package:rafiq/core/recognition/recognition_engine.dart';
 import 'package:rafiq/data/adhkar.dart';
+import 'package:rafiq/data/ayah_catalog.dart';
 import 'package:rafiq/data/cities.dart';
 import 'package:rafiq/data/duas.dart';
 import 'package:rafiq/data/khatm.dart';
@@ -145,6 +146,11 @@ class FakeReminders implements Reminders {
   DhikrPlan dhikr = DhikrPlan.off;
   String? dhikrChannel;
 
+  /// "An ayah for you today": the rule the phone was last given.
+  int ayahReplaced = 0;
+  AyahPlan ayah = AyahPlan.off;
+  String? ayahChannel;
+
   /// The adhans.
   int adhanReplaced = 0;
   List<Reminder> adhan = const [];
@@ -212,6 +218,13 @@ class FakeReminders implements Reminders {
     dhikr = plan;
     dhikrChannel = channelName;
     this.closeLabel = closeLabel;
+  }
+
+  @override
+  Future<void> scheduleAyahs(AyahPlan plan, {required String channelName}) async {
+    ayahReplaced++;
+    ayah = plan;
+    ayahChannel = channelName;
   }
 
   @override
@@ -364,6 +377,12 @@ SurahNames loadSurahNames() =>
 Adhkar? _adhkar;
 Adhkar loadAdhkar() => _adhkar ??= Adhkar.fromJson(File('assets/adhkar/adhkar.json').readAsStringSync(), loadQuran());
 
+AyahCatalog? _ayahs;
+
+/// The bundled ayah list (PLAN.md §42, Phase D), read once per test run.
+AyahCatalog loadAyahCatalog() =>
+    _ayahs ??= AyahCatalog.fromJson(File('assets/nudges/ayahs.json').readAsStringSync(), loadQuran());
+
 Duas? _duas;
 
 /// The bundled duas, read from the file (parsed once per test run).
@@ -438,6 +457,7 @@ class Harness {
         backupFilesProvider.overrideWithValue(backupFiles),
         adhkarProvider.overrideWithValue(loadAdhkar()),
         duasProvider.overrideWithValue(loadDuas()),
+        ayahCatalogProvider.overrideWithValue(loadAyahCatalog()),
         adhkarStoreProvider.overrideWithValue(AdhkarStore(prefs)),
         prayerStoreProvider.overrideWithValue(PrayerSettingsStore(prefs)),
         citiesLoaderProvider.overrideWithValue(() async => loadCities()),
