@@ -27,7 +27,7 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(backupFiles)
         launchOpen = intent?.getStringExtra(DhikrNotification.EXTRA_OPEN)
         // The dhikr's notification tapped: it was seen, its card goes too.
-        if (launchOpen != null) DhikrCard.hide(applicationContext)
+        if (launchOpen == DHIKR_OPEN) DhikrCard.hide(applicationContext)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/dhikr").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -37,6 +37,14 @@ class MainActivity : FlutterActivity() {
                             call.argument<Map<*, *>>("plan")?.let(DhikrPlan::fromMap),
                             call.argument<String>("channelName") ?: "",
                             call.argument<String>("closeLabel") ?: "",
+                        )
+                        result.success(null)
+                    }
+                    "scheduleAyah" -> {
+                        AyahSchedule.replace(
+                            applicationContext,
+                            call.argument<Map<*, *>>("plan")?.let(AyahPlan::fromMap),
+                            call.argument<String>("channelName") ?: "",
                         )
                         result.success(null)
                     }
@@ -82,7 +90,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val open = intent.getStringExtra(DhikrNotification.EXTRA_OPEN) ?: return
-        DhikrCard.hide(applicationContext)
+        if (open == DHIKR_OPEN) DhikrCard.hide(applicationContext)
         channel?.invokeMethod("open", open)
     }
 
@@ -100,5 +108,8 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val ON_SCREEN_REQUEST = 4207
+
+        /** What a dhikr's notification opens ([DhikrNotification]); an ayah's is `ayah:<verse>`. */
+        const val DHIKR_OPEN = "adhkar"
     }
 }

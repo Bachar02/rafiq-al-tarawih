@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -265,25 +266,8 @@ object DhikrSchedule {
      * new ones join at the next shuffle.
      */
     private fun draw(context: Context, items: List<DhikrText>): DhikrText {
-        val prefs = prefs(context)
         val byId = items.associateBy { it.id }
-        val last = prefs.getString(KEY_LAST_ID, null)
-        val bag = try {
-            val array = JSONArray(prefs.getString(KEY_BAG, "[]"))
-            (0 until array.length()).map { array.getString(it) }.filter { it in byId }.toMutableList()
-        } catch (e: Exception) {
-            mutableListOf()
-        }
-        if (bag.isEmpty()) {
-            bag.addAll(byId.keys.shuffled())
-            if (bag.size > 1 && bag[0] == last) bag.add(bag.removeAt(0))
-        }
-        val id = bag.removeAt(0)
-        prefs.edit()
-            .putString(KEY_BAG, JSONArray(bag).toString())
-            .putString(KEY_LAST_ID, id)
-            .apply()
-        return byId.getValue(id)
+        return byId.getValue(ShuffleBag.draw(prefs(context), KEY_BAG, KEY_LAST_ID, byId.keys))
     }
 
     /** The phone restarted (or the app was updated): the card again, if one was waiting, a missed dhikr, the next alarm. */
@@ -360,16 +344,50 @@ object DhikrSchedule {
     private fun closeLabel(context: Context) = prefs(context).getString(KEY_CLOSE, null) ?: "Close"
 }
 
-/** The alarm, and the phone's restart. */
+/**
+ * A shuffled bag of ids, kept in [prefs] under [bagKey] (the ids left in
+ * this round) and [lastKey] (the last drawn): every id once in a random
+ * order, then shuffled again, the first of a new round never the last of
+ * the round before. Ids no longer offered drop out; new ones join at the
+ * next shuffle. Shared by the dhikr and the ayah reminders.
+ */
+object ShuffleBag {
+    fun draw(prefs: SharedPreferences, bagKey: String, lastKey: String, ids: Collection<String>): String {
+        val offered = ids.toSet()
+        val last = prefs.getString(lastKey, null)
+        val bag = try {
+            val array = JSONArray(prefs.getString(bagKey, "[]"))
+            (0 until array.length()).map { array.getString(it) }.filter { it in offered }.toMutableList()
+        } catch (e: Exception) {
+            mutableListOf()
+        }
+        if (bag.isEmpty()) {
+            bag.addAll(ids.shuffled())
+            if (bag.size > 1 && bag[0] == last) bag.add(bag.removeAt(0))
+        }
+        val id = bag.removeAt(0)
+        prefs.edit()
+            .putString(bagKey, JSONArray(bag).toString())
+            .putString(lastKey, id)
+            .apply()
+        return id
+    }
+}
+
+/** The alarms (the dhikr's, the ayah's), and the phone's restart. */
 class DhikrReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         when (intent.action) {
             DhikrSchedule.ACTION_FIRE -> DhikrSchedule.fire(app)
+            AyahSchedule.ACTION_FIRE -> AyahSchedule.fire(app)
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             "android.intent.action.QUICKBOOT_POWERON",
-            "com.htc.intent.action.QUICKBOOT_POWERON" -> DhikrSchedule.restore(app)
+            "com.htc.intent.action.QUICKBOOT_POWERON" -> {
+                DhikrSchedule.restore(app)
+                AyahSchedule.restore(app)
+            }
         }
     }
 }
