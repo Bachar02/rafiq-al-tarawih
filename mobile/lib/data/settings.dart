@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart' show Locale, ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/calendar/hijri.dart' show maxHijriAdjustment;
+
 /// The interface language. [system] follows the phone (English when the
 /// phone's language is not one Rafiq has).
 enum AppLanguage {
@@ -40,6 +42,12 @@ class AppSettings {
     this.reminderOffered = false,
     this.dhikrRemindersOn = false,
     this.dhikrEveryHours = defaultDhikrEveryHours,
+    this.noteKahf = true,
+    this.noteEncouragement = true,
+    this.noteRamadan = true,
+    this.noteLastTenNights = true,
+    this.hijriAdjustment = 0,
+    this.ayahRemindersOn = false,
     this.useServer = false,
     this.wordHighlight = false,
     this.wordStaleSeconds = defaultWordStaleSeconds,
@@ -125,6 +133,26 @@ class AppSettings {
   final bool dhikrRemindersOn;
   final int dhikrEveryHours;
 
+  /// Notes (PLAN.md §42, Phase C), each its own setting: Al-Kahf on a
+  /// Friday morning; a word when a run of days is at stake or reading has
+  /// stopped for a while. On by default; at most two notes a day in all.
+  final bool noteKahf;
+  final bool noteEncouragement;
+
+  /// Notes by the Hijri calendar (Phase C, part 2), each its own setting:
+  /// Ramadan is near; the last ten nights begin tonight. On by default,
+  /// within the same two a day.
+  final bool noteRamadan;
+  final bool noteLastTenNights;
+
+  /// Days added to the calculated Hijri date (−2..+2), to match the
+  /// announcement where the user lives (lib/core/calendar/hijri.dart).
+  final int hijriAdjustment;
+
+  /// "An ayah for you today" (Phase D): once a day at a random time, an
+  /// ayah in Arabic, its meaning a tap away. Off until the user turns it on.
+  final bool ayahRemindersOn;
+
   /// The intervals offered, in hours.
   static const dhikrIntervals = [1, 2, 3, 4];
   static const defaultDhikrEveryHours = 2;
@@ -148,6 +176,12 @@ class AppSettings {
     bool? reminderOffered,
     bool? dhikrRemindersOn,
     int? dhikrEveryHours,
+    bool? noteKahf,
+    bool? noteEncouragement,
+    bool? noteRamadan,
+    bool? noteLastTenNights,
+    int? hijriAdjustment,
+    bool? ayahRemindersOn,
     bool? useServer,
     bool? wordHighlight,
     double? wordStaleSeconds,
@@ -171,6 +205,12 @@ class AppSettings {
         reminderOffered: reminderOffered ?? this.reminderOffered,
         dhikrRemindersOn: dhikrRemindersOn ?? this.dhikrRemindersOn,
         dhikrEveryHours: dhikrEveryHours ?? this.dhikrEveryHours,
+        noteKahf: noteKahf ?? this.noteKahf,
+        noteEncouragement: noteEncouragement ?? this.noteEncouragement,
+        noteRamadan: noteRamadan ?? this.noteRamadan,
+        noteLastTenNights: noteLastTenNights ?? this.noteLastTenNights,
+        hijriAdjustment: hijriAdjustment ?? this.hijriAdjustment,
+        ayahRemindersOn: ayahRemindersOn ?? this.ayahRemindersOn,
         useServer: useServer ?? this.useServer,
         wordHighlight: wordHighlight ?? this.wordHighlight,
         wordStaleSeconds: wordStaleSeconds ?? this.wordStaleSeconds,
@@ -201,6 +241,12 @@ class SettingsStore {
   static const _reminderOffered = 'reminder_offered';
   static const _dhikr = 'dhikr_reminders_on';
   static const _dhikrEvery = 'dhikr_every_hours';
+  static const _noteKahf = 'note_kahf';
+  static const _noteEncouragement = 'note_encouragement';
+  static const _noteRamadan = 'note_ramadan';
+  static const _noteLastTen = 'note_last_ten_nights';
+  static const _hijriAdjustment = 'hijri_adjustment';
+  static const _ayahReminders = 'ayah_reminders_on';
   static const _useServer = 'recognition_server';
   static const _wordHighlight = 'word_highlight';
   static const _wordStale = 'word_stale_seconds';
@@ -229,6 +275,12 @@ class SettingsStore {
       reminderOffered: _prefs.getBool(_reminderOffered) ?? d.reminderOffered,
       dhikrRemindersOn: _prefs.getBool(_dhikr) ?? d.dhikrRemindersOn,
       dhikrEveryHours: _knownInterval(_prefs.getInt(_dhikrEvery)) ?? d.dhikrEveryHours,
+      noteKahf: _prefs.getBool(_noteKahf) ?? d.noteKahf,
+      noteEncouragement: _prefs.getBool(_noteEncouragement) ?? d.noteEncouragement,
+      noteRamadan: _prefs.getBool(_noteRamadan) ?? d.noteRamadan,
+      noteLastTenNights: _prefs.getBool(_noteLastTen) ?? d.noteLastTenNights,
+      hijriAdjustment: _validAdjustment(_prefs.getInt(_hijriAdjustment)) ?? d.hijriAdjustment,
+      ayahRemindersOn: _prefs.getBool(_ayahReminders) ?? d.ayahRemindersOn,
       useServer: _prefs.getBool(_useServer) ?? d.useServer,
       wordHighlight: _prefs.getBool(_wordHighlight) ?? d.wordHighlight,
       wordStaleSeconds: _knownStale(_prefs.getDouble(_wordStale)) ?? d.wordStaleSeconds,
@@ -254,10 +306,18 @@ class SettingsStore {
     await _prefs.setBool(_reminderOffered, s.reminderOffered);
     await _prefs.setBool(_dhikr, s.dhikrRemindersOn);
     await _prefs.setInt(_dhikrEvery, s.dhikrEveryHours);
+    await _prefs.setBool(_noteKahf, s.noteKahf);
+    await _prefs.setBool(_noteEncouragement, s.noteEncouragement);
+    await _prefs.setBool(_noteRamadan, s.noteRamadan);
+    await _prefs.setBool(_noteLastTen, s.noteLastTenNights);
+    await _prefs.setInt(_hijriAdjustment, s.hijriAdjustment);
+    await _prefs.setBool(_ayahReminders, s.ayahRemindersOn);
     await _prefs.setBool(_useServer, s.useServer);
     await _prefs.setBool(_wordHighlight, s.wordHighlight);
     await _prefs.setDouble(_wordStale, s.wordStaleSeconds);
   }
+
+  static int? _validAdjustment(int? days) => days != null && days.abs() <= maxHijriAdjustment ? days : null;
 
   static int? _validMinutes(int? m) => m != null && m >= 0 && m < 24 * 60 ? m : null;
 

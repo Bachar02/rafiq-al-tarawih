@@ -6,20 +6,16 @@ import '../../app/components/sheet.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/adhkar.dart' show Dhikr;
-import '../../data/khatm.dart' show dateOnly;
 import '../../data/settings.dart';
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
+import '../notifications/notification_planner.dart';
 import '../progress/reminder.dart' show formatMinutes;
 
 /// Dhikr reminders come in the day only: the first at [dhikrFromHour], the
 /// last at [dhikrToHour], none in the night.
 const dhikrFromHour = 8;
 const dhikrToHour = 22;
-
-/// Taraweeh mode keeps them away this long: a dhikr must not cover the
-/// imam's ayah.
-const dhikrQuietDuringTaraweeh = Duration(hours: 3);
 
 /// When the next dhikr reminders come, over the next [days] days: every
 /// [everyHours] from [dhikrFromHour] to [dhikrToHour], after [now] (and
@@ -60,70 +56,58 @@ DhikrText dhikrText(Dhikr dhikr, String languageCode) => DhikrText(
       meaning: dhikr.meaning(languageCode),
     );
 
-/// Keeps the phone's dhikr reminders in step with the settings, the
-/// interface language and Taraweeh mode.
+/// The dhikr reminders, as a notification source (PLAN.md §42.3),
+/// following the settings, the interface language and Taraweeh mode.
 ///
 /// The phone is given a rule ([DhikrPlan]) and follows it by itself, so a
-/// dhikr keeps coming however long Rafiq stays closed. The plan is sent
+/// dhikr keeps coming however long Rafiq stays closed. The planner sends it
 /// again only when it changes, and once a day (where the plugin schedules
 /// the next days, not Android, that moves them on).
-class DhikrSync {
-  DhikrSync(this._ref);
+class DhikrSource implements NotificationSource {
+  DhikrSource(this._ref);
 
   final Ref _ref;
-  DhikrPlan? _sent;
-  DateTime? _sentOn;
-  DateTime? _quietUntil;
+
+  @override
+  NotificationSourceId get id => NotificationSourceId.dhikr;
+
+  @override
+  bool get isOn =>
+      _ref.read(settingsProvider).dhikrRemindersOn && _ref.read(adhkarProvider).forNotifications.isNotEmpty;
+
+  @override
+  SourceOutput plan(PlanContext context) {
+    final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
+    return RuleOutput(rule(context), channelName: l.dhikrReminders, closeLabel: l.dhikrTapToClose);
+  }
 
   /// What the phone should follow now ([DhikrPlan.off] when turned off).
-  DhikrPlan plan() {
+  DhikrPlan rule(PlanContext context) {
     final settings = _ref.read(settingsProvider);
     if (!settings.dhikrRemindersOn) return DhikrPlan.off;
     final pool = _ref.read(adhkarProvider).forNotifications;
     if (pool.isEmpty) return DhikrPlan.off;
     final locale = _ref.read(appLocaleProvider);
-    final now = _ref.read(clockProvider)();
-    final quiet = _quietUntil;
     return DhikrPlan(
       title: lookupAppLocalizations(locale).dhikrNotificationTitle,
       everyHours: settings.dhikrEveryHours,
       fromHour: dhikrFromHour,
       toHour: dhikrToHour,
       // Once over, the quiet is no longer part of the plan.
-      quietUntil: quiet != null && quiet.isAfter(now) ? quiet : null,
+      quietUntil: context.quietUntil,
       items: [for (final d in pool) dhikrText(d, locale.languageCode)],
     );
   }
+}
 
-  /// Taraweeh mode began (or ended): no dhikr for the next few hours (or
-  /// back to the usual ones).
-  Future<void> taraweeh({required bool on}) {
-    _quietUntil = on ? _ref.read(clockProvider)().add(dhikrQuietDuringTaraweeh) : null;
-    return sync();
-  }
+/// The dhikr reminders sent again now (a setting changed).
+Future<void> syncDhikrReminders(WidgetRef ref, {bool force = false}) =>
+    ref.read(notificationPlannerProvider).sync(force: force, only: const {NotificationSourceId.dhikr});
 
-  /// Sends [plan] if it changed (or a day went by). Never throws: a
-  /// reminder that cannot be scheduled must not break anything else.
-  Future<void> sync({bool force = false}) async {
-    final next = plan();
-    final today = dateOnly(_ref.read(clockProvider)());
-    // Off since the app started: leave the notification system alone
-    // (turning off cancels explicitly).
-    if (!force && next.isOff && _sent == null) return;
-    if (!force && _sent == next && (next.isOff || _sentOn == today)) return;
-    try {
-      final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
-      await _ref.read(remindersProvider).scheduleDhikr(
-            next,
-            channelName: l.dhikrReminders,
-            closeLabel: l.dhikrTapToClose,
-          );
-      _sent = next;
-      _sentOn = today;
-    } catch (e, stack) {
-      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'dhikr reminders'));
-    }
-  }
+/// The rule the phone follows now (for "show one now").
+DhikrPlan currentDhikrPlan(WidgetRef ref) {
+  final planner = ref.read(notificationPlannerProvider);
+  return (planner.source(NotificationSourceId.dhikr) as DhikrSource).rule(planner.context(exact: true));
 }
 
 /// Turn dhikr reminders on. First the card on the screen: if Android does
@@ -156,14 +140,14 @@ Future<bool> turnOnDhikrReminders(BuildContext context, WidgetRef ref) async {
     return false;
   }
   await ref.read(settingsProvider.notifier).update((s) => s.copyWith(dhikrRemindersOn: true));
-  await ref.read(dhikrSyncProvider).sync(force: true);
+  await syncDhikrReminders(ref, force: true);
   messenger.showSnackBar(SnackBar(content: Text(l.dhikrRemindersSet)));
   return true;
 }
 
 Future<void> turnOffDhikrReminders(WidgetRef ref) async {
   await ref.read(settingsProvider.notifier).update((s) => s.copyWith(dhikrRemindersOn: false));
-  await ref.read(dhikrSyncProvider).sync(force: true);
+  await syncDhikrReminders(ref, force: true);
 }
 
 /// Why Android's next screen is coming. True: go on to it; false: use
@@ -204,8 +188,7 @@ Future<void> chooseDhikrOnScreen(WidgetRef ref) async {
 
 /// A dhikr now, drawn the way the scheduled ones are.
 Future<void> showDhikrNow(WidgetRef ref) async {
-  final sync = ref.read(dhikrSyncProvider);
-  final plan = sync.plan();
+  final plan = currentDhikrPlan(ref);
   if (plan.isOff) return;
   final l = lookupAppLocalizations(ref.read(appLocaleProvider));
   try {
@@ -254,7 +237,7 @@ class DhikrReminderSettings extends ConsumerWidget {
     );
     if (hours == null || hours == current) return;
     await ref.read(settingsProvider.notifier).update((s) => s.copyWith(dhikrEveryHours: hours));
-    await ref.read(dhikrSyncProvider).sync();
+    await syncDhikrReminders(ref);
   }
 
   @override

@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'khatm.dart';
 import 'note.dart';
 import 'quran.dart';
+import 'taraweeh_khatm.dart';
 import 'taraweeh_ledger.dart';
 
 /// A saved place in the Quran.
@@ -84,6 +85,11 @@ abstract interface class ReadingStore {
   /// Taraweeh night by night ([TaraweehLedger]); null if none was saved yet.
   TaraweehLedger? taraweehLedger();
   Future<bool> saveTaraweehLedger(TaraweehLedger ledger);
+
+  /// The Taraweeh khatms the user confirmed, and the recent "Not yet"
+  /// answers ([TaraweehKhatms], PLAN.md §42.2). Kept forever.
+  TaraweehKhatms taraweehKhatms();
+  Future<bool> saveTaraweehKhatms(TaraweehKhatms khatms);
 
   /// Newest first.
   List<Bookmark> bookmarks();
@@ -199,6 +205,7 @@ class PrefsReadingStore implements ReadingStore {
   static const readingKey = 'reading_position.v1';
   static const taraweehKey = 'taraweeh_position.v1';
   static const taraweehLedgerKey = 'taraweeh_progress.v1';
+  static const taraweehKhatmsKey = 'taraweeh_khatms.v1';
   static const bookmarksKey = 'bookmarks.v1';
   static const logKey = 'reading_log.v1';
   static const khatmKey = 'khatm.v1';
@@ -234,6 +241,20 @@ class PrefsReadingStore implements ReadingStore {
 
   @override
   Future<bool> saveTaraweehLedger(TaraweehLedger ledger) => _write(taraweehLedgerKey, ledger.toJson());
+
+  @override
+  TaraweehKhatms taraweehKhatms() {
+    final json = _readJson(taraweehKhatmsKey);
+    if (json == null) return TaraweehKhatms.empty;
+    var dropped = false;
+    final khatms = TaraweehKhatms.fromJson(json, dropped: () => dropped = true);
+    // Unreadable, whole or in part: the original is kept before any write.
+    if (khatms == null || dropped) _setAside(taraweehKhatmsKey);
+    return khatms ?? TaraweehKhatms.empty;
+  }
+
+  @override
+  Future<bool> saveTaraweehKhatms(TaraweehKhatms khatms) => _write(taraweehKhatmsKey, khatms.toJson());
 
   @override
   List<Bookmark> bookmarks() {

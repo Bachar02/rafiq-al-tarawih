@@ -3170,6 +3170,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your own reading, with the khatm planner'**
   String get khatmsCompletedDetail;
+
+  /// Asked once after a Taraweeh night that ended in the last juz. Recognition never counts a khatm: only a yes does.
+  ///
+  /// In en, this message translates to:
+  /// **'Did the imam complete the Quran?'**
+  String get taraweehKhatmAsk;
+
+  /// No description provided for @taraweehKhatmAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{night}, Taraweeh reached {place}. A Taraweeh khatm is counted only if you confirm it.'**
+  String taraweehKhatmAskBody(String night, String place);
+
+  /// No description provided for @taraweehKhatmYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, the khatm was completed'**
+  String get taraweehKhatmYes;
+
+  /// No description provided for @taraweehKhatmNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get taraweehKhatmNotYet;
+
+  /// No description provided for @taraweehKhatmSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Taraweeh khatm saved'**
+  String get taraweehKhatmSaved;
+
+  /// No description provided for @taraweehNightTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get taraweehNightTonight;
+
+  /// No description provided for @taraweehNightLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night'**
+  String get taraweehNightLast;
+
+  /// No description provided for @taraweehNightOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On the night of {date}'**
+  String taraweehNightOn(String date);
+
+  /// No description provided for @taraweehKhatms.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatms in Taraweeh'**
+  String get taraweehKhatms;
+
+  /// No description provided for @taraweehKhatmsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'With the imam, as you confirmed them'**
+  String get taraweehKhatmsDetail;
+
+  /// No description provided for @taraweehKhatmsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Taraweeh khatms · {count}'**
+  String taraweehKhatmsCount(int count);
+
+  /// No description provided for @taraweehKhatmNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night of {date}'**
+  String taraweehKhatmNight(String date);
+
+  /// No description provided for @taraweehKhatmSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your answer. Try again.'**
+  String get taraweehKhatmSaveFailed;
+
+  /// No description provided for @notesChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Al-Kahf, Ramadan and encouragement'**
+  String get notesChannel;
+
+  /// The Friday note. No hadith is quoted: the app writes no religious text (PLAN.md §42).
+  ///
+  /// In en, this message translates to:
+  /// **'Friday: Surat Al-Kahf'**
+  String get noteKahfTitle;
+
+  /// No description provided for @noteKahfBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open Al-Kahf.'**
+  String get noteKahfBody;
+
+  /// No description provided for @noteRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day in a row} other{{count} days in a row}}'**
+  String noteRunTitle(int count);
+
+  /// No description provided for @noteRunBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A page tonight keeps it going.'**
+  String get noteRunBody;
+
+  /// No description provided for @noteBackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reading is waiting'**
+  String get noteBackTitle;
+
+  /// No description provided for @noteBackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One page is enough to come back: {surah}, page {page}.'**
+  String noteBackBody(String surah, int page);
+
+  /// No description provided for @moreReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'More reminders'**
+  String get moreReminders;
+
+  /// No description provided for @noteKahfSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Al-Kahf on Fridays'**
+  String get noteKahfSetting;
+
+  /// No description provided for @noteKahfDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A note on Friday morning, unless you have opened it already'**
+  String get noteKahfDetail;
+
+  /// No description provided for @noteEncouragementSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Encouragement'**
+  String get noteEncouragementSetting;
+
+  /// No description provided for @noteEncouragementDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'When a run of days is at stake, or reading has stopped for a few days'**
+  String get noteEncouragementDetail;
+
+  /// No description provided for @notesLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Two a day at most, never at night or at prayer time.'**
+  String get notesLimit;
+
+  /// No description provided for @hijriDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri date'**
+  String get hijriDate;
+
+  /// A Hijri date: day, month name, year.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} {month} {year} AH'**
+  String hijriDateFormat(int day, String month, int year);
+
+  /// No description provided for @hijriMuharram.
+  ///
+  /// In en, this message translates to:
+  /// **'Muharram'**
+  String get hijriMuharram;
+
+  /// No description provided for @hijriSafar.
+  ///
+  /// In en, this message translates to:
+  /// **'Safar'**
+  String get hijriSafar;
+
+  /// No description provided for @hijriRabiAwwal.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabi’ al-Awwal'**
+  String get hijriRabiAwwal;
+
+  /// No description provided for @hijriRabiThani.
+  ///
+  /// In en, this message translates to:
+  /// **'Rabi’ al-Thani'**
+  String get hijriRabiThani;
+
+  /// No description provided for @hijriJumadaUla.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumada al-Ula'**
+  String get hijriJumadaUla;
+
+  /// No description provided for @hijriJumadaAkhirah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumada al-Akhirah'**
+  String get hijriJumadaAkhirah;
+
+  /// No description provided for @hijriRajab.
+  ///
+  /// In en, this message translates to:
+  /// **'Rajab'**
+  String get hijriRajab;
+
+  /// No description provided for @hijriShaban.
+  ///
+  /// In en, this message translates to:
+  /// **'Sha’ban'**
+  String get hijriShaban;
+
+  /// No description provided for @hijriRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get hijriRamadan;
+
+  /// No description provided for @hijriShawwal.
+  ///
+  /// In en, this message translates to:
+  /// **'Shawwal'**
+  String get hijriShawwal;
+
+  /// No description provided for @hijriDhulQidah.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhu al-Qi’dah'**
+  String get hijriDhulQidah;
+
+  /// No description provided for @hijriDhulHijjah.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhu al-Hijjah'**
+  String get hijriDhulHijjah;
+
+  /// No description provided for @hijriDateExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated on the phone, it can differ by a day or two from the date announced where you live. Choose today’s date as it is announced there.'**
+  String get hijriDateExplanation;
+
+  /// No description provided for @hijriCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · as calculated'**
+  String hijriCalculated(String date);
+
+  /// Hijri notes (PLAN.md §42, Phase C part 2). No religious text is quoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is near'**
+  String get noteRamadanTitle;
+
+  /// No description provided for @noteRamadanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected in {days, plural, =1{1 day} other{{days} days}}, by the calculated Hijri date.'**
+  String noteRamadanBody(int days);
+
+  /// No description provided for @noteRamadanPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a khatm for the month?'**
+  String get noteRamadanPlan;
+
+  /// No description provided for @noteLastTenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ten nights of Ramadan'**
+  String get noteLastTenTitle;
+
+  /// No description provided for @noteLastTenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They begin tonight, by the Hijri date in Settings.'**
+  String get noteLastTenBody;
+
+  /// No description provided for @noteRamadanSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is near'**
+  String get noteRamadanSetting;
+
+  /// No description provided for @noteRamadanDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Three days before Ramadan, by the Hijri date'**
+  String get noteRamadanDetail;
+
+  /// No description provided for @noteLastTenSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ten nights'**
+  String get noteLastTenSetting;
+
+  /// No description provided for @noteLastTenDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'On the afternoon before the 21st night'**
+  String get noteLastTenDetail;
+
+  /// Titles of the random ayah reminder (PLAN.md §42, Phase D): neutral wording, never 'a sign' (the owner's rule).
+  ///
+  /// In en, this message translates to:
+  /// **'An ayah for you today'**
+  String get ayahForYouToday;
+
+  /// No description provided for @momentForReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'A moment for reflection'**
+  String get momentForReflection;
+
+  /// No description provided for @ayahChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'An ayah for you today'**
+  String get ayahChannel;
+
+  /// No description provided for @ayahSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'An ayah for you today'**
+  String get ayahSetting;
+
+  /// No description provided for @ayahDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day at a random time, an ayah in Arabic; tap it for its meaning'**
+  String get ayahDetail;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -4,6 +4,7 @@
 /// typefaces; these can.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/note.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/reading_store.dart';
+import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/features/progress/progress_screen.dart' show ReadingCard;
 
 import 'package:rafiq/services/location.dart';
@@ -271,6 +273,21 @@ void main() {
       await tester.tap(find.text('Count 4 pages'));
       await settle(tester);
       await expectGolden(tester, 'khatm_celebration');
+    });
+
+    testWidgets('Taraweeh khatm: did the imam complete the Quran?, dark', (tester) async {
+      var ledger = TaraweehLedger.empty;
+      for (var id = 6222; id <= 6236; id++) {
+        ledger = ledger.observe(id, DateTime(2026, 11, 3, 21, id - 6222));
+      }
+      await launch(
+        tester,
+        prefs: {PrefsReadingStore.taraweehLedgerKey: jsonEncode(ledger.toJson()), 'theme_mode': 'dark'},
+        taraweeh: false,
+      );
+      await settle(tester);
+      expect(find.text('Did the imam complete the Quran?'), findsOneWidget);
+      await expectGolden(tester, 'taraweeh_khatm_question');
     });
 
     testWidgets('reading review: count this reading?, light', (tester) async {
@@ -729,6 +746,31 @@ void main() {
       await tester.tap(find.byTooltip('Settings'));
       await settle(tester);
       await expectGolden(tester, 'settings');
+    });
+
+    /// Settings scrolled until [target] stands at [alignment] of the view
+    /// (0: the top, 1: the bottom).
+    Future<void> scrollSettingsTo(WidgetTester tester, Finder target, {double alignment = 0.5}) async {
+      await tester.scrollUntilVisible(target, 300, scrollable: find.byType(Scrollable).first);
+      unawaited(Scrollable.ensureVisible(tester.element(target), alignment: alignment));
+      await settle(tester);
+    }
+
+    testWidgets('settings: more reminders and the Hijri date, light', (tester) async {
+      await launch(tester, prefs: {'theme_mode': 'light'}, taraweeh: false);
+      await openSettings(tester);
+      await scrollSettingsTo(tester, find.text('MORE REMINDERS'), alignment: 0.05);
+      await expectGolden(tester, 'settings_reminders');
+    });
+
+    testWidgets('Arabic interface: the Hijri date, a day added, right to left, dark', (tester) async {
+      await launch(tester, prefs: {'language': 'ar', 'theme_mode': 'dark', 'hijri_adjustment': 1}, taraweeh: false);
+      await openSettings(tester, more: 'المزيد', settings: 'الإعدادات');
+      await scrollSettingsTo(tester, find.byKey(const ValueKey('hijri-date')));
+      await tester.tap(find.byKey(const ValueKey('hijri-date')));
+      await settle(tester);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await expectGolden(tester, 'ar_hijri_date');
     });
 
     testWidgets('hint sheet', (tester) async {

@@ -1982,4 +1982,209 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmsCompletedDetail => 'قراءتك أنت، بخطة الختمة';
+
+  @override
+  String get taraweehKhatmAsk => 'هل ختم الإمام القرآن؟';
+
+  @override
+  String taraweehKhatmAskBody(String night, String place) {
+    return '$night، بلغت التراويح $place. لا تُحسب ختمة التراويح إلا إذا أكّدتها.';
+  }
+
+  @override
+  String get taraweehKhatmYes => 'نعم، اكتملت الختمة';
+
+  @override
+  String get taraweehKhatmNotYet => 'ليس بعد';
+
+  @override
+  String get taraweehKhatmSaved => 'حُفظت ختمة التراويح';
+
+  @override
+  String get taraweehNightTonight => 'الليلة';
+
+  @override
+  String get taraweehNightLast => 'البارحة';
+
+  @override
+  String taraweehNightOn(String date) {
+    return 'ليلة $date';
+  }
+
+  @override
+  String get taraweehKhatms => 'ختمات التراويح';
+
+  @override
+  String get taraweehKhatmsDetail => 'مع الإمام، كما أكّدتها';
+
+  @override
+  String taraweehKhatmsCount(int count) {
+    return 'ختمات التراويح · $count';
+  }
+
+  @override
+  String taraweehKhatmNight(String date) {
+    return 'ليلة $date';
+  }
+
+  @override
+  String get taraweehKhatmSaveFailed => 'تعذّر حفظ إجابتك. حاول مجددًا.';
+
+  @override
+  String get notesChannel => 'الكهف ورمضان والتشجيع';
+
+  @override
+  String get noteKahfTitle => 'الجمعة: سورة الكهف';
+
+  @override
+  String get noteKahfBody => 'المس لفتح سورة الكهف.';
+
+  @override
+  String noteRunTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم متتالٍ',
+      many: '$count يومًا متتاليًا',
+      few: '$count أيام متتالية',
+      two: 'يومان متتاليان',
+      one: 'يوم واحد متتالٍ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteRunBody => 'صفحة الليلة تحفظ سلسلتك.';
+
+  @override
+  String get noteBackTitle => 'قراءتك بانتظارك';
+
+  @override
+  String noteBackBody(String surah, int page) {
+    return 'صفحة واحدة تكفي للعودة: $surah، صفحة $page.';
+  }
+
+  @override
+  String get moreReminders => 'تذكيرات أخرى';
+
+  @override
+  String get noteKahfSetting => 'الكهف يوم الجمعة';
+
+  @override
+  String get noteKahfDetail => 'تنبيه صباح الجمعة، إلا إن كنت قد فتحتها';
+
+  @override
+  String get noteEncouragementSetting => 'تشجيع';
+
+  @override
+  String get noteEncouragementDetail => 'حين تكون سلسلة أيامك على المحك، أو بعد أيام بلا قراءة';
+
+  @override
+  String get notesLimit => 'اثنان في اليوم على الأكثر، لا ليلًا ولا وقت الصلاة.';
+
+  @override
+  String get hijriDate => 'التاريخ الهجري';
+
+  @override
+  String hijriDateFormat(int day, String month, int year) {
+    return '$day $month $year هـ';
+  }
+
+  @override
+  String get hijriMuharram => 'محرم';
+
+  @override
+  String get hijriSafar => 'صفر';
+
+  @override
+  String get hijriRabiAwwal => 'ربيع الأول';
+
+  @override
+  String get hijriRabiThani => 'ربيع الآخر';
+
+  @override
+  String get hijriJumadaUla => 'جمادى الأولى';
+
+  @override
+  String get hijriJumadaAkhirah => 'جمادى الآخرة';
+
+  @override
+  String get hijriRajab => 'رجب';
+
+  @override
+  String get hijriShaban => 'شعبان';
+
+  @override
+  String get hijriRamadan => 'رمضان';
+
+  @override
+  String get hijriShawwal => 'شوال';
+
+  @override
+  String get hijriDhulQidah => 'ذو القعدة';
+
+  @override
+  String get hijriDhulHijjah => 'ذو الحجة';
+
+  @override
+  String get hijriDateExplanation =>
+      'يُحسب على الهاتف، وقد يختلف بيوم أو يومين عن التاريخ المعلن في بلدك. اختر تاريخ اليوم كما أُعلن هناك.';
+
+  @override
+  String hijriCalculated(String date) {
+    return '$date · بالحساب';
+  }
+
+  @override
+  String get noteRamadanTitle => 'رمضان على الأبواب';
+
+  @override
+  String noteRamadanBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return 'يُتوقع بعد $_temp0، بحسب التاريخ الهجري المحسوب.';
+  }
+
+  @override
+  String get noteRamadanPlan => 'أتخطط لختمة في الشهر؟';
+
+  @override
+  String get noteLastTenTitle => 'العشر الأواخر من رمضان';
+
+  @override
+  String get noteLastTenBody => 'تبدأ الليلة، بحسب التاريخ الهجري في الإعدادات.';
+
+  @override
+  String get noteRamadanSetting => 'رمضان على الأبواب';
+
+  @override
+  String get noteRamadanDetail => 'قبل رمضان بثلاثة أيام، بحسب التاريخ الهجري';
+
+  @override
+  String get noteLastTenSetting => 'العشر الأواخر';
+
+  @override
+  String get noteLastTenDetail => 'عصر اليوم الذي تسبق ليلته الحادية والعشرين';
+
+  @override
+  String get ayahForYouToday => 'آية لك اليوم';
+
+  @override
+  String get momentForReflection => 'لحظة تدبّر';
+
+  @override
+  String get ayahChannel => 'آية لك اليوم';
+
+  @override
+  String get ayahSetting => 'آية لك اليوم';
+
+  @override
+  String get ayahDetail => 'مرة في اليوم في وقت عشوائي، آية بالعربية؛ المسها لترى معناها';
 }

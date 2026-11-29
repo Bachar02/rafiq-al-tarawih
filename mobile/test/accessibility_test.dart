@@ -15,6 +15,7 @@ import 'package:rafiq/core/recognition/models.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/reading_store.dart';
+import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/features/adhkar/adhkar_screen.dart';
 import 'package:rafiq/features/progress/progress_screen.dart';
 import 'package:rafiq/services/location.dart';
@@ -51,6 +52,15 @@ void main() {
         .withOffset(Prayer.fajr, 2)
         .toJson()),
   };
+
+  /// Taraweeh last night (3 November) ended at the end of An-Nas: asked.
+  final lastNightToAnNas = () {
+    var ledger = TaraweehLedger.empty;
+    for (var id = 6222; id <= 6236; id++) {
+      ledger = ledger.observe(id, DateTime(2026, 11, 3, 21, id - 6222));
+    }
+    return {PrefsReadingStore.taraweehLedgerKey: jsonEncode(ledger.toJson())};
+  }();
 
   /// A plan with two pages left (started Nov 1), and those two waiting to
   /// be counted: counting them completes the khatm.
@@ -193,6 +203,12 @@ void main() {
         await meetsGuidelines(tester);
       });
 
+      testWidgets('Taraweeh reached the last juz: did the imam complete the Quran?', (tester) async {
+        await launch(tester, {'theme_mode': theme, ...lastNightToAnNas});
+        expect(find.text('Did the imam complete the Quran?'), findsOneWidget);
+        await meetsGuidelines(tester);
+      });
+
       testWidgets('a khatm completed: the celebration', (tester) async {
         await launch(tester, {'theme_mode': theme, ...lastPagesOfKhatm});
         await tester.tap(find.text('Count 2 pages'));
@@ -321,6 +337,17 @@ void main() {
       });
     });
   }
+
+  testWidgets('200% system text: the Taraweeh khatm question, nothing overflows', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await launch(tester, lastNightToAnNas);
+    expect(find.text('Did the imam complete the Quran?'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'question sheet');
+    await tester.ensureVisible(find.text('Not yet'));
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'its last button');
+  });
 
   testWidgets('200% system text: the khatm celebration scrolls, nothing overflows', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;

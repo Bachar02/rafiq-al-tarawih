@@ -31,8 +31,7 @@ void main() {
         PrefsReadingStore.khatmKey: '{"v":1,"finished":[{"start":"2026-10-05","done":"2026-11-03"}]}',
       });
       final celebrations = c.read(celebrationsProvider);
-      expect(milestonesOn(h.now, counted: c.read(readingProgressProvider), khatm: c.read(khatmProvider)),
-          hasLength(2),
+      expect(milestonesOn(h.now, counted: c.read(readingProgressProvider), khatm: c.read(khatmProvider)), hasLength(2),
           reason: 'both are reached');
       await celebrations.start();
       expect(await celebrations.take(), isEmpty);
@@ -53,7 +52,9 @@ void main() {
       await celebrations.start();
       expect(CelebrationStore(h.prefs).started, isTrue);
       await c.read(readingProgressProvider.notifier).add(
-            ReadingLog({for (final d in ['2026-11-02', '2026-11-03', '2026-11-04']) d: {1}}),
+            ReadingLog({
+              for (final d in ['2026-11-02', '2026-11-03', '2026-11-04']) d: {1}
+            }),
           );
       expect((await celebrations.take()).single.id, 'run:3:2026-11-02');
     });

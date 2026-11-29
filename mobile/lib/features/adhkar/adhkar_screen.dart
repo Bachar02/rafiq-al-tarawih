@@ -301,7 +301,8 @@ class DhikrCard extends ConsumerWidget {
 /// then the text with its end markers, from the app's Quran text. Also the
 /// ayahs of the khatm celebration.
 class QuranPassageText extends ConsumerWidget {
-  const QuranPassageText({super.key, required this.passage, required this.fontSize, required this.color, required this.scale});
+  const QuranPassageText(
+      {super.key, required this.passage, required this.fontSize, required this.color, required this.scale});
 
   final QuranPassage passage;
   final double fontSize;

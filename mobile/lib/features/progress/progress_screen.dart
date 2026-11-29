@@ -40,6 +40,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final c = context.colors;
     final stats = ref.watch(readingStatsProvider);
     final khatms = ref.watch(khatmProvider.select((b) => b.finished.length));
+    final taraweehKhatms = ref.watch(taraweehKhatmsProvider.select((k) => k.count));
     final selected = _selected ?? stats.today;
     final caption = RubricText.caption.copyWith(color: c.inkSecondary);
     const weeks = 53;
@@ -99,13 +100,21 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             children: [
               RubricRow(label: l.daysThisYear, value: '${stats.daysThisYear}'),
               RubricRow(label: l.pagesThisMonth, value: '${stats.pagesThisMonth}'),
-              // Khatms of the user's own reading; Taraweeh's will have their
-              // own line (PLAN.md §42). None yet: no zero.
+              // Khatms of the user's own reading, apart from Taraweeh's
+              // (PLAN.md §42). None yet: no zero.
               if (khatms > 0)
                 RubricRow(
                   label: l.khatmsCompleted,
                   detail: l.khatmsCompletedDetail,
                   value: '$khatms',
+                  onTap: () => AppRoutes.khatm(context),
+                ),
+              // Completed with the imam, counted only as the user confirmed.
+              if (taraweehKhatms > 0)
+                RubricRow(
+                  label: l.taraweehKhatms,
+                  detail: l.taraweehKhatmsDetail,
+                  value: '$taraweehKhatms',
                   onTap: () => AppRoutes.khatm(context),
                 ),
             ],

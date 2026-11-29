@@ -43,6 +43,21 @@ void main() {
       });
     }
 
+    test('no key is written twice: JSON would silently keep the last', () {
+      for (final locale in ['en', 'fr', 'ar']) {
+        final keys = [
+          for (final m in RegExp(r'^  "([@\w]+)":', multiLine: true)
+              .allMatches(File('lib/l10n/app_$locale.arb').readAsStringSync()))
+            m[1]!,
+        ];
+        final seen = <String>{};
+        expect([
+          for (final k in keys)
+            if (!seen.add(k)) k
+        ], isEmpty, reason: locale);
+      }
+    });
+
     test('Arabic plurals use the Arabic forms', () {
       final ar = lookupAppLocalizations(const Locale('ar'));
       expect(ar.ayahCount(1), 'آية واحدة');

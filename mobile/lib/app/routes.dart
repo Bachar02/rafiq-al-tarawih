@@ -54,10 +54,8 @@ abstract final class AppRoutes {
   /// microphone.
   static Future<void> taraweeh(BuildContext context) async {
     final container = ProviderScope.containerOf(context, listen: false);
-    final dhikr = container.read(dhikrSyncProvider);
-    final adhan = container.read(adhanSyncProvider);
-    unawaited(dhikr.taraweeh(on: true));
-    unawaited(adhan.taraweeh(on: true));
+    final notifications = container.read(notificationPlannerProvider);
+    unawaited(notifications.taraweeh(on: true));
     try {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -66,8 +64,7 @@ abstract final class AppRoutes {
         ),
       );
     } finally {
-      unawaited(dhikr.taraweeh(on: false));
-      unawaited(adhan.taraweeh(on: false));
+      unawaited(notifications.taraweeh(on: false));
     }
   }
 

@@ -14,6 +14,7 @@ import 'package:rafiq/core/engine/tracker.dart' show TrackerState;
 import 'package:rafiq/core/recognition/models.dart';
 import 'package:rafiq/core/recognition/recognition_engine.dart';
 import 'package:rafiq/data/adhkar.dart';
+import 'package:rafiq/data/ayah_catalog.dart';
 import 'package:rafiq/data/cities.dart';
 import 'package:rafiq/data/duas.dart';
 import 'package:rafiq/data/khatm.dart';
@@ -23,6 +24,7 @@ import 'package:rafiq/data/quran.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/data/settings.dart';
 import 'package:rafiq/data/study_text.dart';
+import 'package:rafiq/data/taraweeh_khatm.dart';
 import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/data/surah_names.dart';
 import 'package:rafiq/services/backup_files.dart';
@@ -144,9 +146,19 @@ class FakeReminders implements Reminders {
   DhikrPlan dhikr = DhikrPlan.off;
   String? dhikrChannel;
 
+  /// "An ayah for you today": the rule the phone was last given.
+  int ayahReplaced = 0;
+  AyahPlan ayah = AyahPlan.off;
+  String? ayahChannel;
+
   /// The adhans.
   int adhanReplaced = 0;
   List<Reminder> adhan = const [];
+
+  /// The notes (Al-Kahf on Fridays, encouragement).
+  int notesReplaced = 0;
+  List<Reminder> notes = const [];
+  String? notesChannel;
 
   /// Whether Android lets notifications come on the minute, how often the
   /// user was sent to its setting, and what they do there.
@@ -193,6 +205,10 @@ class FakeReminders implements Reminders {
       case ReminderKind.adhan:
         adhanReplaced++;
         adhan = List.of(reminders);
+      case ReminderKind.note:
+        notesReplaced++;
+        notes = List.of(reminders);
+        notesChannel = channelName;
     }
   }
 
@@ -202,6 +218,13 @@ class FakeReminders implements Reminders {
     dhikr = plan;
     dhikrChannel = channelName;
     this.closeLabel = closeLabel;
+  }
+
+  @override
+  Future<void> scheduleAyahs(AyahPlan plan, {required String channelName}) async {
+    ayahReplaced++;
+    ayah = plan;
+    ayahChannel = channelName;
   }
 
   @override
@@ -315,6 +338,10 @@ class FailingStore implements ReadingStore {
   @override
   Future<bool> saveTaraweehLedger(TaraweehLedger l) async => !failing && await _inner.saveTaraweehLedger(l);
   @override
+  TaraweehKhatms taraweehKhatms() => _inner.taraweehKhatms();
+  @override
+  Future<bool> saveTaraweehKhatms(TaraweehKhatms k) async => !failing && await _inner.saveTaraweehKhatms(k);
+  @override
   List<Bookmark> bookmarks() => _inner.bookmarks();
   @override
   Future<bool> saveBookmarks(List<Bookmark> b) async => !failing && await _inner.saveBookmarks(b);
@@ -349,6 +376,12 @@ SurahNames loadSurahNames() =>
 
 Adhkar? _adhkar;
 Adhkar loadAdhkar() => _adhkar ??= Adhkar.fromJson(File('assets/adhkar/adhkar.json').readAsStringSync(), loadQuran());
+
+AyahCatalog? _ayahs;
+
+/// The bundled ayah list (PLAN.md §42, Phase D), read once per test run.
+AyahCatalog loadAyahCatalog() =>
+    _ayahs ??= AyahCatalog.fromJson(File('assets/nudges/ayahs.json').readAsStringSync(), loadQuran());
 
 Duas? _duas;
 
@@ -388,7 +421,9 @@ class Harness {
   final audio = FakeAudioSource();
   final awake = FakeScreenAwake();
   final sharer = FakeSharer();
-  final reminders = FakeReminders();
+
+  /// Replace before launching to watch or slow down the scheduling.
+  FakeReminders reminders = FakeReminders();
   final location = FakeLocation();
   final backupFiles = FakeBackupFiles();
   final engines = <FakeEngine>[];
@@ -422,6 +457,7 @@ class Harness {
         backupFilesProvider.overrideWithValue(backupFiles),
         adhkarProvider.overrideWithValue(loadAdhkar()),
         duasProvider.overrideWithValue(loadDuas()),
+        ayahCatalogProvider.overrideWithValue(loadAyahCatalog()),
         adhkarStoreProvider.overrideWithValue(AdhkarStore(prefs)),
         prayerStoreProvider.overrideWithValue(PrayerSettingsStore(prefs)),
         citiesLoaderProvider.overrideWithValue(() async => loadCities()),

@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -169,6 +170,9 @@ object DhikrSchedule {
     private const val EARLY_MS = 60_000L
     private const val HOUR_MS = 3_600_000L
 
+    /** How late a dhikr may come: Android's shortest window for `setWindow` (Android 12+). */
+    private const val WINDOW_MS = 10 * 60_000L
+
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
@@ -210,8 +214,13 @@ object DhikrSchedule {
     )
 
     /**
-     * Sets the alarm for the next slot, on the minute if Android lets the app
-     * set exact alarms (the adhan asks for that), else within Android's window.
+     * Sets the alarm for the next slot, within a window of [WINDOW_MS] after it
+     * (PLAN.md §42.3). A dhikr needs no exact minute: the window lets Android
+     * fold its wake-up into others, and needs no exact-alarm permission (kept
+     * for the adhan). In Doze it does not wake the phone at all: it comes when
+     * the phone wakes, and [catchUp] then brings the dhikr still in its turn.
+     * An inexact `setAndAllowWhileIdle` was measured at an hour's window on
+     * Android 16: too loose for a dhikr every hour.
      */
     fun arm(context: Context) {
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
@@ -221,17 +230,7 @@ object DhikrSchedule {
         if (plan.items.isEmpty()) return
         val after = maxOf(System.currentTimeMillis(), prefs(context).getLong(KEY_LAST_SLOT, 0L))
         val next = plan.next(after) ?: return
-        val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
-        try {
-            if (exact) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
-            } else {
-                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
-            }
-        } catch (e: SecurityException) {
-            // The permission was taken back between the check and the call.
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
-        }
+        manager.setWindow(AlarmManager.RTC_WAKEUP, next, WINDOW_MS, pending)
     }
 
     /** The alarm went off: the dhikr that is due, then the next alarm. */
@@ -267,25 +266,8 @@ object DhikrSchedule {
      * new ones join at the next shuffle.
      */
     private fun draw(context: Context, items: List<DhikrText>): DhikrText {
-        val prefs = prefs(context)
         val byId = items.associateBy { it.id }
-        val last = prefs.getString(KEY_LAST_ID, null)
-        val bag = try {
-            val array = JSONArray(prefs.getString(KEY_BAG, "[]"))
-            (0 until array.length()).map { array.getString(it) }.filter { it in byId }.toMutableList()
-        } catch (e: Exception) {
-            mutableListOf()
-        }
-        if (bag.isEmpty()) {
-            bag.addAll(byId.keys.shuffled())
-            if (bag.size > 1 && bag[0] == last) bag.add(bag.removeAt(0))
-        }
-        val id = bag.removeAt(0)
-        prefs.edit()
-            .putString(KEY_BAG, JSONArray(bag).toString())
-            .putString(KEY_LAST_ID, id)
-            .apply()
-        return byId.getValue(id)
+        return byId.getValue(ShuffleBag.draw(prefs(context), KEY_BAG, KEY_LAST_ID, byId.keys))
     }
 
     /** The phone restarted (or the app was updated): the card again, if one was waiting, a missed dhikr, the next alarm. */
@@ -362,16 +344,50 @@ object DhikrSchedule {
     private fun closeLabel(context: Context) = prefs(context).getString(KEY_CLOSE, null) ?: "Close"
 }
 
-/** The alarm, and the phone's restart. */
+/**
+ * A shuffled bag of ids, kept in [prefs] under [bagKey] (the ids left in
+ * this round) and [lastKey] (the last drawn): every id once in a random
+ * order, then shuffled again, the first of a new round never the last of
+ * the round before. Ids no longer offered drop out; new ones join at the
+ * next shuffle. Shared by the dhikr and the ayah reminders.
+ */
+object ShuffleBag {
+    fun draw(prefs: SharedPreferences, bagKey: String, lastKey: String, ids: Collection<String>): String {
+        val offered = ids.toSet()
+        val last = prefs.getString(lastKey, null)
+        val bag = try {
+            val array = JSONArray(prefs.getString(bagKey, "[]"))
+            (0 until array.length()).map { array.getString(it) }.filter { it in offered }.toMutableList()
+        } catch (e: Exception) {
+            mutableListOf()
+        }
+        if (bag.isEmpty()) {
+            bag.addAll(ids.shuffled())
+            if (bag.size > 1 && bag[0] == last) bag.add(bag.removeAt(0))
+        }
+        val id = bag.removeAt(0)
+        prefs.edit()
+            .putString(bagKey, JSONArray(bag).toString())
+            .putString(lastKey, id)
+            .apply()
+        return id
+    }
+}
+
+/** The alarms (the dhikr's, the ayah's), and the phone's restart. */
 class DhikrReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         when (intent.action) {
             DhikrSchedule.ACTION_FIRE -> DhikrSchedule.fire(app)
+            AyahSchedule.ACTION_FIRE -> AyahSchedule.fire(app)
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             "android.intent.action.QUICKBOOT_POWERON",
-            "com.htc.intent.action.QUICKBOOT_POWERON" -> DhikrSchedule.restore(app)
+            "com.htc.intent.action.QUICKBOOT_POWERON" -> {
+                DhikrSchedule.restore(app)
+                AyahSchedule.restore(app)
+            }
         }
     }
 }

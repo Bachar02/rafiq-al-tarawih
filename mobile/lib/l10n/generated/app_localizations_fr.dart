@@ -1947,4 +1947,203 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get khatmsCompletedDetail => 'Votre propre lecture, avec le plan de khatm';
+
+  @override
+  String get taraweehKhatmAsk => 'L’imam a-t-il terminé le Coran ?';
+
+  @override
+  String taraweehKhatmAskBody(String night, String place) {
+    return '$night, les Tarawih ont atteint $place. Une khatm des Tarawih n’est comptée que si vous la confirmez.';
+  }
+
+  @override
+  String get taraweehKhatmYes => 'Oui, la khatm est terminée';
+
+  @override
+  String get taraweehKhatmNotYet => 'Pas encore';
+
+  @override
+  String get taraweehKhatmSaved => 'Khatm des Tarawih enregistrée';
+
+  @override
+  String get taraweehNightTonight => 'Ce soir';
+
+  @override
+  String get taraweehNightLast => 'Hier soir';
+
+  @override
+  String taraweehNightOn(String date) {
+    return 'La nuit du $date';
+  }
+
+  @override
+  String get taraweehKhatms => 'Khatms des Tarawih';
+
+  @override
+  String get taraweehKhatmsDetail => 'Avec l’imam, telles que vous les avez confirmées';
+
+  @override
+  String taraweehKhatmsCount(int count) {
+    return 'Khatms des Tarawih · $count';
+  }
+
+  @override
+  String taraweehKhatmNight(String date) {
+    return 'Nuit du $date';
+  }
+
+  @override
+  String get taraweehKhatmSaveFailed => 'Impossible d’enregistrer votre réponse. Réessayez.';
+
+  @override
+  String get notesChannel => 'Al-Kahf, Ramadan et encouragements';
+
+  @override
+  String get noteKahfTitle => 'Vendredi : sourate Al-Kahf';
+
+  @override
+  String get noteKahfBody => 'Touchez pour ouvrir Al-Kahf.';
+
+  @override
+  String noteRunTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours d’affilée',
+      one: '1 jour d’affilée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noteRunBody => 'Une page ce soir, et la série continue.';
+
+  @override
+  String get noteBackTitle => 'Votre lecture vous attend';
+
+  @override
+  String noteBackBody(String surah, int page) {
+    return 'Une page suffit pour reprendre : $surah, page $page.';
+  }
+
+  @override
+  String get moreReminders => 'Autres rappels';
+
+  @override
+  String get noteKahfSetting => 'Al-Kahf le vendredi';
+
+  @override
+  String get noteKahfDetail => 'Une note le vendredi matin, sauf si vous l’avez déjà ouverte';
+
+  @override
+  String get noteEncouragementSetting => 'Encouragements';
+
+  @override
+  String get noteEncouragementDetail => 'Quand une série de jours est en jeu, ou après quelques jours sans lecture';
+
+  @override
+  String get notesLimit => 'Deux par jour au plus, jamais la nuit ni à l’heure de la prière.';
+
+  @override
+  String get hijriDate => 'Date hégirienne';
+
+  @override
+  String hijriDateFormat(int day, String month, int year) {
+    return '$day $month $year H';
+  }
+
+  @override
+  String get hijriMuharram => 'Mouharram';
+
+  @override
+  String get hijriSafar => 'Safar';
+
+  @override
+  String get hijriRabiAwwal => 'Rabi’ al-awwal';
+
+  @override
+  String get hijriRabiThani => 'Rabi’ ath-thani';
+
+  @override
+  String get hijriJumadaUla => 'Joumada al-oula';
+
+  @override
+  String get hijriJumadaAkhirah => 'Joumada ath-thania';
+
+  @override
+  String get hijriRajab => 'Rajab';
+
+  @override
+  String get hijriShaban => 'Chaabane';
+
+  @override
+  String get hijriRamadan => 'Ramadan';
+
+  @override
+  String get hijriShawwal => 'Chawwal';
+
+  @override
+  String get hijriDhulQidah => 'Dhou al-qi’da';
+
+  @override
+  String get hijriDhulHijjah => 'Dhou al-hijja';
+
+  @override
+  String get hijriDateExplanation =>
+      'Calculée sur le téléphone, elle peut différer d’un ou deux jours de la date annoncée chez vous. Choisissez la date d’aujourd’hui telle qu’elle y est annoncée.';
+
+  @override
+  String hijriCalculated(String date) {
+    return '$date · calculée';
+  }
+
+  @override
+  String get noteRamadanTitle => 'Le Ramadan approche';
+
+  @override
+  String noteRamadanBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '1 jour',
+    );
+    return 'Attendu dans $_temp0, selon la date hégirienne calculée.';
+  }
+
+  @override
+  String get noteRamadanPlan => 'Planifier une khatma pour le mois ?';
+
+  @override
+  String get noteLastTenTitle => 'Les dix dernières nuits du Ramadan';
+
+  @override
+  String get noteLastTenBody => 'Elles commencent ce soir, selon la date hégirienne des réglages.';
+
+  @override
+  String get noteRamadanSetting => 'Le Ramadan approche';
+
+  @override
+  String get noteRamadanDetail => 'Trois jours avant le Ramadan, selon la date hégirienne';
+
+  @override
+  String get noteLastTenSetting => 'Les dix dernières nuits';
+
+  @override
+  String get noteLastTenDetail => 'L’après-midi qui précède la 21e nuit';
+
+  @override
+  String get ayahForYouToday => 'Un verset pour vous aujourd’hui';
+
+  @override
+  String get momentForReflection => 'Un moment de réflexion';
+
+  @override
+  String get ayahChannel => 'Un verset pour vous aujourd’hui';
+
+  @override
+  String get ayahSetting => 'Un verset pour vous aujourd’hui';
+
+  @override
+  String get ayahDetail => 'Une fois par jour à une heure au hasard, un verset en arabe ; touchez-le pour son sens';
 }

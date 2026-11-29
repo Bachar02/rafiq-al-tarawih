@@ -31,6 +31,7 @@ class KhatmScreen extends ConsumerWidget {
     final l = context.l10n;
     final c = context.colors;
     final book = ref.watch(khatmProvider);
+    final taraweeh = ref.watch(taraweehKhatmsProvider.select((k) => k.khatms));
     final plan = book.active;
     return Scaffold(
       appBar: AppBar(title: Text(l.khatmPlanner)),
@@ -46,6 +47,19 @@ class KhatmScreen extends ConsumerWidget {
                   RubricRow(
                     label: l.khatmCompletedOn(formatDay(l, r.completedOn)),
                     detail: l.khatmInDays(r.days),
+                    trailing: Icon(Icons.check, size: 20, color: c.inkSecondary),
+                  ),
+              ],
+            ),
+          // Completed with the imam, as the user confirmed: their own group,
+          // never mixed with the planner's.
+          if (taraweeh.isNotEmpty)
+            RubricGroup(
+              label: l.taraweehKhatmsCount(taraweeh.length),
+              children: [
+                for (final k in taraweeh.reversed)
+                  RubricRow(
+                    label: l.taraweehKhatmNight(formatDay(l, k.day)),
                     trailing: Icon(Icons.check, size: 20, color: c.inkSecondary),
                   ),
               ],

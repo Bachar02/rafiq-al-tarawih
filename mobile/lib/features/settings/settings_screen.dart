@@ -16,6 +16,7 @@ import '../../services/server_health.dart';
 import '../adhkar/dhikr_reminders.dart';
 import '../bench/asr_bench_screen.dart';
 import '../backup/backup_settings.dart';
+import '../notifications/note_settings.dart';
 import '../progress/progress_screen.dart' show ReminderSettings;
 import '../study/study_source_sheet.dart';
 
@@ -202,6 +203,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const ReminderSettings(),
           const DhikrReminderSettings(),
+          const NoteSettings(),
           if (translation != null || tafsir != null)
             RubricGroup(
               label: l.translationAndTafsir,

@@ -7,8 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/audio/audio_source.dart';
+import '../core/calendar/day_context.dart';
 import '../core/recognition/recognition_engine.dart';
 import '../data/adhkar.dart';
+import '../data/ayah_catalog.dart';
 import '../data/cities.dart';
 import '../data/duas.dart';
 import '../data/khatm.dart';
@@ -21,18 +23,19 @@ import '../data/reading_store.dart';
 import '../data/settings.dart';
 import '../data/study_text.dart';
 import '../data/surah_names.dart';
+import '../data/taraweeh_khatm.dart';
 import '../data/taraweeh_ledger.dart';
 import '../l10n/l10n.dart';
 import '../features/adhkar/adhkar_controller.dart';
-import '../features/adhkar/dhikr_reminders.dart';
 import '../features/khatm/khatm_controller.dart';
 import '../features/progress/celebrations.dart';
-import '../features/progress/reminder.dart';
 import '../features/listen/listen_controller.dart';
 import '../features/notes/notes_controller.dart';
 import '../features/prayer/adhan_sync.dart';
 import '../features/prayer/prayer_controller.dart';
 import '../features/listen/listen_state.dart';
+import '../features/listen/taraweeh_khatm_prompt.dart';
+import '../features/notifications/notification_planner.dart';
 import '../features/listen/taraweeh_position.dart';
 import '../features/reader/bookmarks.dart';
 import '../features/reader/reading_position.dart';
@@ -105,6 +108,10 @@ final adhkarProvider = Provider<Adhkar>((ref) => Adhkar.empty);
 /// empty and nothing else changes).
 final duasProvider = Provider<Duas>((ref) => Duas.empty);
 
+/// The passages "An ayah for you today" may show (PLAN.md §42, Phase D):
+/// read at startup, none if the file cannot be read.
+final ayahCatalogProvider = Provider<AyahCatalog>((ref) => AyahCatalog.empty);
+
 /// Loaded once at startup (see main.dart) and injected with an override.
 final adhkarStoreProvider =
     Provider<AdhkarStore>((ref) => throw UnimplementedError('adhkarStoreProvider must be overridden'));
@@ -160,11 +167,9 @@ final resumeVerseProvider = Provider<int>(
   ),
 );
 
-/// Keeps the scheduled daily reminders in step with the app.
-final reminderSyncProvider = Provider<ReminderSync>(ReminderSync.new);
-
-/// Keeps the scheduled dhikr reminders in step with the app.
-final dhikrSyncProvider = Provider<DhikrSync>(DhikrSync.new);
+/// Keeps every scheduled notification in step with the app: the reading
+/// reminder, the dhikr, the adhan (PLAN.md §42.3).
+final notificationPlannerProvider = Provider<NotificationPlanner>(NotificationPlanner.new);
 
 /// Loaded once at startup (see main.dart) and injected with an override.
 final prayerStoreProvider =
@@ -195,9 +200,6 @@ final locationProvider = Provider<LocationSource>((ref) => const DeviceLocation(
 /// What the phone's clock shows for an instant (tests fix the time zone).
 final wallClockProvider = Provider<DateTime Function(DateTime utc)>((ref) => (utc) => utc.toLocal());
 
-/// Keeps the scheduled adhans in step with the app.
-final adhanSyncProvider = Provider<AdhanSync>(AdhanSync.new);
-
 /// Whether Android lets the adhan be shown, and on the minute. Read again
 /// when the app comes back from the phone's settings.
 final adhanStatusProvider = FutureProvider.autoDispose<AdhanStatus>((ref) async {
@@ -205,8 +207,21 @@ final adhanStatusProvider = FutureProvider.autoDispose<AdhanStatus>((ref) async 
   return (allowed: await reminders.allowed(), exact: await reminders.canScheduleExact());
 });
 
+/// What kind of day a calendar day is (PLAN.md §42, F2): its Hijri date,
+/// moved by the user's adjustment, and its prayer times where a place is
+/// set.
+final dayContextProvider = Provider<DayContext Function(DateTime day)>((ref) {
+  final adjustment = ref.watch(settingsProvider.select((s) => s.hijriAdjustment));
+  final prayer = ref.watch(prayerSettingsProvider);
+  return (day) => DayContext.of(day, hijriAdjustment: adjustment, prayer: prayer.timesOn(day));
+});
+
 /// The khatm plan, if one is running, and the finished khatms.
 final khatmProvider = NotifierProvider<KhatmController, KhatmBook>(KhatmController.new);
+
+/// The Taraweeh khatms the user confirmed (PLAN.md §42.2), apart from the
+/// planner's.
+final taraweehKhatmsProvider = NotifierProvider<TaraweehKhatmController, TaraweehKhatms>(TaraweehKhatmController.new);
 
 /// The milestones already celebrated (PLAN.md §42, F3). Part of the backup
 /// like every stored key.

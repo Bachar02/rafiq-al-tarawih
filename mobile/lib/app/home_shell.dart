@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/bookmarks/bookmarks_screen.dart';
+import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/more/more_screen.dart';
 import '../features/navigate/navigate_screen.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/reader/reading_review_sheet.dart';
 import '../l10n/l10n.dart';
-import '../services/reminders.dart' show dhikrPayload, isAdhanPayload, readingPayload;
+import '../services/reminders.dart'
+    show ayahPayloadVerse, dhikrPayload, isAdhanPayload, kahfPayload, khatmPayload, readingPayload;
 import 'navigation.dart';
 import 'providers.dart';
 import 'routes.dart';
@@ -52,9 +56,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// [force]: whatever this run of the app scheduled before (a backup was
   /// just restored: what it says is on or off decides, not this phone's).
   void _syncReminders({bool force = false}) {
-    ref.read(reminderSyncProvider).sync(force: force);
-    ref.read(dhikrSyncProvider).sync(force: force);
-    ref.read(adhanSyncProvider).sync(force: force);
+    unawaited(ref.read(notificationPlannerProvider).sync(force: force));
   }
 
   /// On screen again, perhaps in another town: a place that came from the
@@ -62,6 +64,36 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void _shown({bool force = false}) {
     _syncReminders(force: force);
     ref.read(prayerSettingsProvider.notifier).followLocation();
+    _askTaraweehKhatmSoon();
+  }
+
+  bool _asking = false;
+
+  /// Did the imam complete the Quran? (PLAN.md §42.2) Asked when the app is
+  /// shown, after the reading review, and when Taraweeh mode closes: only
+  /// with nothing on top, so never over Taraweeh mode or another sheet.
+  /// After the next frame: whatever the same moment starts first (the
+  /// reading review, as the app opens or comes back) goes first, and this
+  /// follows it.
+  void _askTaraweehKhatmSoon() {
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => unawaited(_askTaraweehKhatm()))
+      ..scheduleFrame();
+  }
+
+  Future<void> _askTaraweehKhatm() async {
+    if (!mounted || _asking || _reviewing || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _asking = true;
+    try {
+      await askTaraweehKhatm(Navigator.of(context), ProviderScope.containerOf(context, listen: false));
+    } finally {
+      _asking = false;
+    }
+  }
+
+  Future<void> _openTaraweeh() async {
+    await AppRoutes.taraweeh(context);
+    _askTaraweehKhatmSoon();
   }
 
   /// A reading reminder tapped (or one that launched the app): the reader,
@@ -69,6 +101,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// ayah marked. Screens opened over it close; Taraweeh mode, and a sheet
   /// such as the reading review, stay.
   /// A dhikr reminder: the adhkar.
+  /// Ramadan is near: the khatm screen.
+  /// An ayah for you today: the passage with its meaning.
   /// An adhan: the prayer times, once (a second tap finds them open).
   void _opened(String payload) {
     if (!mounted) return;
@@ -77,6 +111,23 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         (route) => route.isFirst || route is PopupRoute || route.settings.name == AppRoutes.taraweehName,
       );
       ref.read(readerRequestsProvider.notifier).open(ref.read(resumeVerseProvider), mark: true);
+    } else if (payload == kahfPayload) {
+      // The Friday note: Al-Kahf from its first ayah.
+      Navigator.of(context).popUntil(
+        (route) => route.isFirst || route is PopupRoute || route.settings.name == AppRoutes.taraweehName,
+      );
+      ref.read(readerRequestsProvider.notifier).open(ref.read(quranProvider).verseId(18, 1)!, mark: true);
+    } else if (payload == khatmPayload) {
+      // Ramadan is near: the khatm screen, once (a second tap finds it open).
+      Navigator.of(context).popUntil((route) => route.settings.name != AppRoutes.khatmName);
+      AppRoutes.khatm(context);
+    } else if (ayahPayloadVerse(payload) case final verse?) {
+      // An ayah for you today: the passage with its meaning (the
+      // translation unchanged, its footnotes and credit), over the reader.
+      Navigator.of(context).popUntil(
+        (route) => route.isFirst || route is PopupRoute || route.settings.name == AppRoutes.taraweehName,
+      );
+      if (verse >= 1 && verse <= ref.read(quranProvider).verses.length) AppRoutes.study(context, verseId: verse);
     } else if (payload == dhikrPayload) {
       AppRoutes.adhkar(context);
     } else if (isAdhanPayload(payload)) {
@@ -125,6 +176,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _reviewing = true;
     await showReadingReview(context, ref);
     _reviewing = false;
+    _askTaraweehKhatmSoon();
   }
 
   @override
@@ -158,7 +210,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             0 => tabs.select(HomeTab.read),
             1 => tabs.select(HomeTab.surahs),
             2 => tabs.select(HomeTab.bookmarks),
-            _taraweeh => AppRoutes.taraweeh(context),
+            _taraweeh => _openTaraweeh(),
             _ => tabs.select(HomeTab.more),
           },
           destinations: [
