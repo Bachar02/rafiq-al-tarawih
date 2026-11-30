@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../data/khatm.dart' show dateOnly;
 import '../adhkar/dhikr_reminders.dart' show DhikrSource;
+import '../myday/task_source.dart';
 import '../prayer/adhan_sync.dart' show AdhanSource;
 import '../progress/reminder.dart' show ReadingReminderSource;
 import 'ayah_source.dart';
@@ -41,7 +42,14 @@ abstract interface class NotificationSource {
 class NotificationPlanner {
   NotificationPlanner(this._ref, {List<NotificationSource>? sources})
       : sources = sources ??
-            [ReadingReminderSource(_ref), DhikrSource(_ref), AdhanSource(_ref), NotesSource(_ref), AyahSource(_ref)];
+            [
+              ReadingReminderSource(_ref),
+              DhikrSource(_ref),
+              AdhanSource(_ref),
+              NotesSource(_ref),
+              AyahSource(_ref),
+              TaskSource(_ref),
+            ];
 
   final Ref _ref;
   final List<NotificationSource> sources;

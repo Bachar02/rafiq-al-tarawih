@@ -11,7 +11,7 @@ import '../features/reader/reader_screen.dart';
 import '../features/reader/reading_review_sheet.dart';
 import '../l10n/l10n.dart';
 import '../services/reminders.dart'
-    show ayahPayloadVerse, dhikrPayload, isAdhanPayload, kahfPayload, khatmPayload, readingPayload;
+    show ayahPayloadVerse, dhikrPayload, isAdhanPayload, kahfPayload, khatmPayload, myDayPayload, readingPayload;
 import 'navigation.dart';
 import 'providers.dart';
 import 'routes.dart';
@@ -104,6 +104,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// Ramadan is near: the khatm screen.
   /// An ayah for you today: the passage with its meaning.
   /// An adhan: the prayer times, once (a second tap finds them open).
+  /// A task reminder: My Day, once.
   void _opened(String payload) {
     if (!mounted) return;
     if (payload == readingPayload) {
@@ -130,6 +131,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       if (verse >= 1 && verse <= ref.read(quranProvider).verses.length) AppRoutes.study(context, verseId: verse);
     } else if (payload == dhikrPayload) {
       AppRoutes.adhkar(context);
+    } else if (payload == myDayPayload) {
+      // Screens opened over My Day (a task being edited) close with it.
+      Navigator.of(context).popUntil(
+        (route) => route.settings.name != AppRoutes.myDayName && route.settings.name != AppRoutes.taskEditName,
+      );
+      AppRoutes.myDay(context);
     } else if (isAdhanPayload(payload)) {
       Navigator.of(context).popUntil((route) => route.settings.name != AppRoutes.prayerName);
       AppRoutes.prayer(context);

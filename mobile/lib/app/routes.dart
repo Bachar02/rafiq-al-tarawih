@@ -9,10 +9,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/adhkar.dart';
+import '../data/day_tasks.dart';
 import '../features/adhkar/adhkar_screen.dart';
 import '../features/duas/duas_screen.dart';
 import '../features/khatm/khatm_screen.dart';
 import '../features/listen/listen_screen.dart';
+import '../features/myday/my_day_screen.dart';
+import '../features/myday/task_edit_screen.dart';
 import '../features/navigate/navigate_screen.dart';
 import '../features/prayer/place_screen.dart';
 import '../features/prayer/prayer_screen.dart';
@@ -38,6 +41,8 @@ abstract final class AppRoutes {
   static const duaListName = '/duas/list';
   static const prayerName = '/prayer';
   static const placeName = '/prayer/place';
+  static const myDayName = '/myday';
+  static const taskEditName = '/myday/task';
 
   /// A route that keeps the theme it was opened from: settings opened in
   /// (dark) Taraweeh mode stay dark, as do their sheets and dialogs.
@@ -99,6 +104,14 @@ abstract final class AppRoutes {
   /// Where the prayer times are for; [search] opens ready to type a town.
   static Future<void> place(BuildContext context, {bool search = false}) =>
       Navigator.of(context).push(_route<void>(context, placeName, (_) => PlaceScreen(search: search)));
+
+  /// My Day: today's tasks around the prayers.
+  static Future<void> myDay(BuildContext context) =>
+      Navigator.of(context).push(_route<void>(context, myDayName, (_) => const MyDayScreen()));
+
+  /// Add a task ([task] null) or edit one; says what was done.
+  static Future<TaskEditResult?> taskEdit(BuildContext context, {DayTask? task}) => Navigator.of(context)
+      .push<TaskEditResult>(_route<TaskEditResult>(context, taskEditName, (_) => TaskEditScreen(task: task)));
 
   /// The khatm planner.
   static Future<void> khatm(BuildContext context) =>

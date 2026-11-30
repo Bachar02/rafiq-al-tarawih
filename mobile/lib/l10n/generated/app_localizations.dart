@@ -3506,6 +3506,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Once a day at a random time, an ayah in Arabic; tap it for its meaning'**
   String get ayahDetail;
+
+  /// My Day (PLAN.md §42, Phase E): the user's own tasks around the prayers. No religious text is written for it.
+  ///
+  /// In en, this message translates to:
+  /// **'My Day'**
+  String get myDay;
+
+  /// No description provided for @myDayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tasks around the prayers'**
+  String get myDayDetail;
+
+  /// No description provided for @myDayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done today'**
+  String myDayProgress(int done, int total);
+
+  /// No description provided for @myDayNothingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for today'**
+  String get myDayNothingToday;
+
+  /// No description provided for @myDayAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done for today'**
+  String get myDayAllDone;
+
+  /// No description provided for @myDayNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String myDayNext(String title);
+
+  /// No description provided for @myDayIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your day around the prayers'**
+  String get myDayIntroTitle;
+
+  /// No description provided for @myDayIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what you want to do each day: a page after Fajr, the evening adhkar before Maghrib, or something at a set time. Tick each one off when it is done. Reminders are up to you, task by task.'**
+  String get myDayIntroBody;
+
+  /// No description provided for @myDayOtherDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Other days'**
+  String get myDayOtherDays;
+
+  /// No description provided for @taskAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task'**
+  String get taskAdd;
+
+  /// No description provided for @taskNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get taskNew;
+
+  /// No description provided for @taskEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get taskEdit;
+
+  /// No description provided for @taskTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to do?'**
+  String get taskTitleHint;
+
+  /// No description provided for @taskSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get taskSave;
+
+  /// No description provided for @taskWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get taskWhen;
+
+  /// No description provided for @taskAroundPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Around a prayer'**
+  String get taskAroundPrayer;
+
+  /// No description provided for @taskAtSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At a set time'**
+  String get taskAtSetTime;
+
+  /// No description provided for @taskPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get taskPrayer;
+
+  /// No description provided for @taskOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Before or after'**
+  String get taskOffset;
+
+  /// No description provided for @taskTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get taskTime;
+
+  /// No description provided for @taskTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Today at {time}'**
+  String taskTodayAt(String time);
+
+  /// No description provided for @taskPrayerNeedsPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks around a prayer need the prayer times: set your place first.'**
+  String get taskPrayerNeedsPlace;
+
+  /// No description provided for @taskSetPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Set my place'**
+  String get taskSetPlace;
+
+  /// No description provided for @taskNeedsPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times needed'**
+  String get taskNeedsPlaceTitle;
+
+  /// No description provided for @taskNeedsPlaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks around a prayer wait until your place is set, with no reminder. Tasks at a set time keep working.'**
+  String get taskNeedsPlaceBody;
+
+  /// No description provided for @taskUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs the prayer times'**
+  String get taskUnavailable;
+
+  /// No description provided for @taskRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get taskRepeat;
+
+  /// No description provided for @taskEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get taskEveryDay;
+
+  /// No description provided for @taskSomeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'On some days'**
+  String get taskSomeDays;
+
+  /// No description provided for @taskOneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'One day only'**
+  String get taskOneDay;
+
+  /// No description provided for @taskDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get taskDays;
+
+  /// No description provided for @taskDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get taskDay;
+
+  /// No description provided for @taskOnceOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Once, {date}'**
+  String taskOnceOn(String date);
+
+  /// No description provided for @taskRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get taskRemind;
+
+  /// No description provided for @taskRemindDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification at its time'**
+  String get taskRemindDetail;
+
+  /// No description provided for @taskDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task'**
+  String get taskDelete;
+
+  /// No description provided for @taskDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task deleted'**
+  String get taskDeleted;
+
+  /// No description provided for @taskNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get taskNotSaved;
+
+  /// No description provided for @taskFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} tasks'**
+  String taskFull(int max);
+
+  /// No description provided for @taskAtPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'At {prayer}'**
+  String taskAtPrayer(String prayer);
+
+  /// No description provided for @taskAfterPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min after {prayer}'**
+  String taskAfterPrayer(int minutes, String prayer);
+
+  /// No description provided for @taskBeforePrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before {prayer}'**
+  String taskBeforePrayer(int minutes, String prayer);
+
+  /// No description provided for @taskAtPrayerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At the prayer time'**
+  String get taskAtPrayerTime;
+
+  /// No description provided for @taskMinutesAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min after'**
+  String taskMinutesAfter(int minutes);
+
+  /// No description provided for @taskMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String taskMinutesBefore(int minutes);
+
+  /// No description provided for @taskChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'My Day reminders'**
+  String get taskChannel;
+
+  /// No description provided for @taskRemindersLateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders may come late'**
+  String get taskRemindersLateTitle;
+
+  /// No description provided for @taskRemindersLateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android lets Rafiq remind you on the minute only if Rafiq may set alarms. Until then, a reminder may come up to an hour late.'**
+  String get taskRemindersLateBody;
+
+  /// No description provided for @hintEditTask.
+  ///
+  /// In en, this message translates to:
+  /// **'edit'**
+  String get hintEditTask;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

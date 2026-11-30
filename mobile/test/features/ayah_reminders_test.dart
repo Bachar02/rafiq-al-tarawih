@@ -29,8 +29,18 @@ void main() {
     final catalog = loadAyahCatalog();
 
     test('read and checked: every passage in the Quran, none twice, none overlapping', () {
-      expect(catalog.passages, hasLength(153));
-      expect({for (final p in catalog.passages) p.id}, hasLength(153));
+      expect(catalog.passages, hasLength(34));
+      expect({for (final p in catalog.passages) p.id}, hasLength(34));
+    });
+
+    test('the owner’s four themes only, about thirty passages, each short', () {
+      final general = catalog.passages.where((p) => !p.ramadanOnly).toList();
+      expect({for (final p in general) p.theme}, {'mercy', 'nearness', 'hope', 'remembrance'});
+      expect(general.length, inInclusiveRange(25, 35));
+      for (final p in general) {
+        expect(p.to - p.from, lessThan(4), reason: '${p.id}: at most four ayahs');
+      }
+      expect(catalog.passages.where((p) => p.surah == 18), isEmpty, reason: 'Al-Kahf has its own Friday note');
     });
 
     test('no sajda ayah: a notification is not the place to prostrate', () {
@@ -106,7 +116,7 @@ void main() {
       expect(h.reminders.ayahChannel, 'An ayah for you today');
       expect(plan.titles, ['An ayah for you today', 'A moment for reflection']);
       expect((plan.fromHour, plan.toHour), (9, 21));
-      expect(plan.items, hasLength(153));
+      expect(plan.items, hasLength(34));
       final sharh = plan.items.firstWhere((i) => i.id == '94:5-8');
       expect(sharh.reference, 'Ash-Sharh 94:5–8');
       expect(sharh.verseId, quran.verseId(94, 5));
@@ -228,7 +238,7 @@ void main() {
       await tester.tap(find.text('An ayah for you today'));
       await tester.pumpAndSettle();
       expect(h.prefs.getBool('ayah_reminders_on'), isTrue);
-      expect(h.reminders.ayah.items, hasLength(153));
+      expect(h.reminders.ayah.items, hasLength(34));
 
       await tester.tap(find.text('An ayah for you today'));
       await tester.pumpAndSettle();

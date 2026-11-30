@@ -15,6 +15,7 @@ import 'package:rafiq/app/components/place_tile.dart';
 import 'package:rafiq/app/components/quran_text.dart';
 import 'package:rafiq/core/prayer/prayer_times.dart';
 import 'package:rafiq/core/recognition/models.dart';
+import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/note.dart';
 import 'package:rafiq/data/prayer_settings.dart';
@@ -643,6 +644,44 @@ void main() {
       await tester.tap(find.text('Maghrib'));
       await settle(tester);
       await expectGolden(tester, 'prayer_alert');
+    });
+
+    /// My Day (PLAN.md §42, Phase E): two tasks around prayers (one done),
+    /// one on the clock with its reminder, one on Fridays.
+    Map<String, Object> myDay() => {
+          PrefsReadingStore.dayTasksKey: jsonEncode(DayTasks(
+            tasks: [
+              const DayTask(id: 'a', title: 'Morning adhkar', timing: PrayerTiming(Prayer.fajr, minutes: 15)),
+              const DayTask(id: 'b', title: 'Read two pages', timing: PrayerTiming(Prayer.dhuhr, minutes: 10)),
+              const DayTask(id: 'c', title: 'Evening walk', timing: ClockTiming(17, 30), remind: true),
+              DayTask(id: 'd', title: 'Surat Al-Kahf', timing: const ClockTiming(9, 0), repeat: OnWeekdays({5})),
+            ],
+            done: {
+              '2026-11-10': {'a'},
+            },
+          ).toJson()),
+        };
+
+    testWidgets('My Day: today by time, one done, another day apart, light', (tester) async {
+      await launch(tester,
+          prefs: {'theme_mode': 'light', ...prayerPrefs(tunis), ...myDay()}, taraweeh: false, now: morning);
+      await openPrayer(tester, 'More', 'My Day');
+      await expectGolden(tester, 'my_day');
+    });
+
+    testWidgets('My Day: a task around a prayer being edited, dark', (tester) async {
+      await launch(tester,
+          prefs: {'theme_mode': 'dark', ...prayerPrefs(tunis), ...myDay()}, taraweeh: false, now: morning);
+      await openPrayer(tester, 'More', 'My Day');
+      await tester.tap(find.text('Read two pages'));
+      await settle(tester);
+      await expectGolden(tester, 'my_day_edit');
+    });
+
+    testWidgets('My Day, Arabic interface, without a place: the tasks around a prayer wait, light', (tester) async {
+      await launch(tester, prefs: {'theme_mode': 'light', 'language': 'ar', ...myDay()}, taraweeh: false, now: morning);
+      await openPrayer(tester, 'المزيد', 'يومي');
+      await expectGolden(tester, 'ar_my_day_no_place');
     });
 
     testWidgets('prayer times, French interface: choosing a town, light', (tester) async {

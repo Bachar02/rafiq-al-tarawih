@@ -128,6 +128,10 @@ enum ReminderKind {
   /// Notes (Al-Kahf on Fridays, encouragement): in the shade, never on the
   /// minute, each opening its own place ([Reminder.payload]).
   note,
+
+  /// My Day's tasks: at the time the user gave, on the minute where Android
+  /// allows it (the user chose that time), opening My Day.
+  task,
 }
 
 /// What a reading reminder opens when tapped: the reader, where the user
@@ -143,6 +147,9 @@ const kahfPayload = 'kahf';
 /// A Ramadan note (PLAN.md §42, Phase C part 2): the khatm screen, to plan
 /// the month's khatm.
 const khatmPayload = 'khatm';
+
+/// A task reminder (PLAN.md §42, Phase E): My Day.
+const myDayPayload = 'myday';
 
 /// "An ayah for you today" (PLAN.md §42, Phase D): `ayah|<verse id>`, the
 /// passage's first ayah, opened with its meaning.
@@ -572,6 +579,8 @@ class LocalReminders implements Reminders {
         await _replaceAdhan(reminders);
       case ReminderKind.note:
         await _replaceNotes(reminders, channelName);
+      case ReminderKind.task:
+        await _replaceTasks(reminders, channelName);
     }
   }
 
@@ -734,6 +743,41 @@ class LocalReminders implements Reminders {
     );
     for (final (i, r) in reminders.take(noteIdCount).indexed) {
       await _schedule(noteIdBase + i, r, details, payload: r.payload ?? readingPayload);
+    }
+  }
+
+  static const _taskChannel = 'tasks';
+  static const _taskGroup = 'tasks';
+
+  /// My Day's tasks: all cancelled (one shown goes too: done, or a newer
+  /// list says it), then the new ones, on the minute where Android allows
+  /// it (a time the user chose, like the reading reminder), else within
+  /// Android's window.
+  Future<void> _replaceTasks(List<Reminder> reminders, String channelName) async {
+    for (var id = taskIdBase; id < taskIdBase + taskIdCount; id++) {
+      await _plugin.cancel(id: id);
+    }
+    if (reminders.isEmpty) return;
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _taskChannel,
+        channelName,
+        icon: _icon,
+        // At the top of the screen with the phone's sound: the user asked
+        // to be told at that time.
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.reminder,
+        visibility: NotificationVisibility.public,
+        // Its own group (Android 16 silences an ungrouped newcomer).
+        groupKey: _taskGroup,
+      ),
+      iOS: const DarwinNotificationDetails(),
+    );
+    final mode =
+        await canScheduleExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
+    for (final (i, r) in reminders.take(taskIdCount).indexed) {
+      await _schedule(taskIdBase + i, r, details, mode: mode, payload: r.payload ?? myDayPayload);
     }
   }
 

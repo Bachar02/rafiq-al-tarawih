@@ -12,6 +12,7 @@ import '../core/recognition/recognition_engine.dart';
 import '../data/adhkar.dart';
 import '../data/ayah_catalog.dart';
 import '../data/cities.dart';
+import '../data/day_tasks.dart';
 import '../data/duas.dart';
 import '../data/khatm.dart';
 import '../data/milestones.dart';
@@ -28,6 +29,7 @@ import '../data/taraweeh_ledger.dart';
 import '../l10n/l10n.dart';
 import '../features/adhkar/adhkar_controller.dart';
 import '../features/khatm/khatm_controller.dart';
+import '../features/myday/my_day_controller.dart';
 import '../features/progress/celebrations.dart';
 import '../features/listen/listen_controller.dart';
 import '../features/notes/notes_controller.dart';
@@ -229,6 +231,10 @@ final celebrationStoreProvider = Provider<CelebrationStore>((ref) => Celebration
 
 /// The milestones reached and not celebrated yet, each handed out once.
 final celebrationsProvider = Provider<Celebrations>(Celebrations.new);
+
+/// My Day: the user's tasks around the prayers, and what was done each day
+/// (PLAN.md §42, Phase E).
+final dayTasksProvider = NotifierProvider<DayTasksController, DayTasks>(DayTasksController.new);
 
 /// The user's notes, newest edit first, one per ayah.
 final notesProvider = NotifierProvider<NotesController, List<Note>>(NotesController.new);

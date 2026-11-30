@@ -2134,4 +2134,174 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ayahDetail => 'Once a day at a random time, an ayah in Arabic; tap it for its meaning';
+
+  @override
+  String get myDay => 'My Day';
+
+  @override
+  String get myDayDetail => 'Your tasks around the prayers';
+
+  @override
+  String myDayProgress(int done, int total) {
+    return '$done of $total done today';
+  }
+
+  @override
+  String get myDayNothingToday => 'Nothing planned for today';
+
+  @override
+  String get myDayAllDone => 'All done for today';
+
+  @override
+  String myDayNext(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String get myDayIntroTitle => 'Plan your day around the prayers';
+
+  @override
+  String get myDayIntroBody =>
+      'Add what you want to do each day: a page after Fajr, the evening adhkar before Maghrib, or something at a set time. Tick each one off when it is done. Reminders are up to you, task by task.';
+
+  @override
+  String get myDayOtherDays => 'Other days';
+
+  @override
+  String get taskAdd => 'Add a task';
+
+  @override
+  String get taskNew => 'New task';
+
+  @override
+  String get taskEdit => 'Edit task';
+
+  @override
+  String get taskTitleHint => 'What do you want to do?';
+
+  @override
+  String get taskSave => 'Save';
+
+  @override
+  String get taskWhen => 'When';
+
+  @override
+  String get taskAroundPrayer => 'Around a prayer';
+
+  @override
+  String get taskAtSetTime => 'At a set time';
+
+  @override
+  String get taskPrayer => 'Prayer';
+
+  @override
+  String get taskOffset => 'Before or after';
+
+  @override
+  String get taskTime => 'Time';
+
+  @override
+  String taskTodayAt(String time) {
+    return 'Today at $time';
+  }
+
+  @override
+  String get taskPrayerNeedsPlace => 'Tasks around a prayer need the prayer times: set your place first.';
+
+  @override
+  String get taskSetPlace => 'Set my place';
+
+  @override
+  String get taskNeedsPlaceTitle => 'Prayer times needed';
+
+  @override
+  String get taskNeedsPlaceBody =>
+      'Tasks around a prayer wait until your place is set, with no reminder. Tasks at a set time keep working.';
+
+  @override
+  String get taskUnavailable => 'Needs the prayer times';
+
+  @override
+  String get taskRepeat => 'Repeat';
+
+  @override
+  String get taskEveryDay => 'Every day';
+
+  @override
+  String get taskSomeDays => 'On some days';
+
+  @override
+  String get taskOneDay => 'One day only';
+
+  @override
+  String get taskDays => 'Days';
+
+  @override
+  String get taskDay => 'Day';
+
+  @override
+  String taskOnceOn(String date) {
+    return 'Once, $date';
+  }
+
+  @override
+  String get taskRemind => 'Remind me';
+
+  @override
+  String get taskRemindDetail => 'A notification at its time';
+
+  @override
+  String get taskDelete => 'Delete task';
+
+  @override
+  String get taskDeleted => 'Task deleted';
+
+  @override
+  String get taskNotSaved => 'Could not save. Try again.';
+
+  @override
+  String taskFull(int max) {
+    return 'Up to $max tasks';
+  }
+
+  @override
+  String taskAtPrayer(String prayer) {
+    return 'At $prayer';
+  }
+
+  @override
+  String taskAfterPrayer(int minutes, String prayer) {
+    return '$minutes min after $prayer';
+  }
+
+  @override
+  String taskBeforePrayer(int minutes, String prayer) {
+    return '$minutes min before $prayer';
+  }
+
+  @override
+  String get taskAtPrayerTime => 'At the prayer time';
+
+  @override
+  String taskMinutesAfter(int minutes) {
+    return '$minutes min after';
+  }
+
+  @override
+  String taskMinutesBefore(int minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String get taskChannel => 'My Day reminders';
+
+  @override
+  String get taskRemindersLateTitle => 'Reminders may come late';
+
+  @override
+  String get taskRemindersLateBody =>
+      'Android lets Rafiq remind you on the minute only if Rafiq may set alarms. Until then, a reminder may come up to an hour late.';
+
+  @override
+  String get hintEditTask => 'edit';
 }

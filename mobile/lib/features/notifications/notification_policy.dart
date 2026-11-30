@@ -9,7 +9,7 @@ import '../../data/khatm.dart' show dateOnly;
 import '../../services/reminders.dart';
 
 /// The sources, in the order the planner serves them.
-enum NotificationSourceId { reading, dhikr, adhan, notes, ayah }
+enum NotificationSourceId { reading, dhikr, adhan, notes, ayah, tasks }
 
 /// What every source plans with, computed once per scheduling.
 @immutable
@@ -131,10 +131,11 @@ abstract final class AlarmBudget {
     NotificationSourceId.notes: 28,
     // One alarm at a time, like the dhikr.
     NotificationSourceId.ayah: 1,
+    // My Day: the soonest task reminders of the week (the ids reserve 64).
+    NotificationSourceId.tasks: 64,
   };
 
-  /// What is left for sources still to come (Phase C's notes, the planner's
-  /// tasks).
+  /// What is left for sources still to come.
   static int get unassigned => total - shares.values.fold(0, (a, b) => a + b);
 
   /// [output] within [source]'s share: its soonest [shares] reminders.
