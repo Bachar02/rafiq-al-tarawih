@@ -58,6 +58,11 @@ const noteIdCount = 48;
 /// (android/.../Ayah.kt, `AyahNotification.ID`): one at a time.
 const ayahNoteId = 3100;
 
+/// My Day's task reminders (PLAN.md §42, Phase E): a week of the tasks the
+/// user asked to be reminded of, the soonest first.
+const taskIdBase = 3200;
+const taskIdCount = 64;
+
 /// The table.
 const notificationIdRanges = [
   IdRange('reading', readingIdBase, readingIdCount),
@@ -66,4 +71,5 @@ const notificationIdRanges = [
   IdRange('adhan', adhanIdBase, adhanIdCycle),
   IdRange('notes', noteIdBase, noteIdCount),
   IdRange('ayah', ayahNoteId, 1),
+  IdRange('tasks', taskIdBase, taskIdCount),
 ];

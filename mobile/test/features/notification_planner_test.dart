@@ -94,8 +94,10 @@ void main() {
   group('the alarm budget', () {
     test('well under Samsung\'s ~500, shares within it, room left for what comes', () {
       expect(AlarmBudget.total, lessThan(500));
-      // Room for the day planner's reminders (Phase E): a fortnight of 10 a day.
-      expect(AlarmBudget.unassigned, greaterThanOrEqualTo(14 * 10));
+      // My Day's reminders (Phase E): a week of 9 a day fits; room left after them.
+      expect(AlarmBudget.shares[NotificationSourceId.tasks], greaterThanOrEqualTo(7 * 9));
+      expect(AlarmBudget.shares[NotificationSourceId.tasks], lessThanOrEqualTo(taskIdCount));
+      expect(AlarmBudget.unassigned, greaterThanOrEqualTo(100));
     });
 
     test('today\'s most fits its share: nothing is cut', () {

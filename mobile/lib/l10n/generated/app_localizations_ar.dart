@@ -2187,4 +2187,173 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ayahDetail => 'مرة في اليوم في وقت عشوائي، آية بالعربية؛ المسها لترى معناها';
+
+  @override
+  String get myDay => 'يومي';
+
+  @override
+  String get myDayDetail => 'مهامك حول الصلوات';
+
+  @override
+  String myDayProgress(int done, int total) {
+    return 'أُنجز $done من $total اليوم';
+  }
+
+  @override
+  String get myDayNothingToday => 'لا شيء مخطط له اليوم';
+
+  @override
+  String get myDayAllDone => 'أُنجز كل شيء لليوم';
+
+  @override
+  String myDayNext(String title) {
+    return 'التالي: $title';
+  }
+
+  @override
+  String get myDayIntroTitle => 'نظّم يومك حول الصلوات';
+
+  @override
+  String get myDayIntroBody =>
+      'أضف ما تريد فعله كل يوم: صفحة بعد الفجر، أو أذكار المساء قبل المغرب، أو أمرًا في وقت محدد. علّم كل مهمة عند إنجازها. والتذكير باختيارك، لكل مهمة على حدة.';
+
+  @override
+  String get myDayOtherDays => 'أيام أخرى';
+
+  @override
+  String get taskAdd => 'إضافة مهمة';
+
+  @override
+  String get taskNew => 'مهمة جديدة';
+
+  @override
+  String get taskEdit => 'تعديل المهمة';
+
+  @override
+  String get taskTitleHint => 'ماذا تريد أن تفعل؟';
+
+  @override
+  String get taskSave => 'حفظ';
+
+  @override
+  String get taskWhen => 'متى';
+
+  @override
+  String get taskAroundPrayer => 'حول صلاة';
+
+  @override
+  String get taskAtSetTime => 'في وقت محدد';
+
+  @override
+  String get taskPrayer => 'الصلاة';
+
+  @override
+  String get taskOffset => 'قبلها أو بعدها';
+
+  @override
+  String get taskTime => 'الوقت';
+
+  @override
+  String taskTodayAt(String time) {
+    return 'اليوم $time';
+  }
+
+  @override
+  String get taskPrayerNeedsPlace => 'المهام حول الصلاة تحتاج إلى مواقيت الصلاة: حدّد مكانك أولًا.';
+
+  @override
+  String get taskSetPlace => 'تحديد مكاني';
+
+  @override
+  String get taskNeedsPlaceTitle => 'مواقيت الصلاة مطلوبة';
+
+  @override
+  String get taskNeedsPlaceBody => 'المهام حول الصلاة تنتظر تحديد مكانك، بلا تذكير. المهام في وقت محدد تبقى تعمل.';
+
+  @override
+  String get taskUnavailable => 'تحتاج إلى مواقيت الصلاة';
+
+  @override
+  String get taskRepeat => 'التكرار';
+
+  @override
+  String get taskEveryDay => 'كل يوم';
+
+  @override
+  String get taskSomeDays => 'في أيام محددة';
+
+  @override
+  String get taskOneDay => 'يوم واحد فقط';
+
+  @override
+  String get taskDays => 'الأيام';
+
+  @override
+  String get taskDay => 'اليوم';
+
+  @override
+  String taskOnceOn(String date) {
+    return 'مرة واحدة، $date';
+  }
+
+  @override
+  String get taskRemind => 'ذكّرني';
+
+  @override
+  String get taskRemindDetail => 'إشعار في وقتها';
+
+  @override
+  String get taskDelete => 'حذف المهمة';
+
+  @override
+  String get taskDeleted => 'حُذفت المهمة';
+
+  @override
+  String get taskNotSaved => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String taskFull(int max) {
+    return 'حتى $max مهمة';
+  }
+
+  @override
+  String taskAtPrayer(String prayer) {
+    return 'عند $prayer';
+  }
+
+  @override
+  String taskAfterPrayer(int minutes, String prayer) {
+    return 'بعد $prayer بـ$minutes د';
+  }
+
+  @override
+  String taskBeforePrayer(int minutes, String prayer) {
+    return 'قبل $prayer بـ$minutes د';
+  }
+
+  @override
+  String get taskAtPrayerTime => 'عند دخول الوقت';
+
+  @override
+  String taskMinutesAfter(int minutes) {
+    return 'بعدها بـ$minutes د';
+  }
+
+  @override
+  String taskMinutesBefore(int minutes) {
+    return 'قبلها بـ$minutes د';
+  }
+
+  @override
+  String get taskChannel => 'تذكيرات يومي';
+
+  @override
+  String get taskRemindersLateTitle => 'قد تتأخر التذكيرات';
+
+  @override
+  String get taskRemindersLateBody =>
+      'لا يسمح أندرويد لرفيق بتذكيرك في الدقيقة نفسها إلا إذا سُمح له بضبط المنبهات. وإلى ذلك الحين قد يتأخر التذكير حتى ساعة.';
+
+  @override
+  String get hintEditTask => 'تعديل';
 }

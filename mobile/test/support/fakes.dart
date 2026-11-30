@@ -16,6 +16,7 @@ import 'package:rafiq/core/recognition/recognition_engine.dart';
 import 'package:rafiq/data/adhkar.dart';
 import 'package:rafiq/data/ayah_catalog.dart';
 import 'package:rafiq/data/cities.dart';
+import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/duas.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/note.dart';
@@ -160,6 +161,11 @@ class FakeReminders implements Reminders {
   List<Reminder> notes = const [];
   String? notesChannel;
 
+  /// My Day's task reminders.
+  int tasksReplaced = 0;
+  List<Reminder> tasks = const [];
+  String? tasksChannel;
+
   /// Whether Android lets notifications come on the minute, how often the
   /// user was sent to its setting, and what they do there.
   bool exact = true;
@@ -209,6 +215,10 @@ class FakeReminders implements Reminders {
         notesReplaced++;
         notes = List.of(reminders);
         notesChannel = channelName;
+      case ReminderKind.task:
+        tasksReplaced++;
+        tasks = List.of(reminders);
+        tasksChannel = channelName;
     }
   }
 
@@ -361,6 +371,10 @@ class FailingStore implements ReadingStore {
   List<Note> notes() => _inner.notes();
   @override
   Future<bool> saveNotes(List<Note> notes) async => !failing && await _inner.saveNotes(notes);
+  @override
+  DayTasks dayTasks() => _inner.dayTasks();
+  @override
+  Future<bool> saveDayTasks(DayTasks t) async => !failing && await _inner.saveDayTasks(t);
 }
 
 Quran? _quran;

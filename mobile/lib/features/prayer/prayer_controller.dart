@@ -10,6 +10,7 @@ import '../../data/cities.dart';
 import '../../data/prayer_settings.dart';
 import '../../l10n/l10n.dart';
 import '../../services/location.dart';
+import '../myday/my_day_controller.dart' show syncTaskReminders;
 import 'adhan_sync.dart' show syncAdhan;
 
 /// A place found by the phone's location is moved only when the phone is
@@ -29,8 +30,10 @@ class PrayerSettingsController extends Notifier<PrayerSettings> {
     if (!await ref.read(prayerStoreProvider).save(next)) return false;
     state = next;
     // Not awaited: the first scheduling of a session takes a while, and
-    // the screen should not wait for it.
+    // the screen should not wait for it. Tasks tied to a prayer move with
+    // its time (or have none without a place).
     unawaited(syncAdhan(ref));
+    unawaited(syncTaskReminders(ref));
     return true;
   }
 

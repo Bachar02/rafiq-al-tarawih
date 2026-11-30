@@ -2146,4 +2146,175 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ayahDetail => 'Une fois par jour à une heure au hasard, un verset en arabe ; touchez-le pour son sens';
+
+  @override
+  String get myDay => 'Ma journée';
+
+  @override
+  String get myDayDetail => 'Vos tâches autour des prières';
+
+  @override
+  String myDayProgress(int done, int total) {
+    return '$done sur $total faites aujourd’hui';
+  }
+
+  @override
+  String get myDayNothingToday => 'Rien de prévu aujourd’hui';
+
+  @override
+  String get myDayAllDone => 'Tout est fait pour aujourd’hui';
+
+  @override
+  String myDayNext(String title) {
+    return 'Ensuite : $title';
+  }
+
+  @override
+  String get myDayIntroTitle => 'Organisez votre journée autour des prières';
+
+  @override
+  String get myDayIntroBody =>
+      'Ajoutez ce que vous voulez faire chaque jour : une page après Fajr, les adhkar du soir avant Maghrib, ou autre chose à heure fixe. Cochez chaque tâche une fois faite. Les rappels sont à votre choix, tâche par tâche.';
+
+  @override
+  String get myDayOtherDays => 'Autres jours';
+
+  @override
+  String get taskAdd => 'Ajouter une tâche';
+
+  @override
+  String get taskNew => 'Nouvelle tâche';
+
+  @override
+  String get taskEdit => 'Modifier la tâche';
+
+  @override
+  String get taskTitleHint => 'Que voulez-vous faire ?';
+
+  @override
+  String get taskSave => 'Enregistrer';
+
+  @override
+  String get taskWhen => 'Quand';
+
+  @override
+  String get taskAroundPrayer => 'Autour d’une prière';
+
+  @override
+  String get taskAtSetTime => 'À heure fixe';
+
+  @override
+  String get taskPrayer => 'Prière';
+
+  @override
+  String get taskOffset => 'Avant ou après';
+
+  @override
+  String get taskTime => 'Heure';
+
+  @override
+  String taskTodayAt(String time) {
+    return 'Aujourd’hui à $time';
+  }
+
+  @override
+  String get taskPrayerNeedsPlace =>
+      'Les tâches autour d’une prière ont besoin des horaires de prière : choisissez d’abord votre lieu.';
+
+  @override
+  String get taskSetPlace => 'Choisir mon lieu';
+
+  @override
+  String get taskNeedsPlaceTitle => 'Horaires de prière nécessaires';
+
+  @override
+  String get taskNeedsPlaceBody =>
+      'Les tâches autour d’une prière attendent que votre lieu soit choisi, sans rappel. Les tâches à heure fixe continuent.';
+
+  @override
+  String get taskUnavailable => 'Nécessite les horaires de prière';
+
+  @override
+  String get taskRepeat => 'Répétition';
+
+  @override
+  String get taskEveryDay => 'Tous les jours';
+
+  @override
+  String get taskSomeDays => 'Certains jours';
+
+  @override
+  String get taskOneDay => 'Un seul jour';
+
+  @override
+  String get taskDays => 'Jours';
+
+  @override
+  String get taskDay => 'Jour';
+
+  @override
+  String taskOnceOn(String date) {
+    return 'Une fois, $date';
+  }
+
+  @override
+  String get taskRemind => 'Me le rappeler';
+
+  @override
+  String get taskRemindDetail => 'Une notification à son heure';
+
+  @override
+  String get taskDelete => 'Supprimer la tâche';
+
+  @override
+  String get taskDeleted => 'Tâche supprimée';
+
+  @override
+  String get taskNotSaved => 'Enregistrement impossible. Réessayez.';
+
+  @override
+  String taskFull(int max) {
+    return 'Jusqu’à $max tâches';
+  }
+
+  @override
+  String taskAtPrayer(String prayer) {
+    return 'À $prayer';
+  }
+
+  @override
+  String taskAfterPrayer(int minutes, String prayer) {
+    return '$minutes min après $prayer';
+  }
+
+  @override
+  String taskBeforePrayer(int minutes, String prayer) {
+    return '$minutes min avant $prayer';
+  }
+
+  @override
+  String get taskAtPrayerTime => 'À l’heure de la prière';
+
+  @override
+  String taskMinutesAfter(int minutes) {
+    return '$minutes min après';
+  }
+
+  @override
+  String taskMinutesBefore(int minutes) {
+    return '$minutes min avant';
+  }
+
+  @override
+  String get taskChannel => 'Rappels de Ma journée';
+
+  @override
+  String get taskRemindersLateTitle => 'Les rappels peuvent arriver en retard';
+
+  @override
+  String get taskRemindersLateBody =>
+      'Android ne laisse Rafiq vous rappeler à la minute que s’il peut régler des alarmes. En attendant, un rappel peut avoir jusqu’à une heure de retard.';
+
+  @override
+  String get hintEditTask => 'modifier';
 }

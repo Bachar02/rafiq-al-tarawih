@@ -16,6 +16,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'day_tasks.dart';
 import 'khatm.dart';
 import 'note.dart';
 import 'quran.dart';
@@ -107,6 +108,11 @@ abstract interface class ReadingStore {
   /// The active khatm plan and the finished ones.
   KhatmBook khatm();
   Future<bool> saveKhatm(KhatmBook book);
+
+  /// My Day: the user's tasks and what was done each day ([DayTasks],
+  /// PLAN.md §42, Phase E).
+  DayTasks dayTasks();
+  Future<bool> saveDayTasks(DayTasks tasks);
 
   /// Newest edit first, one per ayah.
   List<Note> notes();
@@ -211,6 +217,7 @@ class PrefsReadingStore implements ReadingStore {
   static const khatmKey = 'khatm.v1';
   static const notesKey = 'notes.v1';
   static const pendingKey = 'reading_pending.v1';
+  static const dayTasksKey = 'day_tasks.v1';
 
   /// The prefix of the keys an unreadable record is copied to, untouched
   /// (one per occurrence, suffixed with the time it was found).
@@ -255,6 +262,20 @@ class PrefsReadingStore implements ReadingStore {
 
   @override
   Future<bool> saveTaraweehKhatms(TaraweehKhatms khatms) => _write(taraweehKhatmsKey, khatms.toJson());
+
+  @override
+  DayTasks dayTasks() {
+    final json = _readJson(dayTasksKey);
+    if (json == null) return DayTasks.empty;
+    var dropped = false;
+    final tasks = DayTasks.fromJson(json, dropped: () => dropped = true);
+    // Unreadable, whole or in part: the original is kept before any write.
+    if (tasks == null || dropped) _setAside(dayTasksKey);
+    return tasks ?? DayTasks.empty;
+  }
+
+  @override
+  Future<bool> saveDayTasks(DayTasks tasks) => _write(dayTasksKey, tasks.toJson());
 
   @override
   List<Bookmark> bookmarks() {
