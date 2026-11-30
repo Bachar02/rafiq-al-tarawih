@@ -5,6 +5,11 @@ from the app's Quran text (assets/quran, Tanzil), and a tap opens the
 passage with its meaning from the bundled QuranEnc translations, unchanged,
 with their footnotes and credit (assets/texts).
 
-The list was drafted for the owner's review: passages that read as complete
-on their own (no rulings or narratives out of context, no sajda ayah).
-Passages with the theme "ramadan" are only drawn during Ramadan.
+The list was cut by the owner to 31 passages on four themes: Allah's mercy
+and forgiveness ("mercy"), His nearness and His answer to dua ("nearness"),
+hope, guidance and reassurance ("hope"), and remembering Allah
+("remembrance"). Each is short (four ayahs at most), reads as complete on its
+own in the translations, and cannot be taken the wrong way without what
+surrounds it; no sajda ayah, nothing from Al-Kahf (it has its own Friday
+note). The three passages with the theme "ramadan" are kept apart: they are
+only drawn during Ramadan.
