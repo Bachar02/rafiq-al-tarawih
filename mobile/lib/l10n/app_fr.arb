@@ -617,5 +617,6 @@
   "taskChannel": "Rappels de Ma journée",
   "taskRemindersLateTitle": "Les rappels peuvent arriver en retard",
   "taskRemindersLateBody": "Android ne laisse Rafiq vous rappeler à la minute que s’il peut régler des alarmes. En attendant, un rappel peut avoir jusqu’à une heure de retard.",
-  "hintEditTask": "modifier"
+  "hintEditTask": "modifier",
+  "myDayStillToDo": "Encore à faire : {title}"
 }

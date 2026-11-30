@@ -2304,4 +2304,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hintEditTask => 'edit';
+
+  @override
+  String myDayStillToDo(String title) {
+    return 'Still to do: $title';
+  }
 }

@@ -617,5 +617,6 @@
   "taskChannel": "تذكيرات يومي",
   "taskRemindersLateTitle": "قد تتأخر التذكيرات",
   "taskRemindersLateBody": "لا يسمح أندرويد لرفيق بتذكيرك في الدقيقة نفسها إلا إذا سُمح له بضبط المنبهات. وإلى ذلك الحين قد يتأخر التذكير حتى ساعة.",
-  "hintEditTask": "تعديل"
+  "hintEditTask": "تعديل",
+  "myDayStillToDo": "لم يُنجز بعد: {title}"
 }

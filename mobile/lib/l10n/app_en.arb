@@ -1535,5 +1535,7 @@
   "taskChannel": "My Day reminders",
   "taskRemindersLateTitle": "Reminders may come late",
   "taskRemindersLateBody": "Android lets Rafiq remind you on the minute only if Rafiq may set alarms. Until then, a reminder may come up to an hour late.",
-  "hintEditTask": "edit"
+  "hintEditTask": "edit",
+  "myDayStillToDo": "Still to do: {title}",
+  "@myDayStillToDo": {"description": "My Day summary: a task not done whose time has passed (or has no time).", "placeholders": {"title": {"type": "String"}}}
 }

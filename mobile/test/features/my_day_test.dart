@@ -284,6 +284,20 @@ void main() {
       expect(find.byType(MyDayScreen), findsOneWidget);
     });
 
+    testWidgets('a task whose time has passed, not done: still to do, not "next"', (tester) async {
+      await launch(tester, {
+        ...place,
+        PrefsReadingStore.dayTasksKey: tasks([mulk])
+      });
+      await tapNav(tester, 'More');
+      await tester.tap(find.text('Prayer times'));
+      await tester.pumpAndSettle();
+      final summary = find.byKey(const ValueKey('my-day-summary'));
+      await tester.scrollUntilVisible(summary, 200, scrollable: find.byType(Scrollable).first);
+      // 20:00: Isha + 15 has passed.
+      expect(find.descendant(of: summary, matching: find.text('Still to do: Read Al-Mulk')), findsOneWidget);
+    });
+
     testWidgets('all done today, said; with no place, under the way to set one', (tester) async {
       await launch(tester, {
         PrefsReadingStore.dayTasksKey: tasks([

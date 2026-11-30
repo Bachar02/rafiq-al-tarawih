@@ -3800,6 +3800,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'edit'**
   String get hintEditTask;
+
+  /// My Day summary: a task not done whose time has passed (or has no time).
+  ///
+  /// In en, this message translates to:
+  /// **'Still to do: {title}'**
+  String myDayStillToDo(String title);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2317,4 +2317,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get hintEditTask => 'modifier';
+
+  @override
+  String myDayStillToDo(String title) {
+    return 'Encore à faire : $title';
+  }
 }

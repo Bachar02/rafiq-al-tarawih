@@ -2356,4 +2356,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hintEditTask => 'تعديل';
+
+  @override
+  String myDayStillToDo(String title) {
+    return 'لم يُنجز بعد: $title';
+  }
 }
