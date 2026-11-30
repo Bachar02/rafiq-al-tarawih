@@ -12,6 +12,7 @@ import 'package:rafiq/app/app.dart';
 import 'package:rafiq/app/components/quran_text.dart';
 import 'package:rafiq/core/prayer/prayer_times.dart';
 import 'package:rafiq/core/recognition/models.dart';
+import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/reading_store.dart';
@@ -51,6 +52,21 @@ void main() {
         .withAlert(Prayer.asr, AdhanAlert.off)
         .withOffset(Prayer.fajr, 2)
         .toJson()),
+  };
+
+  /// My Day: one task done, one reminded, one tied to a prayer, one on
+  /// Fridays (PLAN.md §42, Phase E).
+  final myDayPrefs = {
+    PrefsReadingStore.dayTasksKey: jsonEncode(DayTasks(
+      tasks: [
+        const DayTask(id: 'a', title: 'Morning adhkar', timing: PrayerTiming(Prayer.fajr, minutes: 15)),
+        const DayTask(id: 'b', title: 'Read two pages', timing: ClockTiming(21, 30), remind: true),
+        DayTask(id: 'c', title: 'Friday sadaqa', timing: const ClockTiming(10, 0), repeat: OnWeekdays({5})),
+      ],
+      done: {
+        '2026-11-04': {'a'},
+      },
+    ).toJson()),
   };
 
   /// Taraweeh last night (3 November) ended at the end of An-Nas: asked.
@@ -312,6 +328,44 @@ void main() {
         await meetsGuidelines(tester);
       });
 
+      testWidgets('My Day: the day, the editor, the summary on Prayer times', (tester) async {
+        await launch(tester, {'theme_mode': theme, ...prayerPrefs, ...myDayPrefs});
+        h.reminders.exact = false; // the notice about late reminders shows
+        await tapNav(tester, 'More');
+        await tester.tap(find.text('My Day'));
+        await settle(tester);
+        expect(find.text('Reminders may come late'), findsOneWidget);
+        await meetsGuidelines(tester); // a task done, one reminded, another day's
+        await tester.tap(find.text('Read two pages'));
+        await settle(tester);
+        await meetsGuidelines(tester); // the editor, at a set time
+        await tester.tap(find.byKey(const ValueKey('task-around-prayer')));
+        await tester.tap(find.text('Every day'));
+        await settle(tester);
+        await tester.tap(find.text('On some days'));
+        await settle(tester);
+        await meetsGuidelines(tester); // around a prayer, the days
+        await tester.pageBack();
+        await settle(tester);
+        await tester.pageBack();
+        await settle(tester);
+        await tester.tap(find.text('Prayer times'));
+        await settle(tester);
+        await tester.scrollUntilVisible(find.byKey(const ValueKey('my-day-summary')), 200,
+            scrollable: find.byType(Scrollable).first);
+        await settle(tester);
+        await meetsGuidelines(tester);
+      });
+
+      testWidgets('My Day without a place: the waiting task and the notice', (tester) async {
+        await launch(tester, {'theme_mode': theme, ...myDayPrefs});
+        await tapNav(tester, 'More');
+        await tester.tap(find.text('My Day'));
+        await settle(tester);
+        expect(find.text('Prayer times needed'), findsOneWidget);
+        await meetsGuidelines(tester);
+      });
+
       testWidgets('Taraweeh mode, following', (tester) async {
         await launch(tester, {'theme_mode': theme, 'dark_during_taraweeh': theme == 'dark'});
         await tester.tap(find.byIcon(Icons.mic_none));
@@ -347,6 +401,30 @@ void main() {
     await tester.ensureVisible(find.text('Not yet'));
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'its last button');
+  });
+
+  testWidgets('200% system text: My Day and its editor, nothing overflows', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await launch(tester, {...prayerPrefs, ...myDayPrefs});
+    await tapNav(tester, 'More');
+    await tester.ensureVisible(find.text('My Day'));
+    await settle(tester);
+    await tester.tap(find.text('My Day'));
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'My Day');
+    await tester.tap(find.text('Read two pages'));
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'the editor');
+    await tester.ensureVisible(find.text('Every day'));
+    await settle(tester);
+    await tester.tap(find.text('Every day'));
+    await settle(tester);
+    await tester.tap(find.text('On some days'));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('Delete task'), 200, scrollable: find.byType(Scrollable).first);
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'the days and the last button');
   });
 
   testWidgets('200% system text: the khatm celebration scrolls, nothing overflows', (tester) async {
@@ -443,7 +521,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('Open settings'), 200, scrollable: find.byType(Scrollable).first);
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'the notice');
-    await tester.ensureVisible(find.text('Choose a city'));
+    // Back up: My Day's summary is under the notice, the buttons above it.
+    await tester.scrollUntilVisible(find.text('Choose a city'), -200, scrollable: find.byType(Scrollable).first);
     await settle(tester);
     await tester.tap(find.text('Choose a city'));
     await settle(tester);

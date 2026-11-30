@@ -139,13 +139,14 @@ void main() {
     ]).withDone('b', wed, true, today: wed);
 
     test('round trip', () {
-      final json = jsonDecode(jsonEncode(book.toJson()));
+      final json = jsonDecode(jsonEncode(book.toJson())) as Map<String, dynamic>;
       expect(DayTasks.fromJson(json), book);
-      expect(json['tasks'][1]['repeat'], {
+      final second = (json['tasks'] as List)[1] as Map<String, dynamic>;
+      expect(second['repeat'], {
         'kind': 'weekdays',
         'days': [1, 5]
       });
-      expect((json['tasks'][1] as Map).containsKey('remind'), isFalse, reason: 'off is the default');
+      expect(second.containsKey('remind'), isFalse, reason: 'off is the default');
     });
 
     test('another version, or not a record: null', () {
