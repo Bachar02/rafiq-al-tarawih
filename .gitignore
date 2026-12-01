@@ -54,3 +54,6 @@ Thumbs.db
 
 # Golden screenshot diffs from a failed run (mobile/test/golden/README.md)
 mobile/test/golden/failures/
+
+# The speech model's Play asset pack, filled by tools/whisper_export/install_model.py
+/mobile/android/model_pack/src/main/assets/

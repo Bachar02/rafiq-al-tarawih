@@ -1,10 +1,15 @@
-"""Put the on-device speech model into the app bundle.
+"""Put the on-device speech model into the app.
 
 Copies the trimmed, int8 Quran Whisper (built by trim_vocab.py into
-build/whisper_onnx/) to mobile/assets/models/, under the names the app
-expects, and writes manifest.json with each file's size and SHA-256. The app
-copies these files to its own storage on first use, so Taraweeh mode works
-offline from the first run.
+build/whisper_onnx/), under the names the app expects, with manifest.json
+(each file's size and SHA-256), to the two places a build takes it from:
+
+- mobile/assets/models/: bundled in the `sideload` build (an APK installed by
+  hand), which copies it to its own storage on first use: Taraweeh mode works
+  offline from the first run.
+- mobile/android/model_pack/src/main/assets/: the `model_pack` asset pack of
+  the `play` build (an AAB for Google Play), which Play downloads right after
+  the install (fast-follow) and the app opens where Play put it.
 
 The model files are not kept in git (55 MB). A release build must be made
 after running this script; a build without it says it has no speech model.
@@ -24,7 +29,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "build" / "whisper_onnx"
-TARGET = ROOT / "mobile" / "assets" / "models"
+BUNDLE = ROOT / "mobile" / "assets" / "models"
+PACK = ROOT / "mobile" / "android" / "model_pack" / "src" / "main" / "assets"
+TARGETS = (BUNDLE, PACK)
 
 MODEL = "quran-basetrim"
 # Bump when the model changes: the app then replaces its installed copy.
@@ -63,22 +70,29 @@ def main() -> int:
         return 1
     want = manifest(SOURCE, FILES)
     if args.check:
-        path = TARGET / "manifest.json"
-        have = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-        bundled = all((TARGET / f).exists() for f in FILES)
-        if have != want or not bundled:
-            print("the bundled model is missing or stale; run install_model.py", file=sys.stderr)
+        stale = [t for t in TARGETS if not current(t, want)]
+        for t in stale:
+            print(f"the model in {t} is missing or stale; run install_model.py", file=sys.stderr)
+        if stale:
             return 1
-        print("bundled model is current")
+        print("bundled model and asset pack are current")
         return 0
-    TARGET.mkdir(parents=True, exist_ok=True)
-    for target, source in FILES.items():
-        shutil.copyfile(SOURCE / source, TARGET / target)
     text = json.dumps(want, indent=2) + "\n"
-    (TARGET / "manifest.json").write_bytes(text.encode("utf-8"))
     total = sum(f["bytes"] for f in want["files"].values())
-    print(f"{MODEL} v{VERSION}: {total / 1e6:.1f} MB in {TARGET}")
+    for target_dir in TARGETS:
+        target_dir.mkdir(parents=True, exist_ok=True)
+        for target, source in FILES.items():
+            shutil.copyfile(SOURCE / source, target_dir / target)
+        # Written last: a manifest says the files beside it are whole.
+        (target_dir / "manifest.json").write_bytes(text.encode("utf-8"))
+        print(f"{MODEL} v{VERSION}: {total / 1e6:.1f} MB in {target_dir}")
     return 0
+
+
+def current(directory: Path, want: dict) -> bool:
+    path = directory / "manifest.json"
+    have = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    return have == want and all((directory / f).exists() for f in FILES)
 
 
 if __name__ == "__main__":
