@@ -795,16 +795,30 @@ void main() {
       await settle(tester);
     }
 
+    testWidgets('notifications: the level, the pause, the reading reminder (PLAN.md §44)', (tester) async {
+      await launch(tester, prefs: {'reminder_on': true}, taraweeh: false);
+      await openNotifications(tester);
+      await expectGolden(tester, 'notifications');
+    });
+
+    testWidgets('notifications paused, French', (tester) async {
+      await launch(tester,
+          prefs: {'language': 'fr', 'notify_paused_until': DateTime(2026, 11, 7, 20).millisecondsSinceEpoch},
+          taraweeh: false);
+      await openNotifications(tester, more: 'Plus', settings: 'Réglages');
+      await expectGolden(tester, 'fr_notifications_paused');
+    });
+
     testWidgets('settings: more reminders and the Hijri date, light', (tester) async {
       await launch(tester, prefs: {'theme_mode': 'light'}, taraweeh: false);
-      await openSettings(tester);
+      await openNotifications(tester);
       await scrollSettingsTo(tester, find.text('MORE REMINDERS'), alignment: 0.05);
       await expectGolden(tester, 'settings_reminders');
     });
 
     testWidgets('Arabic interface: the Hijri date, a day added, right to left, dark', (tester) async {
       await launch(tester, prefs: {'language': 'ar', 'theme_mode': 'dark', 'hijri_adjustment': 1}, taraweeh: false);
-      await openSettings(tester, more: 'المزيد', settings: 'الإعدادات');
+      await openNotifications(tester, more: 'المزيد', settings: 'الإعدادات');
       await scrollSettingsTo(tester, find.byKey(const ValueKey('hijri-date')));
       await tester.tap(find.byKey(const ValueKey('hijri-date')));
       await settle(tester);
