@@ -45,7 +45,7 @@ class NotifyLogController extends Notifier<NotifyLog> {
     if (logged == null) return Future.value();
     // Every reminder, in the order the phone gives them ids (reading, notes
     // and tasks all set a topic; one without would keep its place empty).
-    final planned = [for (final r in reminders) PlannedNote(r.topic ?? '', _minute(r.at))];
+    final planned = [for (final r in reminders) PlannedNote(r.topic ?? '', _minute(r.at), r.wording)];
     return _step((log) async => log.sending(logged, planned, _now));
   }
 

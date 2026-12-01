@@ -96,6 +96,8 @@ void main() {
           list.last.body, 'Your place is kept: Al-Fatiha, page 1. Rafiq will not remind you again until you open it.');
       expect(list.last.topic, 'reading', reason: 'still the reading reminder: Later and Not today on it');
       expect(reminderDays, list.length);
+      expect(list.map((r) => r.wording), [...List.filled(6, 'reading.today'), 'reading.last'],
+          reason: 'the wording each used, for the log to learn from (P5)');
     });
   });
 

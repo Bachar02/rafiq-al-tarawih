@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../core/prayer/prayer_times.dart' show Prayer;
 import '../../data/khatm.dart' show dateOnly, daysBetween;
 import '../../data/learned_time.dart';
+import '../../data/wordings.dart';
 import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
@@ -118,21 +119,49 @@ class ReadingReminderSource implements NotificationSource {
       return PrayerWindows.clear(at, PrayerWindows.of(times, friday: context.isJumuah, convert: wallClock));
     }
 
+    final today = dateOnly(now);
+    final times = reminderDates(now: now, readToday: quietToday, timeOn: timeOn);
+    int target(DateTime at) => khatm?.todayTarget(dateOnly(at)) ?? settings.dailyGoalPages;
+    // The wording of each (PLAN.md §44, P5): the last word is never varied.
+    final varied = [
+      for (final at in times)
+        if (daysBetween(today, dateOnly(at)) != lastWordDay) at
+    ];
+    final words = WordingPicker.pick(
+      Wordings.reading,
+      [
+        for (final at in varied)
+          WordingContext(
+            at: at,
+            hasTarget: target(at) > 0,
+            khatm: khatm != null,
+            backoffDay: daysBetween(today, dateOnly(at)),
+          ),
+      ],
+      _ref.read(notifyLogProvider).wordingRecords(now),
+    );
+    final wordingOf = {for (final (i, at) in varied.indexed) at: words[i]};
     return [
-      for (final at in reminderDates(now: now, readToday: quietToday, timeOn: timeOn))
-        if (daysBetween(dateOnly(now), dateOnly(at)) == lastWordDay)
-          // The last word before quiet: no target, no nudge.
-          Reminder(
-              at: at, topic: NotifyTopic.reading, title: l.reminderLastTitle, body: l.reminderLastBody(surah, page))
-        else
+      for (final at in times)
+        if (wordingOf[at] case final id?)
           Reminder(
             at: at,
             topic: NotifyTopic.reading,
+            wording: id,
             title: l.reminderTitle,
-            body: switch (khatm?.todayTarget(dateOnly(at)) ?? settings.dailyGoalPages) {
-              > 0 && final target => l.reminderBodyTarget(l.pagesCount(target), surah, page),
+            body: switch (id) {
+              'reading.target' => l.reminderBodyTarget(l.pagesCount(target(at)), surah, page),
               _ => l.reminderBody(surah, page),
             },
+          )
+        else
+          // The last word before quiet: no target, no nudge.
+          Reminder(
+            at: at,
+            topic: NotifyTopic.reading,
+            wording: 'reading.last',
+            title: l.reminderLastTitle,
+            body: l.reminderLastBody(surah, page),
           ),
     ];
   }

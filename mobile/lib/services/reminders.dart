@@ -35,6 +35,7 @@ class Reminder {
     this.slot = 0,
     this.payload,
     this.topic,
+    this.wording,
   });
 
   final DateTime at;
@@ -63,6 +64,9 @@ class Reminder {
   /// one it was. None for the adhan, which is never logged.
   final String? topic;
 
+  /// Which wording it uses (PLAN.md §44, P5), for the log to learn from.
+  final String? wording;
+
   /// The log's key for this notification, carried in its payload.
   String? get tag => topic == null ? null : notifyKey(topic!, at);
 
@@ -71,6 +75,7 @@ class Reminder {
       other is Reminder &&
       other.payload == payload &&
       other.topic == topic &&
+      other.wording == wording &&
       other.at == at &&
       other.title == title &&
       other.body == body &&
@@ -79,7 +84,7 @@ class Reminder {
       other.slot == slot;
 
   @override
-  int get hashCode => Object.hash(at, title, body, expanded, tone, slot, payload, topic);
+  int get hashCode => Object.hash(at, title, body, expanded, tone, slot, payload, topic, wording);
 }
 
 /// A payload and the notification's [Reminder.tag], as the phone carries

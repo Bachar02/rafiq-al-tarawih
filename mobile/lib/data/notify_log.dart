@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 
 import 'notify_inbox.dart' show NotifyAction;
 import 'reading_stats.dart' show PauseSpan;
+import 'wordings.dart' show WordingRecord;
 import 'reading_times.dart' show formatLocalMinute, parseLocalMinute;
 
 /// Topics: what a notification is about. A task's is `task:<id>`.
@@ -52,26 +53,30 @@ String notifyKey(String topic, DateTime at) => '$topic@${formatLocalMinute(at)}'
 /// A notification planned ahead, not due yet.
 @immutable
 class PlannedNote {
-  const PlannedNote(this.topic, this.at);
+  const PlannedNote(this.topic, this.at, [this.wording]);
 
   final String topic;
   final DateTime at;
 
+  /// The wording it uses (P5).
+  final String? wording;
+
   String get key => notifyKey(topic, at);
 
-  Map<String, Object> toJson() => {'t': topic, 'at': formatLocalMinute(at)};
+  Map<String, Object> toJson() => {'t': topic, 'at': formatLocalMinute(at), if (wording != null) 'w': wording!};
 
   static PlannedNote? fromJson(Object? json) {
-    if (json is! Map || json['t'] is! String) return null;
+    if (json is! Map || json['t'] is! String || (json['w'] != null && json['w'] is! String)) return null;
     final at = parseLocalMinute(json['at']);
-    return at == null ? null : PlannedNote(json['t'] as String, at);
+    return at == null ? null : PlannedNote(json['t'] as String, at, json['w'] as String?);
   }
 
   @override
-  bool operator ==(Object other) => other is PlannedNote && other.topic == topic && other.at == at;
+  bool operator ==(Object other) =>
+      other is PlannedNote && other.topic == topic && other.at == at && other.wording == wording;
 
   @override
-  int get hashCode => Object.hash(topic, at);
+  int get hashCode => Object.hash(topic, at, wording);
 }
 
 /// A notification that was delivered, and what came of it.
@@ -85,9 +90,13 @@ class NotifyEntry {
     this.followed,
     this.stillShown,
     this.dismissed = false,
+    this.wording,
   });
 
   final String topic;
+
+  /// The wording it used (P5).
+  final String? wording;
 
   /// When it was due (delivered then, or within Android's window).
   final DateTime at;
@@ -124,6 +133,7 @@ class NotifyEntry {
         followed: followed ?? this.followed,
         stillShown: stillShown ?? this.stillShown,
         dismissed: dismissed ?? this.dismissed,
+        wording: wording,
       );
 
   Map<String, Object> toJson() => {
@@ -134,18 +144,20 @@ class NotifyEntry {
         if (followed != null) 'f': followed!,
         if (stillShown != null) 's': stillShown!,
         if (dismissed) 'd': true,
+        if (wording != null) 'w': wording!,
       };
 
   static NotifyEntry? fromJson(Object? json) {
     if (json is! Map || json['t'] is! String) return null;
     final at = parseLocalMinute(json['at']);
     final opened = json['o'] == null ? null : parseLocalMinute(json['o']);
-    final action = json['a'], followed = json['f'], shown = json['s'], dismissed = json['d'];
+    final action = json['a'], followed = json['f'], shown = json['s'], dismissed = json['d'], wording = json['w'];
     if (at == null || (json['o'] != null && opened == null)) return null;
     if ((action != null && action is! String) ||
         (followed != null && followed is! bool) ||
         (shown != null && shown is! bool) ||
-        (dismissed != null && dismissed is! bool)) {
+        (dismissed != null && dismissed is! bool) ||
+        (wording != null && wording is! String)) {
       return null;
     }
     return NotifyEntry(
@@ -156,6 +168,7 @@ class NotifyEntry {
       followed: followed as bool?,
       stillShown: shown as bool?,
       dismissed: dismissed == true,
+      wording: wording as String?,
     );
   }
 
@@ -168,10 +181,11 @@ class NotifyEntry {
       other.action == action &&
       other.followed == followed &&
       other.stillShown == stillShown &&
-      other.dismissed == dismissed;
+      other.dismissed == dismissed &&
+      other.wording == wording;
 
   @override
-  int get hashCode => Object.hash(topic, at, openedAt, action, followed, stillShown, dismissed);
+  int get hashCode => Object.hash(topic, at, openedAt, action, followed, stillShown, dismissed, wording);
 }
 
 /// A day of dhikr reminders: how many came, how many cards were closed (a
@@ -220,6 +234,23 @@ class NotifyLog {
   static const maxPauses = 30;
 
   static const empty = NotifyLog();
+
+  /// Each wording's record (P5): delivered by [now] and settled, followed,
+  /// last used.
+  Map<String, WordingRecord> wordingRecords(DateTime now) {
+    final out = <String, WordingRecord>{};
+    for (final e in entries) {
+      final id = e.wording;
+      if (id == null || e.at.isAfter(now)) continue;
+      final r = out[id] ?? const WordingRecord();
+      out[id] = WordingRecord(
+        sent: r.sent + (e.resolved ? 1 : 0),
+        followed: r.followed + (e.followed == true ? 1 : 0),
+        lastUsed: r.lastUsed == null || e.at.isAfter(r.lastUsed!) ? e.at : r.lastUsed,
+      );
+    }
+    return out;
+  }
 
   /// What a notification was for counts if it happened this soon after it
   /// (Duolingo's reward window: a lesson within 2 hours).
@@ -320,7 +351,7 @@ class NotifyLog {
         if (p.at.isAfter(now)) {
           rest.add(p);
         } else {
-          due.add(NotifyEntry(topic: p.topic, at: p.at));
+          due.add(NotifyEntry(topic: p.topic, at: p.at, wording: p.wording));
         }
       }
       if (rest.isNotEmpty) ahead[kind] = List.unmodifiable(rest);
