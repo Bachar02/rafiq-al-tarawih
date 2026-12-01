@@ -19,7 +19,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'day_tasks.dart';
 import 'khatm.dart';
 import 'note.dart';
+import 'notify_log.dart';
 import 'quran.dart';
+import 'reading_times.dart';
 import 'taraweeh_khatm.dart';
 import 'taraweeh_ledger.dart';
 
@@ -117,6 +119,14 @@ abstract interface class ReadingStore {
   /// Newest edit first, one per ayah.
   List<Note> notes();
   Future<bool> saveNotes(List<Note> notes);
+
+  /// What became of each notification ([NotifyLog], PLAN.md §44).
+  NotifyLog notifyLog();
+  Future<bool> saveNotifyLog(NotifyLog log);
+
+  /// When reading sessions began ([ReadingTimes], PLAN.md §44).
+  ReadingTimes readingTimes();
+  Future<bool> saveReadingTimes(ReadingTimes times);
 }
 
 /// Pages by day: the confirmed reading log (the daily goal), or the pages
@@ -218,6 +228,8 @@ class PrefsReadingStore implements ReadingStore {
   static const notesKey = 'notes.v1';
   static const pendingKey = 'reading_pending.v1';
   static const dayTasksKey = 'day_tasks.v1';
+  static const notifyLogKey = 'notify_log.v1';
+  static const readingTimesKey = 'reading_times.v1';
 
   /// The prefix of the keys an unreadable record is copied to, untouched
   /// (one per occurrence, suffixed with the time it was found).
@@ -276,6 +288,34 @@ class PrefsReadingStore implements ReadingStore {
 
   @override
   Future<bool> saveDayTasks(DayTasks tasks) => _write(dayTasksKey, tasks.toJson());
+
+  @override
+  NotifyLog notifyLog() {
+    final json = _readJson(notifyLogKey);
+    if (json == null) return NotifyLog.empty;
+    var dropped = false;
+    final log = NotifyLog.fromJson(json, dropped: () => dropped = true);
+    // Unreadable, whole or in part: the original is kept before any write.
+    if (log == null || dropped) _setAside(notifyLogKey);
+    return log ?? NotifyLog.empty;
+  }
+
+  @override
+  Future<bool> saveNotifyLog(NotifyLog log) => _write(notifyLogKey, log.toJson());
+
+  @override
+  ReadingTimes readingTimes() {
+    final json = _readJson(readingTimesKey);
+    if (json == null) return ReadingTimes.empty;
+    var dropped = false;
+    final times = ReadingTimes.fromJson(json, dropped: () => dropped = true);
+    // Unreadable, whole or in part: the original is kept before any write.
+    if (times == null || dropped) _setAside(readingTimesKey);
+    return times ?? ReadingTimes.empty;
+  }
+
+  @override
+  Future<bool> saveReadingTimes(ReadingTimes times) => _write(readingTimesKey, times.toJson());
 
   @override
   List<Bookmark> bookmarks() {

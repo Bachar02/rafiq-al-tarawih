@@ -20,9 +20,11 @@ import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/duas.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/note.dart';
+import 'package:rafiq/data/notify_log.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/quran.dart';
 import 'package:rafiq/data/reading_store.dart';
+import 'package:rafiq/data/reading_times.dart';
 import 'package:rafiq/data/settings.dart';
 import 'package:rafiq/data/study_text.dart';
 import 'package:rafiq/data/taraweeh_khatm.dart';
@@ -422,6 +424,14 @@ class FailingStore implements ReadingStore {
   DayTasks dayTasks() => _inner.dayTasks();
   @override
   Future<bool> saveDayTasks(DayTasks t) async => !failing && await _inner.saveDayTasks(t);
+  @override
+  NotifyLog notifyLog() => _inner.notifyLog();
+  @override
+  Future<bool> saveNotifyLog(NotifyLog log) async => !failing && await _inner.saveNotifyLog(log);
+  @override
+  ReadingTimes readingTimes() => _inner.readingTimes();
+  @override
+  Future<bool> saveReadingTimes(ReadingTimes t) async => !failing && await _inner.saveReadingTimes(t);
 }
 
 Quran? _quran;
