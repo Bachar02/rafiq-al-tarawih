@@ -50,7 +50,9 @@ class NotifyLogController extends Notifier<NotifyLog> {
 
   /// Before the planner plans: what the phone delivered and saw, the outcomes
   /// whose window has passed, and what is too old.
-  Future<void> refresh() => _step((log) async {
+  /// [shade]: the ids in the shade, asked for before the planner schedules
+  /// anything (else asked now).
+  Future<void> refresh({Future<Set<int>?>? shade}) => _step((log) async {
         final reminders = ref.read(remindersProvider);
         final events = await reminders.takeEvents();
         final now = _now;
@@ -58,7 +60,8 @@ class NotifyLogController extends Notifier<NotifyLog> {
         if (next.entries.any((e) => !e.resolved && !now.isBefore(e.at.add(NotifyLog.window)))) {
           Set<String>? shown;
           try {
-            shown = shownKeys(next, await reminders.shownIds());
+            final ids = await (shade ?? reminders.shownIds());
+            shown = ids == null ? null : shownKeys(next, ids);
           } catch (_) {
             shown = null;
           }

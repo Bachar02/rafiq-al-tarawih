@@ -145,6 +145,21 @@ void main() {
       expect(log().entries.single.stillShown, isTrue);
     });
 
+    test('the shade is read before the planner withdraws what is in it', () async {
+      h = await Harness.create(prefs: reminderOn);
+      h.reminders = _WithdrawingReminders();
+      c = h.container();
+      addTearDown(c.dispose);
+      await planner().sync();
+      h.now = DateTime(2026, 11, 4, 23);
+      h.reminders.inShade = {readingIdBase};
+      // The app is opened: the reading reminders are planned again (today's
+      // is past), which clears the shade's reading reminder on the phone.
+      await planner().sync();
+      expect(h.reminders.inShade, isEmpty, reason: 'withdrawn by the new scheduling');
+      expect(log().entries.single.stillShown, isTrue, reason: 'seen in the shade before that');
+    });
+
     test('a task is followed by its tick that day', () async {
       await start({
         PrefsReadingStore.dayTasksKey: jsonEncode(DayTasks(tasks: [
@@ -299,5 +314,23 @@ class NotificationPlannerLike {
   Future<void> sync() async {
     await _c.read(notificationPlannerProvider).sync();
     await pumpEventQueue();
+  }
+}
+
+/// A phone where scheduling a kind again clears its notifications from the
+/// shade, as `LocalReminders.replace` does.
+class _WithdrawingReminders extends FakeReminders {
+  /// A real phone answers later than the next scheduling starts.
+  @override
+  Future<List<NativeNotifyEvent>> takeEvents() async {
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    return super.takeEvents();
+  }
+
+  @override
+  Future<void> replace(List<Reminder> reminders,
+      {required String channelName, ReminderKind kind = ReminderKind.reading}) async {
+    if (kind == ReminderKind.reading) inShade = inShade.where((id) => id >= readingIdBase + readingIdCount).toSet();
+    await super.replace(reminders, channelName: channelName, kind: kind);
   }
 }

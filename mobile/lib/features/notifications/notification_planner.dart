@@ -86,11 +86,23 @@ class NotificationPlanner {
   Future<void> sync({bool force = false, Set<NotificationSourceId>? only}) {
     // What came of the notifications so far (PLAN.md §44): first in the
     // log's queue, never holding up a scheduling.
-    unawaited(_log((log) => log.refresh()));
+    // The shade first: the sources below may withdraw what is in it.
+    final shade = _shade();
+    unawaited(_log((log) => log.refresh(shade: shade)));
     return Future.wait([
       for (final s in sources)
         if (only == null || only.contains(s.id)) _enqueue(s, force),
     ]);
+  }
+
+  /// The ids still in the shade, asked of the phone before any scheduling
+  /// (the phone answers in order); null when it cannot say.
+  Future<Set<int>?> _shade() async {
+    try {
+      return await _ref.read(remindersProvider).shownIds();
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The notification log, when the app has one: it must never stop a
