@@ -13,12 +13,10 @@ import '../../data/settings.dart';
 import '../../data/study_text.dart';
 import '../../l10n/l10n.dart';
 import '../../services/server_health.dart';
-import '../adhkar/dhikr_reminders.dart';
 import '../bench/asr_bench_screen.dart';
 import '../backup/backup_settings.dart';
-import '../notifications/note_settings.dart';
+import '../notifications/notifications_screen.dart';
 import '../notifications/notify_log_screen.dart';
-import '../progress/progress_screen.dart' show ReminderSettings;
 import '../study/study_source_sheet.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -202,9 +200,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ],
           ),
-          const ReminderSettings(),
-          const DhikrReminderSettings(),
-          const NoteSettings(),
+          // Every reminder, in one place (PLAN.md §44, P1).
+          RubricGroup(
+            children: [
+              RubricRow(
+                key: const ValueKey('settings-notifications'),
+                label: l.notifications,
+                value: settings.pausedAt(ref.read(clockProvider)())
+                    ? l.notifyPausedShort
+                    : NotificationsScreen.levelLabel(l, settings.notifyLevel),
+                onTap: () => NotificationsScreen.open(context),
+              ),
+            ],
+          ),
           if (translation != null || tafsir != null)
             RubricGroup(
               label: l.translationAndTafsir,

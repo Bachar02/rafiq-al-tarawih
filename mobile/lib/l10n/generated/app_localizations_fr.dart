@@ -2087,7 +2087,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteEncouragementDetail => 'Quand une série de jours est en jeu, ou après quelques jours sans lecture';
 
   @override
-  String get notesLimit => 'Deux par jour au plus, jamais la nuit ni à l’heure de la prière.';
+  String get notesLimit => 'Dans la limite choisie plus haut ; jamais la nuit ni près d’une prière.';
 
   @override
   String get hijriDate => 'Date hégirienne';
@@ -2428,4 +2428,106 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notifyOutcomeDismissed => 'écarté';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notifyPausedShort => 'En pause';
+
+  @override
+  String get notifyLevelQuestion => 'Combien de rappels de la part de Rafiq ?';
+
+  @override
+  String get notifyLevelMine => 'Seulement ce que j’ai choisi';
+
+  @override
+  String get notifyLevelMineDetail => 'L’adhan, vos tâches et les rappels que vous avez activés. Aucune note de Rafiq.';
+
+  @override
+  String get notifyLevelBalanced => 'Équilibré';
+
+  @override
+  String get notifyLevelBalancedDetail => 'Et au plus une note par jour de Rafiq, jamais la nuit ni près d’une prière.';
+
+  @override
+  String get notifyLevelMore => 'Plus';
+
+  @override
+  String get notifyLevelMoreDetail =>
+      'Et jusqu’à deux notes par jour de Rafiq, à deux heures d’intervalle, jamais la nuit ni près d’une prière.';
+
+  @override
+  String get pauseAll => 'Mettre tous les rappels en pause';
+
+  @override
+  String get pauseAllDetail => 'Pour un jour, quelques jours, ou jusqu’à ce que vous les réactiviez';
+
+  @override
+  String get pauseExplanation => 'Rien de Rafiq jusque-là. Aucune raison à donner.';
+
+  @override
+  String get pauseDay => 'Pour un jour';
+
+  @override
+  String get pauseThreeDays => 'Pour 3 jours';
+
+  @override
+  String get pauseWeek => 'Pour une semaine';
+
+  @override
+  String get pauseUntilOn => 'Jusqu’à ce que je les réactive';
+
+  @override
+  String get pauseKeepAdhan => 'Garder l’adhan';
+
+  @override
+  String get pauseKeepAdhanDetail => 'À ses heures, comme vous l’avez réglé';
+
+  @override
+  String pausedUntil(String when) {
+    return 'En pause, reprise le $when';
+  }
+
+  @override
+  String get pausedIndefinitely => 'En pause jusqu’à ce que vous les réactiviez';
+
+  @override
+  String get pauseAdhanKept => 'L’adhan garde ses heures';
+
+  @override
+  String get pauseAdhanToo => 'L’adhan est aussi en pause';
+
+  @override
+  String get resume => 'Reprendre';
+
+  @override
+  String get remindersResumed => 'Les rappels reprennent';
+
+  @override
+  String get remindersPaused => 'Rappels en pause';
+
+  @override
+  String get notifySetElsewhere => 'Réglés à leur place';
+
+  @override
+  String get adhanRowDetail => 'L’alerte de chaque prière, dans Heures de prière';
+
+  @override
+  String myDayRemindCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches avec rappel',
+      one: '1 tâche avec rappel',
+      zero: 'Aucune tâche avec rappel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneNotificationSettings => 'Réglages des notifications du téléphone';
+
+  @override
+  String get phoneNotificationSettingsDetail => 'Les sons, et le canal de chaque type, dans les réglages d’Android';
 }

@@ -217,9 +217,10 @@ void main() {
       expect(find.byType(StudyScreen), findsNothing);
     });
 
-    testWidgets('Settings: its own switch, off by default; on asks to notify first; off stops it', (tester) async {
+    testWidgets('Settings → Notifications: its own switch, off by default; on asks to notify first; off stops it',
+        (tester) async {
       await launch(tester, {});
-      await openSettings(tester);
+      await openNotifications(tester);
       await tester.scrollUntilVisible(find.text('An ayah for you today'), 200,
           scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();

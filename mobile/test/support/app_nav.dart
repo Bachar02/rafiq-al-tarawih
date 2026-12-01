@@ -19,5 +19,15 @@ Future<void> openSettings(WidgetTester tester, {String more = 'More', String set
   await tester.pumpAndSettle();
 }
 
+/// More → Settings → Notifications (PLAN.md §44): every reminder's setting.
+Future<void> openNotifications(WidgetTester tester, {String more = 'More', String settings = 'Settings'}) async {
+  await openSettings(tester, more: more, settings: settings);
+  final row = find.byKey(const ValueKey('settings-notifications'));
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
 /// The bottom bar's Taraweeh button (in any language).
 Finder get taraweehButton => find.descendant(of: find.byType(NavigationBar), matching: find.byIcon(Icons.mic_none));

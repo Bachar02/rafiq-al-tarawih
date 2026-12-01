@@ -79,6 +79,18 @@ class MainActivity : FlutterActivity() {
                             result.success(Settings.canDrawOverlays(this@MainActivity))
                         }
                     }
+                    // Android's notification settings for the app (PLAN.md §44).
+                    "openNotificationSettings" -> {
+                        try {
+                            startActivity(
+                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+                            )
+                        } catch (e: Exception) {
+                            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                        }
+                        result.success(null)
+                    }
                     // What the app's own notifications saw (PLAN.md §44).
                     "takeEvents" -> result.success(NotifyEvents.take(applicationContext))
                     "takeLaunchOpen" -> {

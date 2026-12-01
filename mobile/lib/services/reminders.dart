@@ -578,6 +578,9 @@ abstract interface class Reminders {
 
   /// The tags of the app's notifications still in the shade now.
   Future<Set<String>> shownTags();
+
+  /// Opens the phone's notification settings for the app.
+  Future<void> openSettings();
 }
 
 /// [Reminders] through flutter_local_notifications.
@@ -770,6 +773,11 @@ class LocalReminders implements Reminders {
   Future<List<NativeNotifyEvent>> takeEvents() async {
     if (!_nativeDhikr) return const [];
     return parseNativeEvents(await _native.invokeMethod<String>('takeEvents'));
+  }
+
+  @override
+  Future<void> openSettings() async {
+    if (Platform.isAndroid) await _native.invokeMethod<void>('openNotificationSettings');
   }
 
   @override

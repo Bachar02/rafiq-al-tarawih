@@ -258,7 +258,7 @@ void main() {
     }
 
     Future<void> openMoreReminders(WidgetTester tester) async {
-      await openSettings(tester);
+      await openNotifications(tester);
       await tester.scrollUntilVisible(find.text('Al-Kahf on Fridays'), 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
     }
@@ -318,7 +318,7 @@ void main() {
       await launch(tester, {});
       await openMoreReminders(tester);
       expect(find.text('MORE REMINDERS'), findsOneWidget);
-      expect(find.text('Two a day at most, never at night or at prayer time.'), findsOneWidget);
+      expect(find.text('Within the amount chosen above; never at night or near a prayer.'), findsOneWidget);
       await tester.tap(find.text('Al-Kahf on Fridays'));
       await tester.pumpAndSettle();
       expect(h.reminders.notes, isEmpty, reason: 'encouragement has nothing to say yet, Al-Kahf is off');

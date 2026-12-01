@@ -296,6 +296,12 @@ class FakeReminders implements Reminders {
 
   @override
   Future<Set<String>> shownTags() async => Set.of(inShade);
+
+  /// How often the phone's notification settings were opened.
+  int settingsOpened = 0;
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
 }
 
 /// The phone's file picker: what was saved, and what a picked file holds.

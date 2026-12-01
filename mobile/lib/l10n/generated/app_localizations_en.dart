@@ -2073,7 +2073,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteEncouragementDetail => 'When a run of days is at stake, or reading has stopped for a few days';
 
   @override
-  String get notesLimit => 'Two a day at most, never at night or at prayer time.';
+  String get notesLimit => 'Within the amount chosen above; never at night or near a prayer.';
 
   @override
   String get hijriDate => 'Hijri date';
@@ -2413,4 +2413,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifyOutcomeDismissed => 'swiped away';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notifyPausedShort => 'Paused';
+
+  @override
+  String get notifyLevelQuestion => 'How much should Rafiq remind you?';
+
+  @override
+  String get notifyLevelMine => 'Only what I set';
+
+  @override
+  String get notifyLevelMineDetail => 'The adhan, your tasks and the reminders you turned on. No notes from Rafiq.';
+
+  @override
+  String get notifyLevelBalanced => 'Balanced';
+
+  @override
+  String get notifyLevelBalancedDetail => 'Also one note a day at most from Rafiq, never at night or near a prayer.';
+
+  @override
+  String get notifyLevelMore => 'More';
+
+  @override
+  String get notifyLevelMoreDetail =>
+      'Also up to two notes a day from Rafiq, two hours apart, never at night or near a prayer.';
+
+  @override
+  String get pauseAll => 'Pause all reminders';
+
+  @override
+  String get pauseAllDetail => 'For a day, a few days, or until you turn them back on';
+
+  @override
+  String get pauseExplanation => 'Nothing from Rafiq until then. No reason needed.';
+
+  @override
+  String get pauseDay => 'For a day';
+
+  @override
+  String get pauseThreeDays => 'For 3 days';
+
+  @override
+  String get pauseWeek => 'For a week';
+
+  @override
+  String get pauseUntilOn => 'Until I turn them back on';
+
+  @override
+  String get pauseKeepAdhan => 'Keep the adhan';
+
+  @override
+  String get pauseKeepAdhanDetail => 'At its times, as you set it';
+
+  @override
+  String pausedUntil(String when) {
+    return 'Paused until $when';
+  }
+
+  @override
+  String get pausedIndefinitely => 'Paused until you turn them back on';
+
+  @override
+  String get pauseAdhanKept => 'The adhan keeps its times';
+
+  @override
+  String get pauseAdhanToo => 'The adhan is paused too';
+
+  @override
+  String get resume => 'Resume';
+
+  @override
+  String get remindersResumed => 'Reminders are on again';
+
+  @override
+  String get remindersPaused => 'Reminders paused';
+
+  @override
+  String get notifySetElsewhere => 'Set where they belong';
+
+  @override
+  String get adhanRowDetail => 'Each prayer\'s alert, in Prayer times';
+
+  @override
+  String myDayRemindCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks remind you',
+      one: '1 task reminds you',
+      zero: 'No task reminds you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneNotificationSettings => 'Phone notification settings';
+
+  @override
+  String get phoneNotificationSettingsDetail => 'Sounds, and each kind\'s channel, in Android\'s own settings';
 }

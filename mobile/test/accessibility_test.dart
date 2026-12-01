@@ -248,6 +248,18 @@ void main() {
         await meetsGuidelines(tester);
       });
 
+      testWidgets('notifications: the levels, the pause and its sheet, paused (PLAN.md §44)', (tester) async {
+        await launch(tester, {'theme_mode': theme, 'reminder_on': true});
+        await openNotifications(tester);
+        await meetsGuidelines(tester);
+        await tester.tap(find.text('Pause all reminders'));
+        await settle(tester);
+        await meetsGuidelines(tester); // the sheet
+        await tester.tap(find.text('For 3 days'));
+        await settle(tester);
+        await meetsGuidelines(tester); // paused, with Resume
+      });
+
       testWidgets('adhkar: the collections, and counting', (tester) async {
         await launch(tester, {
           'theme_mode': theme,
@@ -401,6 +413,27 @@ void main() {
     await tester.ensureVisible(find.text('Not yet'));
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'its last button');
+  });
+
+  testWidgets('200% system text: Notifications and the pause sheet, nothing overflows', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await launch(tester, {'reminder_on': true, 'notify_paused_until': 1796479200000});
+    await openNotifications(tester);
+    expect(tester.takeException(), isNull, reason: 'Notifications');
+    await tester.scrollUntilVisible(find.text('Resume'), 200, scrollable: find.byType(Scrollable).first);
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'the paused row and Resume');
+    await tester.tap(find.text('Resume'));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('Pause all reminders'), -200, scrollable: find.byType(Scrollable).first);
+    await settle(tester);
+    await tester.tap(find.text('Pause all reminders'));
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'the pause sheet');
+    await tester.ensureVisible(find.text('Keep the adhan'));
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'its last row');
   });
 
   testWidgets('200% system text: My Day and its editor, nothing overflows', (tester) async {
