@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +11,7 @@ import '../prayer/adhan_sync.dart' show AdhanSource;
 import '../progress/reminder.dart' show ReadingReminderSource;
 import 'ayah_source.dart';
 import 'notes_source.dart';
+import 'notify_journal.dart';
 import 'notification_policy.dart';
 
 export 'notification_policy.dart';
@@ -78,10 +81,25 @@ class NotificationPlanner {
   /// Sends what changed, for [only] these sources (all by default).
   /// [force]: send whatever this run sent before, changed or not. Completes
   /// when every source asked has been dealt with. Never throws.
-  Future<void> sync({bool force = false, Set<NotificationSourceId>? only}) => Future.wait([
-        for (final s in sources)
-          if (only == null || only.contains(s.id)) _enqueue(s, force),
-      ]);
+  Future<void> sync({bool force = false, Set<NotificationSourceId>? only}) {
+    // What came of the notifications so far (PLAN.md §44): first in the
+    // log's queue, never holding up a scheduling.
+    unawaited(_log((log) => log.refresh()));
+    return Future.wait([
+      for (final s in sources)
+        if (only == null || only.contains(s.id)) _enqueue(s, force),
+    ]);
+  }
+
+  /// The notification log, when the app has one: it must never stop a
+  /// scheduling, so its failures are reported and go no further.
+  Future<void> _log(Future<void> Function(NotifyLogController log) step) async {
+    try {
+      await step(_ref.read(notifyLogProvider.notifier));
+    } catch (e, stack) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'notification log'));
+    }
+  }
 
   /// Taraweeh mode began (or ended): quiet for [taraweehQuiet] (or no more).
   Future<void> taraweeh({required bool on}) {
@@ -109,6 +127,7 @@ class NotificationPlanner {
       switch (next) {
         case ScheduledOutput(:final kind, reminders: final list, :final channelName):
           await reminders.replace(list, channelName: channelName, kind: kind);
+          await _log((log) => log.sent(kind, list));
         case RuleOutput(:final plan, :final channelName, :final closeLabel):
           await reminders.scheduleDhikr(plan, channelName: channelName, closeLabel: closeLabel);
         case AyahRuleOutput(:final plan, :final channelName):

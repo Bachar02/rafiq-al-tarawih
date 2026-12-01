@@ -257,6 +257,8 @@ object DhikrSchedule {
         if (plan.quietUntil != null && slot <= plan.quietUntil) return
         if (now - slot >= plan.everyHours.coerceAtLeast(1) * HOUR_MS) return // past its turn
         deliver(context, plan.title, draw(context, plan.items))
+        // For the notification log (PLAN.md §44); "Show one now" is not counted.
+        NotifyEvents.add(context, NotifyEvents.DHIKR_SHOWN)
     }
 
     /**
@@ -381,6 +383,7 @@ class DhikrReceiver : BroadcastReceiver() {
         when (intent.action) {
             DhikrSchedule.ACTION_FIRE -> DhikrSchedule.fire(app)
             AyahSchedule.ACTION_FIRE -> AyahSchedule.fire(app)
+            AyahNotification.ACTION_DISMISSED -> NotifyEvents.add(app, NotifyEvents.AYAH_DISMISSED)
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             "android.intent.action.QUICKBOOT_POWERON",
@@ -526,6 +529,7 @@ object DhikrCard {
             setTitle("Rafiq dhikr")
         }
         card.setOnClickListener {
+            NotifyEvents.add(context, NotifyEvents.DHIKR_CLOSED)
             card.animate().alpha(0f).setDuration(150).withEndAction {
                 hide(context)
                 DhikrNotification.cancel(context)

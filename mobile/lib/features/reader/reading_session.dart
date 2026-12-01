@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../data/khatm.dart';
 import '../../data/reading_store.dart';
+import '../notifications/notify_journal.dart';
 import 'page_dwell.dart';
 
 /// The pages waiting for review, and when the app should ask about them.
@@ -140,6 +141,8 @@ class ReadingSessionController extends Notifier<ReadingSession> {
 
   void _propose(List<int> pages) {
     if (pages.isEmpty) return;
+    // When reading begins, for the reminders (PLAN.md §44).
+    ref.read(readingTimesProvider.notifier).pageRead(_now());
     _set(_latest.copyWith(pending: _latest.pending.adding(_now(), pages)));
     _dirty = true;
     unawaited(flush());

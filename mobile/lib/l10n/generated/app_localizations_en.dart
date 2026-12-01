@@ -2352,4 +2352,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String myDayStillToDo(String title) {
     return 'Still to do: $title';
   }
+
+  @override
+  String get notifyLog => 'Notification log';
+
+  @override
+  String get notifyLogRowDetail => 'What became of each reminder, kept on this phone only';
+
+  @override
+  String get notifyLogDetail =>
+      'What became of each reminder in the last 30 days: what the reminders will learn from. Kept on this phone only.';
+
+  @override
+  String get notifyLogEmpty => 'Nothing yet.';
+
+  @override
+  String get notifyLogLatest => 'Latest';
+
+  @override
+  String notifyLogCounts(int delivered, int opened, int followed, int shown) {
+    return '$delivered delivered · $opened opened · $followed followed by the act · $shown left in the shade';
+  }
+
+  @override
+  String notifyLogDhikr(int shown, int closed, int opened) {
+    return '$shown shown · $closed cards closed · $opened opened';
+  }
+
+  @override
+  String notifyLogSessions(int count) {
+    return 'Reading sessions: $count';
+  }
+
+  @override
+  String get notifyKindReading => 'Daily reading';
+
+  @override
+  String get notifyKindNotes => 'Notes';
+
+  @override
+  String get notifyKindTasks => 'My Day';
+
+  @override
+  String get notifyKindAyah => 'An ayah for you today';
+
+  @override
+  String get notifyKindDhikr => 'Dhikr';
+
+  @override
+  String get notifyOutcomeFollowed => 'followed';
+
+  @override
+  String get notifyOutcomeOpened => 'opened';
+
+  @override
+  String get notifyOutcomeNone => 'no response';
+
+  @override
+  String get notifyOutcomeWaiting => 'waiting';
+
+  @override
+  String get notifyOutcomeDismissed => 'swiped away';
 }

@@ -3,6 +3,7 @@
 /// Nothing leaves the phone.
 library;
 
+import 'dart:convert' show jsonDecode;
 import 'dart:io' show Platform;
 import 'dart:math' show Random;
 import 'dart:typed_data';
@@ -12,6 +13,7 @@ import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../data/notify_log.dart' show notifyKey;
 import 'notification_ids.dart';
 
 export 'notification_ids.dart';
@@ -26,6 +28,7 @@ class Reminder {
     this.tone,
     this.slot = 0,
     this.payload,
+    this.topic,
   });
 
   final DateTime at;
@@ -49,10 +52,19 @@ class Reminder {
   /// open one place).
   final String? payload;
 
+  /// What it is about, for the notification log (PLAN.md §44): `reading`,
+  /// `kahf`, `task:<id>`… Its payload then carries [tag], so a tap says which
+  /// one it was. None for the adhan, which is never logged.
+  final String? topic;
+
+  /// The log's key for this notification, carried in its payload.
+  String? get tag => topic == null ? null : notifyKey(topic!, at);
+
   @override
   bool operator ==(Object other) =>
       other is Reminder &&
       other.payload == payload &&
+      other.topic == topic &&
       other.at == at &&
       other.title == title &&
       other.body == body &&
@@ -61,7 +73,62 @@ class Reminder {
       other.slot == slot;
 
   @override
-  int get hashCode => Object.hash(at, title, body, expanded, tone, slot, payload);
+  int get hashCode => Object.hash(at, title, body, expanded, tone, slot, payload, topic);
+}
+
+/// A payload and the notification's [Reminder.tag], as the phone carries
+/// them: `<payload>#<tag>`.
+String taggedPayload(String payload, String? tag) => tag == null ? payload : '$payload#$tag';
+
+/// What a tapped payload opens, without its tag.
+String payloadRoute(String payload) {
+  final i = payload.indexOf('#');
+  return i < 0 ? payload : payload.substring(0, i);
+}
+
+/// The tag a tapped payload carries, if any.
+String? payloadTag(String payload) {
+  final i = payload.indexOf('#');
+  return i < 0 || i == payload.length - 1 ? null : payload.substring(i + 1);
+}
+
+/// What the app's own Android code saw happen while the app was not
+/// looking (PLAN.md §44): an ayah posted or swiped away, a dhikr shown or
+/// its card closed.
+@immutable
+class NativeNotifyEvent {
+  const NativeNotifyEvent(this.kind, this.at);
+
+  static const ayahPosted = 'ayah_posted';
+  static const ayahDismissed = 'ayah_dismissed';
+  static const dhikrShown = 'dhikr_shown';
+  static const dhikrClosed = 'dhikr_closed';
+
+  final String kind;
+  final DateTime at;
+
+  @override
+  bool operator ==(Object other) => other is NativeNotifyEvent && other.kind == kind && other.at == at;
+
+  @override
+  int get hashCode => Object.hash(kind, at);
+}
+
+/// The events Android's side sends (a JSON list of `{k, t}`, `t` in epoch
+/// milliseconds); unreadable items are skipped.
+List<NativeNotifyEvent> parseNativeEvents(String? raw) {
+  if (raw == null || raw.isEmpty) return const [];
+  try {
+    final list = jsonDecode(raw);
+    if (list is! List) return const [];
+    return [
+      for (final e in list)
+        if (e is Map && e['k'] is String && e['t'] is int)
+          NativeNotifyEvent(e['k'] as String, DateTime.fromMillisecondsSinceEpoch(e['t'] as int)),
+    ];
+  } on FormatException {
+    return const [];
+  }
 }
 
 /// How an adhan makes itself known: a recording, a vibration, or neither.
@@ -464,6 +531,13 @@ abstract interface class Reminders {
   /// Shows a dhikr now, drawn from [plan]'s adhkar the way the scheduled
   /// ones are.
   Future<void> showDhikr(DhikrPlan plan, {required String channelName, required String closeLabel});
+
+  /// What the app's own Android code saw since last asked (the ayah, the
+  /// dhikr), oldest first; taking them clears them. None elsewhere.
+  Future<List<NativeNotifyEvent>> takeEvents();
+
+  /// The tags of the app's notifications still in the shade now.
+  Future<Set<String>> shownTags();
 }
 
 /// [Reminders] through flutter_local_notifications.
@@ -650,6 +724,24 @@ class LocalReminders implements Reminders {
       notificationDetails: _dhikrDetails(text, channelName),
       payload: dhikrPayload,
     );
+  }
+
+  @override
+  Future<List<NativeNotifyEvent>> takeEvents() async {
+    if (!_nativeDhikr) return const [];
+    return parseNativeEvents(await _native.invokeMethod<String>('takeEvents'));
+  }
+
+  @override
+  Future<Set<String>> shownTags() async {
+    await _init();
+    final android = _android;
+    if (android == null) return const {};
+    return {
+      for (final n in await android.getActiveNotifications())
+        if (n.payload case final payload?)
+          if (payloadTag(payload) case final tag?) tag,
+    };
   }
 
   @override
@@ -917,6 +1009,6 @@ class LocalReminders implements Reminders {
         androidScheduleMode: mode,
         title: r.title,
         body: r.body,
-        payload: payload,
+        payload: payload == null ? null : taggedPayload(payload, r.tag),
       );
 }

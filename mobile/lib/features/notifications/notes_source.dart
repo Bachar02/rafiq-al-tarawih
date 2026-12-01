@@ -4,6 +4,7 @@ import '../../app/providers.dart';
 import '../../core/calendar/hijri.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../data/khatm.dart' show dateOnly, daysBetween;
+import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../data/reading_store.dart';
 import '../../l10n/l10n.dart';
@@ -91,7 +92,13 @@ class NotesSource implements NotificationSource {
       for (final day in days) {
         if (!day.isJumuah || (day.date == today && kahfOpened(day.date))) continue;
         candidates.add(Nudge(
-          Reminder(at: on(day.date, kahfAt), title: l.noteKahfTitle, body: l.noteKahfBody, payload: kahfPayload),
+          Reminder(
+            at: on(day.date, kahfAt),
+            title: l.noteKahfTitle,
+            body: l.noteKahfBody,
+            payload: kahfPayload,
+            topic: NotifyTopic.kahf,
+          ),
           priority: 2,
         ));
       }
@@ -110,6 +117,7 @@ class NotesSource implements NotificationSource {
             title: l.noteRamadanTitle,
             body: planned ? body : '$body ${l.noteRamadanPlan}',
             payload: khatmPayload,
+            topic: NotifyTopic.ramadan,
           ),
           priority: 3,
         ));
@@ -126,6 +134,7 @@ class NotesSource implements NotificationSource {
             title: l.noteLastTenTitle,
             body: l.noteLastTenBody,
             payload: readingPayload,
+            topic: NotifyTopic.lastTen,
           ),
           priority: 3,
         ));
@@ -137,7 +146,13 @@ class NotesSource implements NotificationSource {
       final run = stats.currentRun;
       if (!settings.reminderOn && run >= runAtStake && !stats.readToday) {
         candidates.add(Nudge(
-          Reminder(at: on(today, runAt), title: l.noteRunTitle(run), body: l.noteRunBody, payload: readingPayload),
+          Reminder(
+            at: on(today, runAt),
+            title: l.noteRunTitle(run),
+            body: l.noteRunBody,
+            payload: readingPayload,
+            topic: NotifyTopic.run,
+          ),
           priority: 1,
         ));
       }
@@ -154,6 +169,7 @@ class NotesSource implements NotificationSource {
               title: l.noteBackTitle,
               body: l.noteBackBody(surah, quran.pageOf(resume)),
               payload: readingPayload,
+              topic: NotifyTopic.back,
             ),
             priority: 1,
           ));

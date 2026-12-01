@@ -79,6 +79,8 @@ class MainActivity : FlutterActivity() {
                             result.success(Settings.canDrawOverlays(this@MainActivity))
                         }
                     }
+                    // What the app's own notifications saw (PLAN.md §44).
+                    "takeEvents" -> result.success(NotifyEvents.take(applicationContext))
                     "takeLaunchOpen" -> {
                         result.success(launchOpen)
                         launchOpen = null

@@ -17,6 +17,7 @@ import '../adhkar/dhikr_reminders.dart';
 import '../bench/asr_bench_screen.dart';
 import '../backup/backup_settings.dart';
 import '../notifications/note_settings.dart';
+import '../notifications/notify_log_screen.dart';
 import '../progress/progress_screen.dart' show ReminderSettings;
 import '../study/study_source_sheet.dart';
 
@@ -282,6 +283,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 detail: l.asrBenchDetail,
                 trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AsrBenchScreen())),
+              ),
+              RubricRow(
+                label: l.notifyLog,
+                detail: l.notifyLogRowDetail,
+                trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotifyLogScreen())),
               ),
               // Experimental, off by default (PLAN.md §33): last, so the rows
               // above keep their place.

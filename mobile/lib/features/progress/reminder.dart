@@ -5,6 +5,7 @@ import '../../app/components/sheet.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/khatm.dart' show dateOnly;
+import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
@@ -69,6 +70,7 @@ class ReadingReminderSource implements NotificationSource {
       for (final at in reminderTimes(now: now, minutes: settings.reminderMinutes, readToday: stats.readToday))
         Reminder(
           at: at,
+          topic: NotifyTopic.reading,
           title: l.reminderTitle,
           body: switch (khatm?.todayTarget(dateOnly(at)) ?? settings.dailyGoalPages) {
             > 0 && final target => l.reminderBodyTarget(l.pagesCount(target), surah, page),

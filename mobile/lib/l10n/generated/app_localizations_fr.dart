@@ -2367,4 +2367,65 @@ class AppLocalizationsFr extends AppLocalizations {
   String myDayStillToDo(String title) {
     return 'Encore à faire : $title';
   }
+
+  @override
+  String get notifyLog => 'Journal des notifications';
+
+  @override
+  String get notifyLogRowDetail => 'Ce qu’il est advenu de chaque rappel, gardé sur ce téléphone uniquement';
+
+  @override
+  String get notifyLogDetail =>
+      'Ce qu’il est advenu de chaque rappel ces 30 derniers jours : ce dont les rappels apprendront. Gardé sur ce téléphone uniquement.';
+
+  @override
+  String get notifyLogEmpty => 'Rien pour l’instant.';
+
+  @override
+  String get notifyLogLatest => 'Les derniers';
+
+  @override
+  String notifyLogCounts(int delivered, int opened, int followed, int shown) {
+    return '$delivered reçus · $opened ouverts · $followed suivis de l’action · $shown laissés dans le volet';
+  }
+
+  @override
+  String notifyLogDhikr(int shown, int closed, int opened) {
+    return '$shown affichés · $closed cartes fermées · $opened ouverts';
+  }
+
+  @override
+  String notifyLogSessions(int count) {
+    return 'Séances de lecture : $count';
+  }
+
+  @override
+  String get notifyKindReading => 'Lecture du jour';
+
+  @override
+  String get notifyKindNotes => 'Notes';
+
+  @override
+  String get notifyKindTasks => 'Ma journée';
+
+  @override
+  String get notifyKindAyah => 'Un verset pour vous aujourd’hui';
+
+  @override
+  String get notifyKindDhikr => 'Dhikr';
+
+  @override
+  String get notifyOutcomeFollowed => 'suivi';
+
+  @override
+  String get notifyOutcomeOpened => 'ouvert';
+
+  @override
+  String get notifyOutcomeNone => 'sans suite';
+
+  @override
+  String get notifyOutcomeWaiting => 'en attente';
+
+  @override
+  String get notifyOutcomeDismissed => 'écarté';
 }

@@ -229,6 +229,28 @@ class NotifyLog {
     return null;
   }
 
+  /// [kind]'s notifications delivered from [from]: how many, how many were
+  /// opened, how many were followed by what they were for, how many were
+  /// still in the shade when settled.
+  ({int delivered, int opened, int followed, int shown}) countsOf(NotifyKind kind, DateTime from) {
+    var delivered = 0, opened = 0, followed = 0, shown = 0;
+    for (final e in entries) {
+      if (e.kind != kind || e.at.isBefore(from)) continue;
+      delivered++;
+      if (e.openedAt != null) opened++;
+      if (e.followed == true) followed++;
+      if (e.stillShown == true) shown++;
+    }
+    return (delivered: delivered, opened: opened, followed: followed, shown: shown);
+  }
+
+  /// The dhikr's days from [from], added up.
+  DhikrDay dhikrSince(DateTime from) {
+    final first = formatLocalMinute(from).substring(0, 10);
+    return dhikr.entries.where((e) => e.key.compareTo(first) >= 0).fold(
+        const DhikrDay(), (sum, e) => sum.plus(shown: e.value.shown, closed: e.value.closed, opened: e.value.opened));
+  }
+
   /// What was due by [now] moves from the outbox to the delivered entries.
   NotifyLog settled(DateTime now) {
     final due = <NotifyEntry>[];

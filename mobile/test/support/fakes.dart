@@ -194,10 +194,19 @@ class FakeReminders implements Reminders {
   final dhikrShown = <DhikrPlan>[];
   String? closeLabel;
 
+  /// What the app's Android code saw, waiting to be taken (PLAN.md §44).
+  final nativeEvents = <NativeNotifyEvent>[];
+
+  /// The tags of the notifications still in the shade.
+  Set<String> inShade = {};
+
   void Function(String payload)? _onOpen;
 
   /// The user taps a notification carrying [payload].
   void tap(String payload) => _onOpen?.call(payload);
+
+  /// The user taps [reminder] as the phone delivered it (with its tag).
+  void tapReminder(Reminder reminder, String payload) => tap(taggedPayload(payload, reminder.tag));
 
   @override
   Future<bool> requestPermission() async {
@@ -277,6 +286,16 @@ class FakeReminders implements Reminders {
 
   @override
   Future<void> onOpen(void Function(String payload) handler) async => _onOpen = handler;
+
+  @override
+  Future<List<NativeNotifyEvent>> takeEvents() async {
+    final taken = List.of(nativeEvents);
+    nativeEvents.clear();
+    return taken;
+  }
+
+  @override
+  Future<Set<String>> shownTags() async => Set.of(inShade);
 }
 
 /// The phone's file picker: what was saved, and what a picked file holds.

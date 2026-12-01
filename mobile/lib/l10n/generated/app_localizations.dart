@@ -3884,6 +3884,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Still to do: {title}'**
   String myDayStillToDo(String title);
+
+  /// No description provided for @notifyLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification log'**
+  String get notifyLog;
+
+  /// No description provided for @notifyLogRowDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'What became of each reminder, kept on this phone only'**
+  String get notifyLogRowDetail;
+
+  /// No description provided for @notifyLogDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'What became of each reminder in the last 30 days: what the reminders will learn from. Kept on this phone only.'**
+  String get notifyLogDetail;
+
+  /// No description provided for @notifyLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet.'**
+  String get notifyLogEmpty;
+
+  /// No description provided for @notifyLogLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get notifyLogLatest;
+
+  /// Developer notification log: one kind's counts over 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'{delivered} delivered · {opened} opened · {followed} followed by the act · {shown} left in the shade'**
+  String notifyLogCounts(int delivered, int opened, int followed, int shown);
+
+  /// Developer notification log: the dhikr's counts over 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} shown · {closed} cards closed · {opened} opened'**
+  String notifyLogDhikr(int shown, int closed, int opened);
+
+  /// Developer notification log: reading sessions begun in 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading sessions: {count}'**
+  String notifyLogSessions(int count);
+
+  /// No description provided for @notifyKindReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reading'**
+  String get notifyKindReading;
+
+  /// No description provided for @notifyKindNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notifyKindNotes;
+
+  /// No description provided for @notifyKindTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My Day'**
+  String get notifyKindTasks;
+
+  /// No description provided for @notifyKindAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'An ayah for you today'**
+  String get notifyKindAyah;
+
+  /// No description provided for @notifyKindDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get notifyKindDhikr;
+
+  /// No description provided for @notifyOutcomeFollowed.
+  ///
+  /// In en, this message translates to:
+  /// **'followed'**
+  String get notifyOutcomeFollowed;
+
+  /// No description provided for @notifyOutcomeOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'opened'**
+  String get notifyOutcomeOpened;
+
+  /// No description provided for @notifyOutcomeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no response'**
+  String get notifyOutcomeNone;
+
+  /// No description provided for @notifyOutcomeWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting'**
+  String get notifyOutcomeWaiting;
+
+  /// No description provided for @notifyOutcomeDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'swiped away'**
+  String get notifyOutcomeDismissed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -7,11 +7,20 @@ import '../features/bookmarks/bookmarks_screen.dart';
 import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/more/more_screen.dart';
 import '../features/navigate/navigate_screen.dart';
+import '../features/notifications/notify_journal.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/reader/reading_review_sheet.dart';
 import '../l10n/l10n.dart';
 import '../services/reminders.dart'
-    show ayahPayloadVerse, dhikrPayload, isAdhanPayload, kahfPayload, khatmPayload, myDayPayload, readingPayload;
+    show
+        ayahPayloadVerse,
+        dhikrPayload,
+        isAdhanPayload,
+        kahfPayload,
+        khatmPayload,
+        myDayPayload,
+        payloadRoute,
+        readingPayload;
 import 'navigation.dart';
 import 'providers.dart';
 import 'routes.dart';
@@ -105,8 +114,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// An ayah for you today: the passage with its meaning.
   /// An adhan: the prayer times, once (a second tap finds them open).
   /// A task reminder: My Day, once.
-  void _opened(String payload) {
+  void _opened(String tapped) {
     if (!mounted) return;
+    // What was tapped, for the reminders (PLAN.md §44); then where it opens.
+    unawaited(ref.read(notifyLogProvider.notifier).tapped(tapped));
+    final payload = payloadRoute(tapped);
     if (payload == readingPayload) {
       Navigator.of(context).popUntil(
         (route) => route.isFirst || route is PopupRoute || route.settings.name == AppRoutes.taraweehName,

@@ -304,6 +304,9 @@ object AyahNotification {
     /** A group of its own (Android 16 silences an ungrouped newcomer). */
     private const val GROUP = "ayah"
 
+    /** Swiped away: told to [DhikrReceiver], for the notification log (PLAN.md §44). */
+    const val ACTION_DISMISSED = "app.rafiq.rafiq.AYAH_DISMISSED"
+
     fun post(context: Context, title: String, text: AyahText, channelName: String) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -320,6 +323,12 @@ object AyahNotification {
             Intent(context, MainActivity::class.java)
                 .putExtra(DhikrNotification.EXTRA_OPEN, "ayah:${text.verse}")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val dismissed = PendingIntent.getBroadcast(
+            context,
+            ID,
+            Intent(context, DhikrReceiver::class.java).setAction(ACTION_DISMISSED),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -339,9 +348,11 @@ object AyahNotification {
             .setGroup(GROUP)
             .setAutoCancel(true)
             .setContentIntent(open)
+            .setDeleteIntent(dismissed)
             .build()
         try {
             manager.notify(ID, notification)
+            NotifyEvents.add(context, NotifyEvents.AYAH_POSTED)
         } catch (e: SecurityException) {
             Log.w("RafiqAyah", "notification refused", e)
         }
