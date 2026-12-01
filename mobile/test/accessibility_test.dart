@@ -347,8 +347,13 @@ void main() {
         await tester.tap(find.text('My Day'));
         await settle(tester);
         expect(find.text('Reminders may come late'), findsOneWidget);
-        await meetsGuidelines(tester); // a task done, one reminded, another day's
-        await tester.tap(find.text('Read two pages'));
+        expect(find.text('THIS WEEK'), findsOneWidget);
+        await meetsGuidelines(tester); // the week, a task done, one reminded, another day's
+        // Today's row (the week above has the title too).
+        final row = find.descendant(of: find.byKey(const ValueKey('task-b')), matching: find.text('Read two pages'));
+        await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+        await settle(tester);
+        await tester.tap(row);
         await settle(tester);
         await meetsGuidelines(tester); // the editor, at a set time
         await tester.tap(find.byKey(const ValueKey('task-around-prayer')));
@@ -446,7 +451,11 @@ void main() {
     await tester.tap(find.text('My Day'));
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'My Day');
-    await tester.tap(find.text('Read two pages'));
+    // Today's row (the week above has the title too).
+    final row = find.descendant(of: find.byKey(const ValueKey('task-b')), matching: find.text('Read two pages'));
+    await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+    await settle(tester);
+    await tester.tap(row);
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'the editor');
     await tester.ensureVisible(find.text('Every day'));

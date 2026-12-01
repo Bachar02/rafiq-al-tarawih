@@ -682,5 +682,9 @@
   "phoneNotificationSettingsDetail": "الأصوات وقناة كل نوع، في إعدادات أندرويد",
   "notifyActionDone": "تمّ",
   "notifyActionLater": "لاحقًا",
-  "notifyActionNotToday": "ليس اليوم"
+  "notifyActionNotToday": "ليس اليوم",
+  "myDayWeek": "هذا الأسبوع",
+  "myDayWeekDone": "{day}: تمّ",
+  "myDayWeekPlanned": "{day}: مقرّر",
+  "myDayWeekLegend": "النقطة الممتلئة: تمّ. الفارغة: مقرّر."
 }

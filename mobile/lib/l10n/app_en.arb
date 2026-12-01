@@ -1619,5 +1619,13 @@
   "notifyActionLater": "Later",
   "@notifyActionLater": {"description": "A button on a task (half an hour) or on the reading reminder (an hour): the same notification again then."},
   "notifyActionNotToday": "Not today",
-  "@notifyActionNotToday": {"description": "A button on the reading reminder: nothing more about reading today. Gentle, no guilt."}
+  "@notifyActionNotToday": {"description": "A button on the reading reminder: nothing more about reading today. Gentle, no guilt."},
+  "myDayWeek": "This week",
+  "@myDayWeek": {"description": "My Day: the last seven days, one row of dots per task (PLAN.md §44, D12). No counts, no word for what was not done."},
+  "myDayWeekDone": "{day}: done",
+  "@myDayWeekDone": {"description": "What a screen reader says for a filled dot; day is the weekday's full name.", "placeholders": {"day": {"type": "String"}}},
+  "myDayWeekPlanned": "{day}: planned",
+  "@myDayWeekPlanned": {"description": "An empty dot: the task was planned that day and not ticked. Neutral, never \"missed\".", "placeholders": {"day": {"type": "String"}}},
+  "myDayWeekLegend": "A filled dot: done. An empty one: planned.",
+  "@myDayWeekLegend": {"description": "Under the week: what the dots mean."}
 }

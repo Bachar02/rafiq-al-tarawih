@@ -2580,4 +2580,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifyActionNotToday => 'ليس اليوم';
+
+  @override
+  String get myDayWeek => 'هذا الأسبوع';
+
+  @override
+  String myDayWeekDone(String day) {
+    return '$day: تمّ';
+  }
+
+  @override
+  String myDayWeekPlanned(String day) {
+    return '$day: مقرّر';
+  }
+
+  @override
+  String get myDayWeekLegend => 'النقطة الممتلئة: تمّ. الفارغة: مقرّر.';
 }

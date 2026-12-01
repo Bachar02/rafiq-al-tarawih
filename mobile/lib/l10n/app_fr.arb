@@ -682,5 +682,9 @@
   "phoneNotificationSettingsDetail": "Les sons, et le canal de chaque type, dans les réglages d’Android",
   "notifyActionDone": "Fait",
   "notifyActionLater": "Plus tard",
-  "notifyActionNotToday": "Pas aujourd’hui"
+  "notifyActionNotToday": "Pas aujourd’hui",
+  "myDayWeek": "Cette semaine",
+  "myDayWeekDone": "{day} : fait",
+  "myDayWeekPlanned": "{day} : prévu",
+  "myDayWeekLegend": "Point plein : fait. Point vide : prévu."
 }

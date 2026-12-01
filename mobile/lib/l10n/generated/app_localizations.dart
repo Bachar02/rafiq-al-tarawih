@@ -4190,6 +4190,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not today'**
   String get notifyActionNotToday;
+
+  /// My Day: the last seven days, one row of dots per task (PLAN.md §44, D12). No counts, no word for what was not done.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get myDayWeek;
+
+  /// What a screen reader says for a filled dot; day is the weekday's full name.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: done'**
+  String myDayWeekDone(String day);
+
+  /// An empty dot: the task was planned that day and not ticked. Neutral, never "missed".
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: planned'**
+  String myDayWeekPlanned(String day);
+
+  /// Under the week: what the dots mean.
+  ///
+  /// In en, this message translates to:
+  /// **'A filled dot: done. An empty one: planned.'**
+  String get myDayWeekLegend;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

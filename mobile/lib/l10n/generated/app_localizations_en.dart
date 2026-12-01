@@ -2526,4 +2526,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifyActionNotToday => 'Not today';
+
+  @override
+  String get myDayWeek => 'This week';
+
+  @override
+  String myDayWeekDone(String day) {
+    return '$day: done';
+  }
+
+  @override
+  String myDayWeekPlanned(String day) {
+    return '$day: planned';
+  }
+
+  @override
+  String get myDayWeekLegend => 'A filled dot: done. An empty one: planned.';
 }
