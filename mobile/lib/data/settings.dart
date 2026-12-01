@@ -21,6 +21,23 @@ enum AppLanguage {
 /// Madinah-mushaf pages turned one at a time.
 enum ReadingLayout { scroll, pages }
 
+/// How much the app reminds on its own initiative (PLAN.md §44, D1): the
+/// notes a day it may add to what the user set themselves.
+enum NotifyLevel {
+  /// Only what the user set: the adhan, tasks, the reminders turned on.
+  mine(0),
+
+  /// One note a day at most (the default).
+  balanced(1),
+
+  /// Two a day at most (as before §44).
+  more(2);
+
+  const NotifyLevel(this.notesPerDay);
+
+  final int notesPerDay;
+}
+
 /// User settings. Immutable; changed through [SettingsStore].
 class AppSettings {
   const AppSettings({
@@ -48,6 +65,9 @@ class AppSettings {
     this.noteLastTenNights = true,
     this.hijriAdjustment = 0,
     this.ayahRemindersOn = false,
+    this.notifyLevel = NotifyLevel.balanced,
+    this.pausedUntilMs = 0,
+    this.pauseKeepsAdhan = true,
     this.useServer = false,
     this.wordHighlight = false,
     this.wordStaleSeconds = defaultWordStaleSeconds,
@@ -153,6 +173,25 @@ class AppSettings {
   /// ayah in Arabic, its meaning a tap away. Off until the user turns it on.
   final bool ayahRemindersOn;
 
+  /// How many notes a day the app may add on its own (PLAN.md §44, D1).
+  final NotifyLevel notifyLevel;
+
+  /// Every reminder paused until then (epoch milliseconds; 0: not paused;
+  /// [pausedForever]: until the user turns them back on). PLAN.md §44, D5.
+  final int pausedUntilMs;
+
+  /// The adhan keeps its times during a pause.
+  final bool pauseKeepsAdhan;
+
+  /// "Until I turn them back on".
+  static final pausedForever = DateTime(9999).millisecondsSinceEpoch;
+
+  /// When the pause ends, if one is set (it may be over).
+  DateTime? get pausedUntil => pausedUntilMs == 0 ? null : DateTime.fromMillisecondsSinceEpoch(pausedUntilMs);
+
+  /// Paused at [now].
+  bool pausedAt(DateTime now) => pausedUntilMs != 0 && pausedUntilMs > now.millisecondsSinceEpoch;
+
   /// The intervals offered, in hours.
   static const dhikrIntervals = [1, 2, 3, 4];
   static const defaultDhikrEveryHours = 2;
@@ -182,6 +221,9 @@ class AppSettings {
     bool? noteLastTenNights,
     int? hijriAdjustment,
     bool? ayahRemindersOn,
+    NotifyLevel? notifyLevel,
+    int? pausedUntilMs,
+    bool? pauseKeepsAdhan,
     bool? useServer,
     bool? wordHighlight,
     double? wordStaleSeconds,
@@ -211,6 +253,9 @@ class AppSettings {
         noteLastTenNights: noteLastTenNights ?? this.noteLastTenNights,
         hijriAdjustment: hijriAdjustment ?? this.hijriAdjustment,
         ayahRemindersOn: ayahRemindersOn ?? this.ayahRemindersOn,
+        notifyLevel: notifyLevel ?? this.notifyLevel,
+        pausedUntilMs: pausedUntilMs ?? this.pausedUntilMs,
+        pauseKeepsAdhan: pauseKeepsAdhan ?? this.pauseKeepsAdhan,
         useServer: useServer ?? this.useServer,
         wordHighlight: wordHighlight ?? this.wordHighlight,
         wordStaleSeconds: wordStaleSeconds ?? this.wordStaleSeconds,
@@ -247,6 +292,9 @@ class SettingsStore {
   static const _noteLastTen = 'note_last_ten_nights';
   static const _hijriAdjustment = 'hijri_adjustment';
   static const _ayahReminders = 'ayah_reminders_on';
+  static const _notifyLevel = 'notify_level';
+  static const _pausedUntil = 'notify_paused_until';
+  static const _pauseKeepsAdhan = 'notify_pause_keeps_adhan';
   static const _useServer = 'recognition_server';
   static const _wordHighlight = 'word_highlight';
   static const _wordStale = 'word_stale_seconds';
@@ -281,6 +329,9 @@ class SettingsStore {
       noteLastTenNights: _prefs.getBool(_noteLastTen) ?? d.noteLastTenNights,
       hijriAdjustment: _validAdjustment(_prefs.getInt(_hijriAdjustment)) ?? d.hijriAdjustment,
       ayahRemindersOn: _prefs.getBool(_ayahReminders) ?? d.ayahRemindersOn,
+      notifyLevel: NotifyLevel.values.asNameMap()[_prefs.getString(_notifyLevel)] ?? d.notifyLevel,
+      pausedUntilMs: _validPause(_prefs.getInt(_pausedUntil)) ?? d.pausedUntilMs,
+      pauseKeepsAdhan: _prefs.getBool(_pauseKeepsAdhan) ?? d.pauseKeepsAdhan,
       useServer: _prefs.getBool(_useServer) ?? d.useServer,
       wordHighlight: _prefs.getBool(_wordHighlight) ?? d.wordHighlight,
       wordStaleSeconds: _knownStale(_prefs.getDouble(_wordStale)) ?? d.wordStaleSeconds,
@@ -312,12 +363,17 @@ class SettingsStore {
     await _prefs.setBool(_noteLastTen, s.noteLastTenNights);
     await _prefs.setInt(_hijriAdjustment, s.hijriAdjustment);
     await _prefs.setBool(_ayahReminders, s.ayahRemindersOn);
+    await _prefs.setString(_notifyLevel, s.notifyLevel.name);
+    await _prefs.setInt(_pausedUntil, s.pausedUntilMs);
+    await _prefs.setBool(_pauseKeepsAdhan, s.pauseKeepsAdhan);
     await _prefs.setBool(_useServer, s.useServer);
     await _prefs.setBool(_wordHighlight, s.wordHighlight);
     await _prefs.setDouble(_wordStale, s.wordStaleSeconds);
   }
 
   static int? _validAdjustment(int? days) => days != null && days.abs() <= maxHijriAdjustment ? days : null;
+
+  static int? _validPause(int? ms) => ms != null && ms >= 0 && ms <= AppSettings.pausedForever ? ms : null;
 
   static int? _validMinutes(int? m) => m != null && m >= 0 && m < 24 * 60 ? m : null;
 

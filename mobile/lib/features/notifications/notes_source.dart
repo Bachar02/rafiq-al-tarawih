@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/calendar/day_context.dart';
 import '../../core/calendar/hijri.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../data/khatm.dart' show dateOnly, daysBetween;
+import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../data/reading_store.dart';
+import '../../data/settings.dart' show NotifyLevel;
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
 import 'notification_planner.dart';
@@ -25,8 +28,14 @@ import 'notification_planner.dart';
 ///   times are known (else at [lastTenAt]).
 ///
 /// No religious quotation is written here: the words are the app's own
-/// (PLAN.md §42, rule 6). Every note passes [policy]: at most two a day,
-/// none at night, none near an adhan, none during Taraweeh.
+/// (PLAN.md §42, rule 6). Every note passes the [NudgePolicy] (PLAN.md §44):
+/// as many a day as the user's level allows (none, one, two), none at
+/// night, none in a prayer window, none during Taraweeh, two hours apart.
+///
+/// One message, not two (PLAN.md §44): with the daily reading reminder on,
+/// Al-Kahf's Friday is carried by the reading reminder itself when it comes
+/// before Maghrib ([kahfInReadingReminder]), and the way back after a break
+/// is left to it.
 class NotesSource implements NotificationSource {
   NotesSource(this._ref);
 
@@ -49,8 +58,25 @@ class NotesSource implements NotificationSource {
   /// Days without reading before the way back is offered.
   static const lapseDays = 3;
 
-  /// The owner: at most 2–3 a day; two.
-  static const policy = NudgePolicy(perDay: 2);
+  /// The rules for the user's level (PLAN.md §44, D1).
+  static NudgePolicy policyFor(NotifyLevel level) => NudgePolicy(perDay: level.notesPerDay);
+
+  /// Without the prayer times, a reading reminder at or before this hour
+  /// on Friday is taken to be before Maghrib.
+  static const kahfLatestHourWithoutPlace = 17;
+
+  /// On [day], the daily reading reminder says Al-Kahf instead of a note of
+  /// its own: both are on, it is Friday, and the reminder comes before
+  /// Maghrib (the day of Jumuah ends at Maghrib for many; without a place,
+  /// before [kahfLatestHourWithoutPlace]:00).
+  static bool kahfInReadingReminder(Ref ref, DayContext day) {
+    final s = ref.read(settingsProvider);
+    if (!s.reminderOn || !s.noteKahf || !day.isJumuah) return false;
+    final at = DateTime(day.date.year, day.date.month, day.date.day).add(Duration(minutes: s.reminderMinutes));
+    final maghrib = day.prayer?.at(Prayer.maghrib);
+    if (maghrib == null) return at.hour < kahfLatestHourWithoutPlace;
+    return at.isBefore(ref.read(wallClockProvider)(maghrib));
+  }
 
   @override
   NotificationSourceId get id => NotificationSourceId.notes;
@@ -58,7 +84,7 @@ class NotesSource implements NotificationSource {
   @override
   bool get isOn {
     final s = _ref.read(settingsProvider);
-    return s.noteKahf || s.noteEncouragement || s.noteRamadan || s.noteLastTenNights;
+    return s.notifyLevel.notesPerDay > 0 && (s.noteKahf || s.noteEncouragement || s.noteRamadan || s.noteLastTenNights);
   }
 
   @override
@@ -90,8 +116,15 @@ class NotesSource implements NotificationSource {
       bool kahfOpened(DateTime day) => {...counted.on(day), ...pending.on(day)}.any(kahf.contains);
       for (final day in days) {
         if (!day.isJumuah || (day.date == today && kahfOpened(day.date))) continue;
+        if (kahfInReadingReminder(_ref, day)) continue;
         candidates.add(Nudge(
-          Reminder(at: on(day.date, kahfAt), title: l.noteKahfTitle, body: l.noteKahfBody, payload: kahfPayload),
+          Reminder(
+            at: on(day.date, kahfAt),
+            title: l.noteKahfTitle,
+            body: l.noteKahfBody,
+            payload: kahfPayload,
+            topic: NotifyTopic.kahf,
+          ),
           priority: 2,
         ));
       }
@@ -110,6 +143,7 @@ class NotesSource implements NotificationSource {
             title: l.noteRamadanTitle,
             body: planned ? body : '$body ${l.noteRamadanPlan}',
             payload: khatmPayload,
+            topic: NotifyTopic.ramadan,
           ),
           priority: 3,
         ));
@@ -126,6 +160,7 @@ class NotesSource implements NotificationSource {
             title: l.noteLastTenTitle,
             body: l.noteLastTenBody,
             payload: readingPayload,
+            topic: NotifyTopic.lastTen,
           ),
           priority: 3,
         ));
@@ -137,12 +172,19 @@ class NotesSource implements NotificationSource {
       final run = stats.currentRun;
       if (!settings.reminderOn && run >= runAtStake && !stats.readToday) {
         candidates.add(Nudge(
-          Reminder(at: on(today, runAt), title: l.noteRunTitle(run), body: l.noteRunBody, payload: readingPayload),
+          Reminder(
+            at: on(today, runAt),
+            title: l.noteRunTitle(run),
+            body: l.noteRunBody,
+            payload: readingPayload,
+            topic: NotifyTopic.run,
+          ),
           priority: 1,
         ));
       }
       final last = _lastDayRead(counted, pending);
-      if (last != null) {
+      // With the daily reminder on, it already says where to continue.
+      if (last != null && !settings.reminderOn) {
         final back = DateTime(last.year, last.month, last.day + lapseDays);
         if (daysBetween(today, back) >= 0) {
           final quran = _ref.read(quranProvider);
@@ -154,6 +196,7 @@ class NotesSource implements NotificationSource {
               title: l.noteBackTitle,
               body: l.noteBackBody(surah, quran.pageOf(resume)),
               payload: readingPayload,
+              topic: NotifyTopic.back,
             ),
             priority: 1,
           ));
@@ -161,14 +204,14 @@ class NotesSource implements NotificationSource {
       }
     }
 
-    // The prayer times of the horizon, where a place is set (whether or not
-    // the adhan is on): no note comes on top of a prayer.
-    final adhans = [
+    // The prayer windows of the horizon, where a place is set (whether or
+    // not the adhan is on): no note comes on top of a prayer.
+    final windows = [
       for (final day in days)
-        if (day.prayer case final times?)
-          for (final prayer in Prayer.called) wallClock(times.at(prayer)),
+        if (day.prayer case final times?) ...PrayerWindows.of(times, friday: day.isJumuah, convert: wallClock),
     ];
-    return policy.apply(candidates, now: now, adhans: adhans, quietUntil: context.quietUntil);
+    return policyFor(settings.notifyLevel)
+        .apply(candidates, now: now, windows: windows, quietUntil: context.quietUntil);
   }
 
   /// The latest day with reading, counted or waiting.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +11,7 @@ import '../prayer/adhan_sync.dart' show AdhanSource;
 import '../progress/reminder.dart' show ReadingReminderSource;
 import 'ayah_source.dart';
 import 'notes_source.dart';
+import 'notify_journal.dart';
 import 'notification_policy.dart';
 
 export 'notification_policy.dart';
@@ -37,6 +40,8 @@ abstract interface class NotificationSource {
 ///   restore, or when the user turns something on or off);
 /// - off since the app started: nothing is sent (turning off sends);
 /// - the Taraweeh quiet, one for all sources ([taraweeh]);
+/// - a pause the user asked for (PLAN.md §44, D5): nothing until it ends,
+///   except the adhan unless the user paused it too;
 /// - the alarm budget ([AlarmBudget]);
 /// - a source that fails never stops another, and never throws to the app.
 class NotificationPlanner {
@@ -78,10 +83,37 @@ class NotificationPlanner {
   /// Sends what changed, for [only] these sources (all by default).
   /// [force]: send whatever this run sent before, changed or not. Completes
   /// when every source asked has been dealt with. Never throws.
-  Future<void> sync({bool force = false, Set<NotificationSourceId>? only}) => Future.wait([
-        for (final s in sources)
-          if (only == null || only.contains(s.id)) _enqueue(s, force),
-      ]);
+  Future<void> sync({bool force = false, Set<NotificationSourceId>? only}) {
+    // What came of the notifications so far (PLAN.md §44): first in the
+    // log's queue, never holding up a scheduling.
+    // The shade first: the sources below may withdraw what is in it.
+    final shade = _shade();
+    unawaited(_log((log) => log.refresh(shade: shade)));
+    return Future.wait([
+      for (final s in sources)
+        if (only == null || only.contains(s.id)) _enqueue(s, force),
+    ]);
+  }
+
+  /// The ids still in the shade, asked of the phone before any scheduling
+  /// (the phone answers in order); null when it cannot say.
+  Future<Set<int>?> _shade() async {
+    try {
+      return await _ref.read(remindersProvider).shownIds();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The notification log, when the app has one: it must never stop a
+  /// scheduling, so its failures are reported and go no further.
+  Future<void> _log(Future<void> Function(NotifyLogController log) step) async {
+    try {
+      await step(_ref.read(notifyLogProvider.notifier));
+    } catch (e, stack) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'notification log'));
+    }
+  }
 
   /// Taraweeh mode began (or ended): quiet for [taraweehQuiet] (or no more).
   Future<void> taraweeh({required bool on}) {
@@ -101,7 +133,7 @@ class NotificationPlanner {
       if (!force && !source.isOn && !_sent.containsKey(id)) return;
       final reminders = _ref.read(remindersProvider);
       final exact = !source.isOn || await reminders.canScheduleExact();
-      final next = AlarmBudget.fit(id, source.plan(context(exact: exact)));
+      final next = AlarmBudget.fit(id, _paused(id, source.plan(context(exact: exact))));
       final today = dateOnly(_now);
       final rule = next is RuleOutput || next is AyahRuleOutput;
       final unchanged = _sent[id] == next && (!rule || next.isEmpty || _sentOn[id] == today);
@@ -109,6 +141,7 @@ class NotificationPlanner {
       switch (next) {
         case ScheduledOutput(:final kind, reminders: final list, :final channelName):
           await reminders.replace(list, channelName: channelName, kind: kind);
+          await _log((log) => log.sent(kind, list));
         case RuleOutput(:final plan, :final channelName, :final closeLabel):
           await reminders.scheduleDhikr(plan, channelName: channelName, closeLabel: closeLabel);
         case AyahRuleOutput(:final plan, :final channelName):
@@ -121,6 +154,30 @@ class NotificationPlanner {
         FlutterErrorDetails(exception: e, stack: stack, library: 'notifications (${source.id.name})'),
       );
     }
+  }
+
+  /// [output] without what falls in the user's pause (PLAN.md §44, D5): the
+  /// lists keep what comes after it, the rules the phone follows are quiet
+  /// until it ends. The adhan keeps its times unless the user paused it too.
+  SourceOutput _paused(NotificationSourceId id, SourceOutput output) {
+    final settings = _ref.read(settingsProvider);
+    final until = settings.pausedUntil;
+    if (until == null || !settings.pausedAt(_now)) return output;
+    if (id == NotificationSourceId.adhan && settings.pauseKeepsAdhan) return output;
+    return switch (output) {
+      ScheduledOutput(:final kind, :final reminders, :final channelName) => ScheduledOutput(
+          kind,
+          [
+            for (final r in reminders)
+              if (r.at.isAfter(until)) r
+          ],
+          channelName: channelName,
+        ),
+      RuleOutput(:final plan, :final channelName, :final closeLabel) =>
+        plan.isOff ? output : RuleOutput(plan.quietTill(until), channelName: channelName, closeLabel: closeLabel),
+      AyahRuleOutput(:final plan, :final channelName) =>
+        plan.isOff ? output : AyahRuleOutput(plan.quietTill(until), channelName: channelName),
+    };
   }
 
   /// For tests: what was last sent for [id] in this run.

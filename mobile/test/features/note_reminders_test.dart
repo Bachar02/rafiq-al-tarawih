@@ -209,16 +209,34 @@ void main() {
       expect(notes.single.at.day, 27);
     });
 
-    test('two a day at most: on Friday 5 February, Ramadan and Al-Kahf win over a run at stake', () async {
+    /// Friday 5 February 2027: Al-Kahf at 9:00, Ramadan is near at 10:00, a
+    /// run at stake at 20:30.
+    Future<List<String?>> friday(String level) async {
       final notes = await notesWith(
         {
           'note_last_ten_nights': false,
+          'notify_level': level,
           PrefsReadingStore.logKey: log(['2027-02-02', '2027-02-03', '2027-02-04'])
         },
         now: DateTime(2027, 2, 5, 8),
       );
-      final friday = notes.where((n) => n.at.day == 5 && n.at.month == 2).toList();
-      expect([for (final n in friday) n.payload], [kahfPayload, khatmPayload]);
+      return [
+        for (final n in notes)
+          if (n.at.day == 5 && n.at.month == 2) n.payload
+      ];
+    }
+
+    test('one a day by default (PLAN.md §44, D1): on a busy Friday, Ramadan is near wins', () async {
+      expect(await friday('balanced'), [khatmPayload]);
+    });
+
+    test('"More": two a day, two hours apart: Ramadan, then the run; Al-Kahf an hour before Ramadan is left out',
+        () async {
+      expect(await friday('more'), [khatmPayload, readingPayload]);
+    });
+
+    test('"Only what I set": no notes at all', () async {
+      expect(await friday('mine'), isEmpty);
     });
 
     test('each kind its own switch', () async {
@@ -240,7 +258,7 @@ void main() {
     }
 
     Future<void> openMoreReminders(WidgetTester tester) async {
-      await openSettings(tester);
+      await openNotifications(tester);
       await tester.scrollUntilVisible(find.text('Al-Kahf on Fridays'), 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
     }
@@ -300,7 +318,7 @@ void main() {
       await launch(tester, {});
       await openMoreReminders(tester);
       expect(find.text('MORE REMINDERS'), findsOneWidget);
-      expect(find.text('Two a day at most, never at night or at prayer time.'), findsOneWidget);
+      expect(find.text('Within the amount chosen above; never at night or near a prayer.'), findsOneWidget);
       await tester.tap(find.text('Al-Kahf on Fridays'));
       await tester.pumpAndSettle();
       expect(h.reminders.notes, isEmpty, reason: 'encouragement has nothing to say yet, Al-Kahf is off');

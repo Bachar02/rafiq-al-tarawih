@@ -3402,7 +3402,7 @@ abstract class AppLocalizations {
   /// No description provided for @notesLimit.
   ///
   /// In en, this message translates to:
-  /// **'Two a day at most, never at night or at prayer time.'**
+  /// **'Within the amount chosen above; never at night or near a prayer.'**
   String get notesLimit;
 
   /// No description provided for @hijriDate.
@@ -3884,6 +3884,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Still to do: {title}'**
   String myDayStillToDo(String title);
+
+  /// No description provided for @notifyLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification log'**
+  String get notifyLog;
+
+  /// No description provided for @notifyLogRowDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'What became of each reminder, kept on this phone only'**
+  String get notifyLogRowDetail;
+
+  /// No description provided for @notifyLogDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'What became of each reminder in the last 30 days: what the reminders will learn from. Kept on this phone only.'**
+  String get notifyLogDetail;
+
+  /// No description provided for @notifyLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet.'**
+  String get notifyLogEmpty;
+
+  /// No description provided for @notifyLogLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get notifyLogLatest;
+
+  /// Developer notification log: one kind's counts over 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'{delivered} delivered · {opened} opened · {followed} followed by the act · {shown} left in the shade'**
+  String notifyLogCounts(int delivered, int opened, int followed, int shown);
+
+  /// Developer notification log: the dhikr's counts over 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} shown · {closed} cards closed · {opened} opened'**
+  String notifyLogDhikr(int shown, int closed, int opened);
+
+  /// Developer notification log: reading sessions begun in 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading sessions: {count}'**
+  String notifyLogSessions(int count);
+
+  /// No description provided for @notifyKindReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reading'**
+  String get notifyKindReading;
+
+  /// No description provided for @notifyKindNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notifyKindNotes;
+
+  /// No description provided for @notifyKindTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'My Day'**
+  String get notifyKindTasks;
+
+  /// No description provided for @notifyKindAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'An ayah for you today'**
+  String get notifyKindAyah;
+
+  /// No description provided for @notifyKindDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get notifyKindDhikr;
+
+  /// No description provided for @notifyOutcomeFollowed.
+  ///
+  /// In en, this message translates to:
+  /// **'followed'**
+  String get notifyOutcomeFollowed;
+
+  /// No description provided for @notifyOutcomeOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'opened'**
+  String get notifyOutcomeOpened;
+
+  /// No description provided for @notifyOutcomeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no response'**
+  String get notifyOutcomeNone;
+
+  /// No description provided for @notifyOutcomeWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting'**
+  String get notifyOutcomeWaiting;
+
+  /// No description provided for @notifyOutcomeDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'swiped away'**
+  String get notifyOutcomeDismissed;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notifyPausedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get notifyPausedShort;
+
+  /// No description provided for @notifyLevelQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How much should Rafiq remind you?'**
+  String get notifyLevelQuestion;
+
+  /// No description provided for @notifyLevelMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what I set'**
+  String get notifyLevelMine;
+
+  /// No description provided for @notifyLevelMineDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The adhan, your tasks and the reminders you turned on. No notes from Rafiq.'**
+  String get notifyLevelMineDetail;
+
+  /// No description provided for @notifyLevelBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get notifyLevelBalanced;
+
+  /// No description provided for @notifyLevelBalancedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Also one note a day at most from Rafiq, never at night or near a prayer.'**
+  String get notifyLevelBalancedDetail;
+
+  /// No description provided for @notifyLevelMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get notifyLevelMore;
+
+  /// No description provided for @notifyLevelMoreDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Also up to two notes a day from Rafiq, two hours apart, never at night or near a prayer.'**
+  String get notifyLevelMoreDetail;
+
+  /// No description provided for @pauseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause all reminders'**
+  String get pauseAll;
+
+  /// No description provided for @pauseAllDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'For a day, a few days, or until you turn them back on'**
+  String get pauseAllDetail;
+
+  /// No description provided for @pauseExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing from Rafiq until then. No reason needed.'**
+  String get pauseExplanation;
+
+  /// No description provided for @pauseDay.
+  ///
+  /// In en, this message translates to:
+  /// **'For a day'**
+  String get pauseDay;
+
+  /// No description provided for @pauseThreeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'For 3 days'**
+  String get pauseThreeDays;
+
+  /// No description provided for @pauseWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'For a week'**
+  String get pauseWeek;
+
+  /// No description provided for @pauseUntilOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Until I turn them back on'**
+  String get pauseUntilOn;
+
+  /// No description provided for @pauseKeepAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the adhan'**
+  String get pauseKeepAdhan;
+
+  /// No description provided for @pauseKeepAdhanDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'At its times, as you set it'**
+  String get pauseKeepAdhanDetail;
+
+  /// Notifications screen: the pause's end, a date and a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused until {when}'**
+  String pausedUntil(String when);
+
+  /// No description provided for @pausedIndefinitely.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused until you turn them back on'**
+  String get pausedIndefinitely;
+
+  /// No description provided for @pauseAdhanKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The adhan keeps its times'**
+  String get pauseAdhanKept;
+
+  /// No description provided for @pauseAdhanToo.
+  ///
+  /// In en, this message translates to:
+  /// **'The adhan is paused too'**
+  String get pauseAdhanToo;
+
+  /// No description provided for @resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resume;
+
+  /// No description provided for @remindersResumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are on again'**
+  String get remindersResumed;
+
+  /// No description provided for @remindersPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders paused'**
+  String get remindersPaused;
+
+  /// No description provided for @notifySetElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Set where they belong'**
+  String get notifySetElsewhere;
+
+  /// No description provided for @adhanRowDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Each prayer\'s alert, in Prayer times'**
+  String get adhanRowDetail;
+
+  /// Notifications screen: how many My Day tasks have a reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No task reminds you} =1{1 task reminds you} other{{count} tasks remind you}}'**
+  String myDayRemindCount(int count);
+
+  /// No description provided for @phoneNotificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone notification settings'**
+  String get phoneNotificationSettings;
+
+  /// No description provided for @phoneNotificationSettingsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds, and each kind\'s channel, in Android\'s own settings'**
+  String get phoneNotificationSettingsDetail;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

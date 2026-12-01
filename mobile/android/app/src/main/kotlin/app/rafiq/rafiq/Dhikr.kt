@@ -79,6 +79,9 @@ data class DhikrText(val id: String, val arabic: String, val said: String?, val 
  * The rule: a dhikr on the hour, every [everyHours] hours from [fromHour] to
  * [toHour] each day (local time, as the phone's clock reads it then, so a
  * change of time zone or of clocks follows), none at or before [quietUntil].
+ * A slot inside one of the [avoid] spans (the prayer windows, PLAN.md §44)
+ * comes at the span's end instead; lib/services/reminders.dart's
+ * `DhikrPlan.times` is the same rule in Dart.
  */
 data class DhikrPlan(
     val title: String,
@@ -87,23 +90,28 @@ data class DhikrPlan(
     val toHour: Int,
     val quietUntil: Long?,
     val items: List<DhikrText>,
+    val avoid: List<LongArray> = emptyList(),
 ) {
     private val stride get() = everyHours.coerceAtLeast(1)
 
-    /** The slots of the day [days] days from [t]'s day, in order. */
+    private fun clear(t: Long): Long = avoid.firstOrNull { t >= it[0] && t < it[1] }?.get(1) ?: t
+
+    /** The slots of the day [days] days from [t]'s day, in order, moved out of [avoid]. */
     private fun slotsOfDay(t: Long, days: Int): List<Long> {
         val day = Calendar.getInstance().apply {
             timeInMillis = t
             add(Calendar.DAY_OF_YEAR, days)
         }
         return (fromHour..toHour step stride).map { hour ->
-            (day.clone() as Calendar).apply {
-                set(Calendar.HOUR_OF_DAY, hour)
-                set(Calendar.MINUTE, 0)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-            }.timeInMillis
-        }
+            clear(
+                (day.clone() as Calendar).apply {
+                    set(Calendar.HOUR_OF_DAY, hour)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }.timeInMillis,
+            )
+        }.distinct().sorted()
     }
 
     /** The first slot after [t], and after [quietUntil]. */
@@ -125,11 +133,13 @@ data class DhikrPlan(
         .put("from", fromHour)
         .put("to", toHour)
         .put("quietUntil", quietUntil ?: JSONObject.NULL)
+        .put("avoid", JSONArray().apply { avoid.forEach { put(JSONArray().put(it[0]).put(it[1])) } })
         .put("items", JSONArray().apply { items.forEach { put(it.toJson()) } })
 
     companion object {
         fun fromJson(o: JSONObject): DhikrPlan {
             val items = o.getJSONArray("items")
+            val avoid = o.optJSONArray("avoid")
             return DhikrPlan(
                 title = o.getString("title"),
                 everyHours = o.getInt("every"),
@@ -137,6 +147,10 @@ data class DhikrPlan(
                 toHour = o.getInt("to"),
                 quietUntil = if (o.isNull("quietUntil")) null else o.getLong("quietUntil"),
                 items = (0 until items.length()).map { DhikrText.fromJson(items.getJSONObject(it)) },
+                avoid = if (avoid == null) emptyList() else (0 until avoid.length()).map {
+                    val span = avoid.getJSONArray(it)
+                    longArrayOf(span.getLong(0), span.getLong(1))
+                },
             )
         }
 
@@ -147,6 +161,10 @@ data class DhikrPlan(
             toHour = (m["to"] as Number).toInt(),
             quietUntil = (m["quietUntil"] as Number?)?.toLong(),
             items = (m["items"] as List<*>).map { DhikrText.fromMap(it as Map<*, *>) },
+            avoid = (m["avoid"] as List<*>? ?: emptyList<Any>()).map {
+                val span = it as List<*>
+                longArrayOf((span[0] as Number).toLong(), (span[1] as Number).toLong())
+            },
         )
     }
 }
@@ -257,6 +275,8 @@ object DhikrSchedule {
         if (plan.quietUntil != null && slot <= plan.quietUntil) return
         if (now - slot >= plan.everyHours.coerceAtLeast(1) * HOUR_MS) return // past its turn
         deliver(context, plan.title, draw(context, plan.items))
+        // For the notification log (PLAN.md §44); "Show one now" is not counted.
+        NotifyEvents.add(context, NotifyEvents.DHIKR_SHOWN)
     }
 
     /**
@@ -381,6 +401,7 @@ class DhikrReceiver : BroadcastReceiver() {
         when (intent.action) {
             DhikrSchedule.ACTION_FIRE -> DhikrSchedule.fire(app)
             AyahSchedule.ACTION_FIRE -> AyahSchedule.fire(app)
+            AyahNotification.ACTION_DISMISSED -> NotifyEvents.add(app, NotifyEvents.AYAH_DISMISSED)
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             "android.intent.action.QUICKBOOT_POWERON",
@@ -526,6 +547,7 @@ object DhikrCard {
             setTitle("Rafiq dhikr")
         }
         card.setOnClickListener {
+            NotifyEvents.add(context, NotifyEvents.DHIKR_CLOSED)
             card.animate().alpha(0f).setDuration(150).withEndAction {
                 hide(context)
                 DhikrNotification.cancel(context)

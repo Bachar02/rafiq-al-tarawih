@@ -2124,7 +2124,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noteEncouragementDetail => 'حين تكون سلسلة أيامك على المحك، أو بعد أيام بلا قراءة';
 
   @override
-  String get notesLimit => 'اثنان في اليوم على الأكثر، لا ليلًا ولا وقت الصلاة.';
+  String get notesLimit => 'ضمن القدر المختار أعلاه، لا ليلًا ولا قرب الصلاة.';
 
   @override
   String get hijriDate => 'التاريخ الهجري';
@@ -2405,4 +2405,169 @@ class AppLocalizationsAr extends AppLocalizations {
   String myDayStillToDo(String title) {
     return 'لم يُنجز بعد: $title';
   }
+
+  @override
+  String get notifyLog => 'سجلّ التنبيهات';
+
+  @override
+  String get notifyLogRowDetail => 'ما آل إليه كل تذكير، محفوظ على هذا الهاتف فقط';
+
+  @override
+  String get notifyLogDetail =>
+      'ما آل إليه كل تذكير في الأيام الثلاثين الأخيرة: ما ستتعلّم منه التذكيرات. محفوظ على هذا الهاتف فقط.';
+
+  @override
+  String get notifyLogEmpty => 'لا شيء بعد.';
+
+  @override
+  String get notifyLogLatest => 'الأحدث';
+
+  @override
+  String notifyLogCounts(int delivered, int opened, int followed, int shown) {
+    return 'وصل $delivered · فُتح $opened · تلاه الفعل $followed · بقي في لوحة الإشعارات $shown';
+  }
+
+  @override
+  String notifyLogDhikr(int shown, int closed, int opened) {
+    return 'ظهر $shown · أُغلقت $closed بطاقة · فُتح $opened';
+  }
+
+  @override
+  String notifyLogSessions(int count) {
+    return 'جلسات القراءة: $count';
+  }
+
+  @override
+  String get notifyKindReading => 'القراءة اليومية';
+
+  @override
+  String get notifyKindNotes => 'التنبيهات';
+
+  @override
+  String get notifyKindTasks => 'يومي';
+
+  @override
+  String get notifyKindAyah => 'آية لك اليوم';
+
+  @override
+  String get notifyKindDhikr => 'الذكر';
+
+  @override
+  String get notifyOutcomeFollowed => 'تلاه الفعل';
+
+  @override
+  String get notifyOutcomeOpened => 'فُتح';
+
+  @override
+  String get notifyOutcomeNone => 'بلا استجابة';
+
+  @override
+  String get notifyOutcomeWaiting => 'قيد الانتظار';
+
+  @override
+  String get notifyOutcomeDismissed => 'أُزيح';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get notifyPausedShort => 'متوقفة';
+
+  @override
+  String get notifyLevelQuestion => 'كم تريد أن يذكّرك رفيق؟';
+
+  @override
+  String get notifyLevelMine => 'ما اخترته فقط';
+
+  @override
+  String get notifyLevelMineDetail => 'الأذان ومهامك والتذكيرات التي فعّلتها. لا تنبيهات من رفيق.';
+
+  @override
+  String get notifyLevelBalanced => 'متوازن';
+
+  @override
+  String get notifyLevelBalancedDetail => 'ومعها تنبيه واحد في اليوم على الأكثر من رفيق، لا ليلًا ولا قرب الصلاة.';
+
+  @override
+  String get notifyLevelMore => 'أكثر';
+
+  @override
+  String get notifyLevelMoreDetail => 'ومعها حتى تنبيهين في اليوم من رفيق، بينهما ساعتان، لا ليلًا ولا قرب الصلاة.';
+
+  @override
+  String get pauseAll => 'إيقاف كل التذكيرات مؤقتًا';
+
+  @override
+  String get pauseAllDetail => 'ليوم أو بضعة أيام أو حتى تعيد تشغيلها';
+
+  @override
+  String get pauseExplanation => 'لا شيء من رفيق حتى ذلك الحين، دون حاجة إلى سبب.';
+
+  @override
+  String get pauseDay => 'ليوم واحد';
+
+  @override
+  String get pauseThreeDays => 'لثلاثة أيام';
+
+  @override
+  String get pauseWeek => 'لأسبوع';
+
+  @override
+  String get pauseUntilOn => 'حتى أعيد تشغيلها';
+
+  @override
+  String get pauseKeepAdhan => 'إبقاء الأذان';
+
+  @override
+  String get pauseKeepAdhanDetail => 'في أوقاته كما ضبطته';
+
+  @override
+  String pausedUntil(String when) {
+    return 'متوقفة حتى $when';
+  }
+
+  @override
+  String get pausedIndefinitely => 'متوقفة حتى تعيد تشغيلها';
+
+  @override
+  String get pauseAdhanKept => 'الأذان يبقى في أوقاته';
+
+  @override
+  String get pauseAdhanToo => 'الأذان متوقف أيضًا';
+
+  @override
+  String get resume => 'استئناف';
+
+  @override
+  String get remindersResumed => 'عادت التذكيرات';
+
+  @override
+  String get remindersPaused => 'التذكيرات متوقفة مؤقتًا';
+
+  @override
+  String get notifySetElsewhere => 'تُضبط في مكانها';
+
+  @override
+  String get adhanRowDetail => 'تنبيه كل صلاة، في مواقيت الصلاة';
+
+  @override
+  String myDayRemindCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة بتذكير',
+      many: '$count مهمة بتذكير',
+      few: '$count مهام بتذكير',
+      two: 'مهمتان بتذكير',
+      one: 'مهمة واحدة بتذكير',
+      zero: 'لا مهمة بتذكير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneNotificationSettings => 'إعدادات إشعارات الهاتف';
+
+  @override
+  String get phoneNotificationSettingsDetail => 'الأصوات وقناة كل نوع، في إعدادات أندرويد';
 }

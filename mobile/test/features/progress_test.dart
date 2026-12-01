@@ -264,9 +264,9 @@ void main() {
       expect(h.reminders.scheduled.first.body, matches(RegExp(r'^\d+ pages today\. Continue at Al-Fatiha, page 1\.$')));
     });
 
-    testWidgets('in Settings too', (tester) async {
+    testWidgets('in Settings → Notifications too', (tester) async {
       await launch(tester);
-      await openSettings(tester);
+      await openNotifications(tester);
       expect(find.text('DAILY REMINDER'), findsOneWidget);
       expect(find.text('A notification on days you haven’t read yet'), findsOneWidget);
     });

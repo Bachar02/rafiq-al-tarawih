@@ -20,9 +20,11 @@ import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/duas.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/note.dart';
+import 'package:rafiq/data/notify_log.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/quran.dart';
 import 'package:rafiq/data/reading_store.dart';
+import 'package:rafiq/data/reading_times.dart';
 import 'package:rafiq/data/settings.dart';
 import 'package:rafiq/data/study_text.dart';
 import 'package:rafiq/data/taraweeh_khatm.dart';
@@ -192,10 +194,19 @@ class FakeReminders implements Reminders {
   final dhikrShown = <DhikrPlan>[];
   String? closeLabel;
 
+  /// What the app's Android code saw, waiting to be taken (PLAN.md §44).
+  final nativeEvents = <NativeNotifyEvent>[];
+
+  /// The ids of the notifications still in the shade.
+  Set<int> inShade = {};
+
   void Function(String payload)? _onOpen;
 
   /// The user taps a notification carrying [payload].
   void tap(String payload) => _onOpen?.call(payload);
+
+  /// The user taps [reminder] as the phone delivered it (with its tag).
+  void tapReminder(Reminder reminder, String payload) => tap(taggedPayload(payload, reminder.tag));
 
   @override
   Future<bool> requestPermission() async {
@@ -275,6 +286,22 @@ class FakeReminders implements Reminders {
 
   @override
   Future<void> onOpen(void Function(String payload) handler) async => _onOpen = handler;
+
+  @override
+  Future<List<NativeNotifyEvent>> takeEvents() async {
+    final taken = List.of(nativeEvents);
+    nativeEvents.clear();
+    return taken;
+  }
+
+  @override
+  Future<Set<int>> shownIds() async => Set.of(inShade);
+
+  /// How often the phone's notification settings were opened.
+  int settingsOpened = 0;
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
 }
 
 /// The phone's file picker: what was saved, and what a picked file holds.
@@ -422,6 +449,14 @@ class FailingStore implements ReadingStore {
   DayTasks dayTasks() => _inner.dayTasks();
   @override
   Future<bool> saveDayTasks(DayTasks t) async => !failing && await _inner.saveDayTasks(t);
+  @override
+  NotifyLog notifyLog() => _inner.notifyLog();
+  @override
+  Future<bool> saveNotifyLog(NotifyLog log) async => !failing && await _inner.saveNotifyLog(log);
+  @override
+  ReadingTimes readingTimes() => _inner.readingTimes();
+  @override
+  Future<bool> saveReadingTimes(ReadingTimes t) async => !failing && await _inner.saveReadingTimes(t);
 }
 
 Quran? _quran;

@@ -8,6 +8,7 @@ import 'package:rafiq/app/app_scope.dart';
 import 'package:rafiq/app/providers.dart';
 import 'package:rafiq/data/backup.dart';
 import 'package:rafiq/data/milestones.dart';
+import 'package:rafiq/data/notify_log.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/features/reader/reader_screen.dart';
 import 'package:rafiq/features/settings/settings_screen.dart';
@@ -79,8 +80,17 @@ void main() {
     // Exactly the backup's values; then the app, opened again on a backup
     // made before celebrations, records that it starts them with nothing
     // celebrated: what the backup had reached is history (PLAN.md §42).
-    expect({...stored()}..remove(CelebrationStore.key), values);
+    // So does the notification log (PLAN.md §44): only what the restored
+    // settings scheduled, nothing of this phone's.
+    expect(
+        {...stored()}
+          ..remove(CelebrationStore.key)
+          ..remove(PrefsReadingStore.notifyLogKey),
+        values);
     expect(stored()[CelebrationStore.key], '{"v":1,"ids":[]}');
+    final log = PrefsReadingStore(h.prefs).notifyLog();
+    expect(log.entries, isEmpty);
+    expect(log.outbox.keys, unorderedEquals([NotifyKind.reading, NotifyKind.note]));
     expect(find.byType(SettingsScreen), findsNothing, reason: 'the app opened again');
     expect(find.text('Backup restored'), findsOneWidget);
     final container = ProviderScope.containerOf(tester.element(find.byType(ReaderScreen)));

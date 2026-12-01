@@ -139,7 +139,7 @@ void main() {
       expect(h.reminders.ayah.items.firstWhere((i) => i.id == '2:186').reference, 'البقرة 2:186');
     });
 
-    test('with a place: ten minutes either side of each prayer of the next 30 days kept clear', () async {
+    test('with a place: each prayer window of the next 30 days kept clear (10 min before, 30 after)', () async {
       await planned({'ayah_reminders_on': true, ...tunis});
       final avoid = h.reminders.ayah.avoid;
       expect(avoid, hasLength(30 * 5));
@@ -148,7 +148,7 @@ void main() {
           .timesOn(DateTime(2026, 11, 4))!
           .at(Prayer.fajr);
       expect(
-          avoid.first, (start: fajr.subtract(const Duration(minutes: 10)), end: fajr.add(const Duration(minutes: 10))));
+          avoid.first, (start: fajr.subtract(const Duration(minutes: 10)), end: fajr.add(const Duration(minutes: 30))));
     });
 
     test('Ramadan: the next two, by the Hijri date and its adjustment', () async {
@@ -217,9 +217,10 @@ void main() {
       expect(find.byType(StudyScreen), findsNothing);
     });
 
-    testWidgets('Settings: its own switch, off by default; on asks to notify first; off stops it', (tester) async {
+    testWidgets('Settings → Notifications: its own switch, off by default; on asks to notify first; off stops it',
+        (tester) async {
       await launch(tester, {});
-      await openSettings(tester);
+      await openNotifications(tester);
       await tester.scrollUntilVisible(find.text('An ayah for you today'), 200,
           scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();

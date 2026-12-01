@@ -1555,3 +1555,92 @@ The pack itself is 54,911,531 bytes as Play serves it (`asset-slices/model_pack-
 **Release commands now:** `py tools/whisper_export/install_model.py`, then `flutter build appbundle --release --flavor play --split-debug-info=<kept folder>` (Play) and `flutter build apk --release --split-per-abi --flavor sideload --split-debug-info=<kept folder>` (sideload). Outputs: `build/app/outputs/bundle/playRelease/app-play-release.aab` and `build/app/outputs/flutter-apk/app-arm64-v8a-sideload-release.apk`.
 
 **For native review:** the 13 new French and Arabic strings.
+
+
+## 44. Smart reminders: fewer, better-timed, gentle (planned 2026-12-01)
+
+The owner asked for a reminder and notification system for the whole app with the quality of thinking behind Duolingo's, adapted to a Quran app: the principles, not a copy. The plan (audit, Duolingo's published ideas mapped and rejected, design, phases, risks, decisions) was published as a page and **approved by the owner on 2026-12-01 with every recommendation** (D1–D16 below).
+
+**Sources used for Duolingo:** "How the Duolingo owl decides what notification to send" (Yancey & Settles, blog, 2020), Duolingo's research page for the KDD 2020 paper "A Sleeping, Recovering Bandit Algorithm for Optimizing Recurring Notifications", "How the streak builds habit" (blog, 2022). What they state: one practice reminder chosen among pre-written wordings; some wordings eligible only sometimes ("sleeping"), each compared only with the others sent to the same kind of learner; novelty wears off, so a wording is not reused too often, spaced by a forgetting curve ("recovering"); the reward is a lesson within 2 hours; ~200 million reminders over 34–35 days. Streak Freeze "hit pause on your streak for a day"; two freezes gave +0.38% daily active learners. The paper's own text could not be extracted (encoded PDF fonts); nothing else from it is relied on.
+
+**Not taken, and why:** guilt, sadness, a mascot's feelings, mock urgency (worship out of fear of a notification is the wrong motive); leagues, leaderboards, XP, friend streaks (comparing worship invites showing off, and needs a server); bought or wagered streak protection; choosing which ayah to show by how often it is opened (passages are not copy: the daily ayah stays a fair shuffle); maximising opens or minutes; anything adaptive near the adhan or in Taraweeh; experiments across users (nothing leaves the phone).
+
+**The audit (HEAD 58ec6d6):** nothing is measured (a tap routes and is forgotten); the reading reminder never varies and gives 7 identical reminders then silence; each kind caps itself, nothing caps the day; ±10 min around an adhan is short (the iqama often comes 10–30 min after it; on Friday the khutbah comes first); the dhikr's slots have no prayer rule; encouragement frames the run as something to lose and one missed day ends it; no way to pause everything; no actions; settings spread over five places. Also found while reading: a reading reminder can fire while the user is reading in the open app (the planner only re-plans when the app is shown or hidden).
+
+**The owner's decisions (2026-12-01, all as recommended):**
+1. **D1** The app's own notes: "Balanced" by default, one a day at most, for new and existing users ("Only what I set" 0, "More" 2).
+2. **D2** Prayer windows: nothing from 10 min before to 30 min after each adhan; Friday Dhuhr 15 min before to 75 min after. For notes, learned times, "Later", the dhikr and the ayah. Times the user set (a task, the reading reminder's time) are never moved.
+3. **D3** Reading reminder back-off: days 1, 2, 3, 5, 7 after the app was last opened, a last gentle word on day 9, then nothing until the app is opened, which resumes everything.
+4. **D4** Runs: one rest day in any seven keeps the run (shown as such); a pause keeps it too.
+5. **D5** Pause: 1 day, 3 days, a week, or until turned back on; the adhan kept unless unticked; no reason asked.
+6. **D6** Actions: tasks Done + Later (30 min); reading reminder Later (1 h) + Not today; none on notes or the ayah.
+7. **D7** Built on the plugin's actions: a background handler that writes only an inbox; outcomes inferred when the app opens; Ayah.kt and Dhikr.kt report their own events.
+8. **D8** Learned reading time: offered once after 14 days of data, never switched on silently.
+9. **D9** Wordings: drafted in 3 languages, approved by the owner on a review page before they ship; the choice learns slowly.
+10. **D10** Success is the act within 2 hours (read, Al-Kahf opened, task done), not the tap.
+11. **D11** Any reading today ends the day's reading reminder and reading notes (as now).
+12. **D12** My Day: the last 7 days at its top; no weekly notification.
+13. **D13** "What Rafiq has learned" visible in the notification settings, with Forget.
+14. **D14** The daily ayah stays outside the daily budget; an in-app question if unopened for 14 days, at most once in 60.
+15. **D15** The dhikr: no adaptive change beyond D2's windows; measured only.
+16. **D16** P0–P3 before the Ramadan RC (mid-January); P4–P5 after Ramadan if time is short.
+
+**The design:**
+- **Three classes.** *Fixed*: the adhan only, never moved, delayed, merged, counted or reworded. *Set by the user*: reading reminder, tasks, dhikr rhythm, daily ayah (their time kept; actions; varied wording; only the reading reminder backs off; dhikr and ayah move out of prayer windows). *The app's own notes*: every rule, including the daily budget.
+- **The stations, in order:** settings and pause → Taraweeh quiet → prayer windows → the day's reading done → back-off → daily budget (merged into the reading reminder when both are on; 2 h apart) → learned time → wording → alarm budget (+8 for "Later", ids 3300–3307).
+- **Stored, in the reading store under its rules (so in the backup):** `notify_log.v1` (what was delivered, what came of it, the plan still ahead, the dhikr's daily counts) and `reading_times.v1` (when reading sessions started). Everything learned is computed from them when planning, never stored: nothing drifts, a restored backup is right at once, Forget deletes two records.
+- **No background work is added:** learning runs when the app is shown or hidden, as planning does.
+
+**Phases:** P0 measure (no visible change) → P1 policy and the Notifications screen → P2 actions and the week view → P3 back-off and gentle runs → P4 learned time → P5 wordings. Each: full suite, accessibility, analyze, `dart format` check, goldens in Docker, emulator (Docker quit first), results here, commits as the owner with no attribution.
+
+### 44.1 P0: measure what happens (2026-12-01)
+
+**What it is for:** every later phase learns from it (when the user reads, what came of each notification). Nothing the user sees changes.
+
+**Design:**
+- **Reading sessions** (`reading_times.v1`): when a page is first proposed after 30 minutes without one, the minute is recorded, with the prayer before it and the minutes since (where a place is set) and whether it was a day of Ramadan. Last 90 sessions, and the last 30 of Ramadan kept apart.
+- **What was delivered:** each scheduled reminder of the reading, notes and tasks kinds carries a topic (`reading`, `kahf`, `ramadan`, `lastTen`, `run`, `back`, `task:<id>`); its payload carries a tag (`#topic@yyyymmddHHMM`), stripped before routing. The planner keeps what it sent still ahead (the outbox, saved). Whenever it plans, and when a tap arrives, what was due by now moves from the outbox to the log as delivered. The adhan is not logged (fixed class; 150 a month).
+- **What came of it:** a tap (tag matched), "followed" (the act within 2 hours: a reading session started; for Al-Kahf a session with a page of Al-Kahf that day; for a task, its tick that day), and whether it was still in the shade when resolved. "Gone without a tap" is never read as a refusal (a reboot clears the shade).
+- **Native:** Ayah.kt records each passage posted and dismissed (a delete intent); the dhikr records each shown and each card closed. Kept in the app's own Android preferences until the app takes them (`takeEvents`).
+- **Kept:** 90 days, 600 entries at most; the dhikr as daily counts. Under the reading store's rules: an unreadable record is set aside, never overwritten.
+- **Seen:** Settings → Developer → Notification log (the last 30 days by kind, and the latest entries).
+
+**Built (commits 3fca41d, 7ca5d57):**
+- `lib/data/notify_log.dart`, `lib/data/reading_times.dart`: the two records, pure, with their JSON; `PrefsReadingStore` keys `notify_log.v1` and `reading_times.v1`, set aside when unreadable like every record.
+- `Reminder.topic` and `Reminder.tag`; `LocalReminders` adds `#<tag>` to the payload of reading, note and task notifications; `payloadRoute` strips it before the home shell routes. The adhan's reminders have no topic: their payloads and their change-only scheduling are byte-for-byte as before.
+- `lib/features/notifications/notify_journal.dart`: `NotifyLogController` (one queue for every change; `sent` after each scheduling, `refresh` at the start of every planning, `tapped` from the home shell) and `ReadingTimesController` (fed by `ReadingSessionController` when a page is proposed). A failed save is retried with the next change; a failure of the log never stops a scheduling.
+- Native: `NotifyEvents.kt` (at most 300 waiting, taken and cleared by `takeEvents`); Ayah.kt records each passage posted and, through a delete intent to `DhikrReceiver`, each swiped away; Dhikr.kt records each scheduled dhikr shown (not "Show one now") and each card closed.
+- Settings → Developer → Notification log: by kind over 30 days (delivered, opened, followed, left in the shade), the dhikr's counts, the reading sessions, the latest 30 entries. 18 strings in English, French and Arabic.
+
+**Tests:** 990 pass (954 before), 59 goldens skipped on Windows; `flutter analyze` clean; `dart format` check clean; the Kotlin compiles (`assembleSideloadDebug`, then a release x86_64 build). New: the records (19: keys, the outbox, a reading reminder withdrawn before its time never logged, nothing logged twice, taps known and unknown, the ayah's tap and swipe, actions, outcomes settled once after 2 hours with the shade, the dhikr's days, 90 days / 600 entries, the round trips, unreadable parts, Ramadan sessions kept apart, the store setting aside); through the planner and the app (17: tagged reminders and the outbox, delivered after their time, the adhan untagged and unlogged, notes' and tasks' topics, a tap logged while the reader opens, followed and not followed, a task followed by its tick, the ayah's and the dhikr's events and taps, a failing store, sessions and their 30-minute gap across a restart, after which prayer, Ramadan, reading in the reader, the Developer screen). The restore test now also checks the log holds nothing of the phone's own after a restore.
+
+**Goldens:** none changed by P0 (confirmed in Docker with P1's).
+
+**P0 on the emulator (Android 16, release x86_64, installed over the earlier data, 2026-12-01; the owner's go):**
+- The reading reminder delivered at 20:00 sharp (exact). Tapped inside the expanded group: logged *opened*. Tapped on Android 16's bundle of two (no payload, as in §42.5): not logged as opened, but the page read within 2 hours made it *followed*: the reason success is the act (D10).
+- A My Day task left unanswered: *no response, left in the shade* once the window passed.
+- The daily ayah posted at 14:14 (its slot 14:10, 10-minute window), swiped away: *swiped away* through the new delete intent; tomorrow's armed at once.
+- The dhikr card shown and closed: *1 shown, 1 card closed*.
+- **Found and fixed on the emulator (ab0347c, 8b8bf79):** Android's list of shown notifications carries no payload, only ids, so "left in the shade" could never match a tag. The log now keeps, per kind, the keys of its last scheduling in id order (`sent`), and the shade's ids are mapped back. And the shade must be read *before* the planner withdraws what is in it (a kind scheduled again cancels its ids, shown ones included): the planner now asks for the shade first, then schedules. A test with a phone that answers later proves the order (it fails on the old one).
+
+### 44.2 P1: the rules and the Notifications screen (2026-12-01)
+
+**Built (7cb328b rules, 833e93e screen, c401500 / 8439e5d goldens, f423712):**
+- **Settings** (`AppSettings`): `notifyLevel` (`notify_level`: mine / balanced / more = 0 / 1 / 2 notes a day; Balanced by default, also for existing users, D1), `pausedUntilMs` (`notify_paused_until`, 0 none, year 9999 = until turned back on; out-of-range values ignored), `pauseKeepsAdhan` (`notify_pause_keeps_adhan`, true).
+- **Prayer windows (D2)** (`PrayerWindows`): 10 min before to 30 min after each adhan; Friday Dhuhr 15 min before to 75 after. Used by the notes (through `NudgePolicy`), the daily ayah (its native avoid spans), and now the dhikr: `DhikrPlan.avoid`, in Dart (`times`) and in Kotlin (`DhikrPlan.slotsOfDay`), a slot in a window comes at its end, two landing together are one. Times the user set (tasks, the reading reminder's time) are never moved.
+- **Daily budget (D1):** `NudgePolicy(perDay: level)`, two notes of a day at least 2 hours apart (higher priority keeps its place). "Only what I set": no notes at all.
+- **One message, not two:** with the reading reminder on, on Friday, when it comes before Maghrib (before 17:00 without a place), the reading reminder itself says "Friday: Surat Al-Kahf" and opens Al-Kahf (topic `kahf`), and the morning note is not sent; after Maghrib the 09:00 note stays (the day of Jumuah ends at Maghrib for many: not merged into an evening reminder). The way back after a break is left to the reading reminder when it is on.
+- **Pause (D5):** applied in one place, the planner: lists keep only what comes after the pause, the native rules (dhikr, ayah) are quiet until it ends, the adhan untouched unless the user paused it too.
+- **Reading in the open app (D11, the bug found in the audit):** the day's first reading session re-plans the reading reminder and the notes at once (before, a reminder could sound while the user was reading).
+- **Settings → Notifications** (`NotificationsScreen`), replacing the three groups in Settings (one row, "Notifications · Balanced" or "Paused"): the three levels as choices with what each means; Pause all reminders (sheet: a day, 3 days, a week, until I turn them back on; Keep the adhan) and, while paused, "Paused until Sat, Dec 5 · 3:22 PM" with Resume; the daily reminder and the dhikr (their existing settings, moved); the adhan and My Day linked where they are set ("No task reminds you" / "2 tasks remind you"); the notes and the ayah (existing); the phone's own notification settings (`openNotificationSettings`, native). 30 strings in English, French and Arabic (Arabic plurals for the task count); the notes' caption now "Within the amount chosen above…".
+
+**Tests:** 1021 pass (990 after P0), 61 goldens skipped on Windows; `flutter analyze` clean; `dart format` check clean; Kotlin compiled (release x86_64). Goldens in Docker: 64 pass; re-rendered `settings.png`, `fr_settings.png` (the Notifications row), `settings_reminders.png`, `ar_hijri_date.png` (now reached through Notifications); new `notifications.png`, `fr_notifications_paused.png`. New: the policy (windows ±, Friday's, the 2-hour gap, level 0), the notes at each level on a busy Friday (Balanced: Ramadan is near wins; More: Ramadan then the run, Al-Kahf an hour before Ramadan left out), the ayah's windows, the rules through the planner (15: a 3-day pause with the adhan kept, the adhan paused too, until turned on then resumed, a pause that ended, a bad stored value; the dhikr out of a window, Friday's Jumuah window, no place; Al-Kahf merged before Maghrib, kept after, the 17:00 rule without a place, its tap opening Al-Kahf; the way back left to the reminder; the first page withdrawing today's reminder; **the adhan's output identical** with every rule on, at "more", paused, at "mine"), the screen (7) and accessibility (both themes: the levels, the sheet, paused; 200% text).
+
+**Emulator (same session):**
+- Installed over old data: Settings shows "Notifications · Balanced" (existing user, D1).
+- Friday 4 December, Tunis: the reading reminder at 20:00 is after Maghrib, so Al-Kahf kept its own 09:00 note (delivered, inexact window).
+- The dhikr every hour: the 15:00 slot moved to 15:14, Asr (14:44) + 30 min; the card came at 15:21 (its 10-minute window).
+- Pause for a day (until Sat 15:22): nothing armed before it ends; dhikr back at 16:00 Saturday, the reading reminder at 20:00 Saturday, Saturday's 05:59 task and ayah dropped, next week's Al-Kahf kept. Resume: "Reminders are on again", everything re-armed. (The adhan is not on in the emulator's data: its untouched output is proven by the test above.)
+- Found: the Pause card touched the level card above, and the Notifications row the Reading group in Settings: a gap added (goldens show it).
+
+**Not verified:** a real phone (Samsung's alarm handling, One UI's grouping); the Friday merge on the emulator (unit-tested); a reboot after P1 (no boot path changed: the plugin's and Dhikr.kt's receivers re-arm as before). **For native review:** the 48 new French and Arabic strings of P0 and P1.

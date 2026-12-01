@@ -293,9 +293,9 @@ void main() {
       expect(h.reminders.scheduled, hasLength(7));
     });
 
-    testWidgets('in Settings too', (tester) async {
+    testWidgets('in Settings → Notifications too', (tester) async {
       await launch(tester);
-      await openSettings(tester);
+      await openNotifications(tester);
       await tester.scrollUntilVisible(find.text('Dhikr reminders').last, 200,
           scrollable: find.byType(Scrollable).first);
       expect(find.text('DHIKR REMINDERS'), findsOneWidget, reason: 'its own group');

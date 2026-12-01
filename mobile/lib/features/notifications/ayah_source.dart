@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/calendar/hijri.dart';
-import '../../core/prayer/prayer_times.dart';
 import '../../core/text/quran_display.dart' show arabicDigits;
 import '../../data/khatm.dart' show dateOnly;
 import '../../l10n/l10n.dart';
@@ -15,7 +14,7 @@ import 'notification_planner.dart';
 /// in Arabic, from the app's Quran text; "An ayah for you today" and "A
 /// moment for reflection" take turns as its title. A tap opens it with its
 /// meaning: the bundled translation, unchanged, with its footnotes and
-/// credit. Not within [NudgePolicy.aroundAdhan] of a prayer of the coming
+/// credit. Never in a prayer window ([PrayerWindows]) of the coming
 /// [avoidDays], never during Taraweeh; the Ramadan passages only in Ramadan.
 ///
 /// The phone follows the rule by itself, like the dhikr (android/.../Ayah.kt):
@@ -58,7 +57,7 @@ class AyahSource implements NotificationSource {
       fromHour: fromHour,
       toHour: toHour,
       quietUntil: context.quietUntil,
-      avoid: _prayers(today),
+      avoid: prayerWindowsAhead(_ref, today, avoidDays),
       ramadan: ramadanSpans(today, _ref.read(settingsProvider).hijriAdjustment),
       items: [
         for (final p in _ref.read(ayahCatalogProvider).passages)
@@ -73,22 +72,18 @@ class AyahSource implements NotificationSource {
       ],
     );
   }
+}
 
-  /// Around each prayer of the coming [avoidDays], where a place is set
-  /// (adhan on or not): the policy's distance either side.
-  List<TimeSpan> _prayers(DateTime today) {
-    final dayOf = _ref.read(dayContextProvider);
-    const around = NudgePolicy();
-    return [
-      for (var d = 0; d < avoidDays; d++)
-        if (dayOf(DateTime(today.year, today.month, today.day + d)).prayer case final times?)
-          for (final prayer in Prayer.called)
-            (
-              start: times.at(prayer).subtract(around.aroundAdhan),
-              end: times.at(prayer).add(around.aroundAdhan),
-            ),
-    ];
-  }
+/// The prayer windows ([PrayerWindows], PLAN.md §44 D2) of the [days] days
+/// from [today], where a place is set (adhan on or not), as instants: for
+/// the rules the phone follows by itself (the ayah, the dhikr).
+List<TimeSpan> prayerWindowsAhead(Ref ref, DateTime today, int days) {
+  final dayOf = ref.read(dayContextProvider);
+  return [
+    for (var d = 0; d < days; d++)
+      if (dayOf(DateTime(today.year, today.month, today.day + d)) case final day)
+        if (day.prayer case final times?) ...PrayerWindows.of(times, friday: day.isJumuah),
+  ];
 }
 
 /// The Ramadan in progress or next after [today], and the one after it:

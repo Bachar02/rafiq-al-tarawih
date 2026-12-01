@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq/app/providers.dart';
+import 'package:rafiq/core/prayer/prayer_times.dart';
 import 'package:rafiq/features/notifications/notification_planner.dart';
 import 'package:rafiq/features/prayer/adhan_sync.dart' show adhanDays;
 import 'package:rafiq/features/progress/reminder.dart' show reminderDays;
@@ -134,13 +135,43 @@ void main() {
       expect([for (final r in kept) r.title], ['4 7:0 p0', '5 21:0 p0']);
     });
 
-    test('none within 10 minutes of an adhan', () {
+    test('none in a prayer window: 10 minutes before the adhan to 30 after (PLAN.md §44, D2)', () {
+      final dhuhr = DateTime(2026, 11, 4, 12, 0);
       final kept = policy.apply(
-        [n(4, 12, minute: 5), n(4, 12, minute: 15), n(4, 11, minute: 50)],
+        [n(4, 11, minute: 49), n(4, 11, minute: 50), n(4, 12, minute: 29), n(4, 12, minute: 30)],
         now: now,
-        adhans: [DateTime(2026, 11, 4, 12, 0)],
+        windows: [(start: dhuhr.subtract(PrayerWindows.before), end: dhuhr.add(PrayerWindows.after))],
       );
-      expect([for (final r in kept) r.title], ['4 11:50 p0', '4 12:15 p0']);
+      expect([for (final r in kept) r.title], ['4 11:49 p0']);
+      final later = policy.apply([n(4, 12, minute: 30)],
+          now: now,
+          windows: [
+            (start: dhuhr.subtract(PrayerWindows.before), end: dhuhr.add(PrayerWindows.after)),
+          ]);
+      expect([for (final r in later) r.title], ['4 12:30 p0'], reason: 'the window ends at +30');
+    });
+
+    test('the windows of a day: Friday Dhuhr from 15 minutes before to 75 after', () {
+      final times = prayerDay(
+          year: 2026, month: 11, day: 6, latitude: 36.8065, longitude: 10.1815, method: PrayerMethod.tunisia)!;
+      final friday = PrayerWindows.of(times, friday: true);
+      final weekday = PrayerWindows.of(times, friday: false);
+      final dhuhr = times.at(Prayer.dhuhr);
+      expect(friday, hasLength(5));
+      expect(
+          friday[1], (start: dhuhr.subtract(const Duration(minutes: 15)), end: dhuhr.add(const Duration(minutes: 75))));
+      expect(weekday[1],
+          (start: dhuhr.subtract(const Duration(minutes: 10)), end: dhuhr.add(const Duration(minutes: 30))));
+      expect(friday[0], weekday[0], reason: 'only Dhuhr changes on Friday');
+    });
+
+    test('two of a day at least two hours apart: the higher priority keeps its place', () {
+      final kept = policy.apply([n(4, 9, priority: 1), n(4, 10, priority: 2), n(4, 13)], now: now);
+      expect([for (final r in kept) r.title], ['4 10:0 p2', '4 13:0 p0']);
+    });
+
+    test('none a day at level "only what I set"', () {
+      expect(const NudgePolicy(perDay: 0).apply([n(4, 9)], now: now), isEmpty);
     });
 
     test('none during the Taraweeh quiet', () {
@@ -150,10 +181,10 @@ void main() {
 
     test('at most N a day, the highest priority first, then the earliest; in time order', () {
       final kept = policy.apply(
-        [n(4, 9), n(4, 10, priority: 2), n(4, 11), n(4, 12, priority: 1), n(5, 9), n(5, 10)],
+        [n(4, 9), n(4, 10, priority: 2), n(4, 11), n(4, 12, priority: 1), n(5, 9), n(5, 11)],
         now: now,
       );
-      expect([for (final r in kept) r.title], ['4 10:0 p2', '4 12:0 p1', '5 9:0 p0', '5 10:0 p0']);
+      expect([for (final r in kept) r.title], ['4 10:0 p2', '4 12:0 p1', '5 9:0 p0', '5 11:0 p0']);
     });
   });
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../data/day_tasks.dart';
 import '../../data/khatm.dart' show dateOnly;
+import '../../data/notify_log.dart' show NotifyTopic;
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
 import '../notifications/notification_planner.dart';
@@ -67,6 +68,7 @@ class TaskSource implements NotificationSource {
             ClockTiming() => time,
           },
           payload: myDayPayload,
+          topic: NotifyTopic.task(task.id),
         ));
       }
     }
