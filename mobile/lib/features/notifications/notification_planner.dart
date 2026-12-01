@@ -40,6 +40,8 @@ abstract interface class NotificationSource {
 ///   restore, or when the user turns something on or off);
 /// - off since the app started: nothing is sent (turning off sends);
 /// - the Taraweeh quiet, one for all sources ([taraweeh]);
+/// - a pause the user asked for (PLAN.md §44, D5): nothing until it ends,
+///   except the adhan unless the user paused it too;
 /// - the alarm budget ([AlarmBudget]);
 /// - a source that fails never stops another, and never throws to the app.
 class NotificationPlanner {
@@ -119,7 +121,7 @@ class NotificationPlanner {
       if (!force && !source.isOn && !_sent.containsKey(id)) return;
       final reminders = _ref.read(remindersProvider);
       final exact = !source.isOn || await reminders.canScheduleExact();
-      final next = AlarmBudget.fit(id, source.plan(context(exact: exact)));
+      final next = AlarmBudget.fit(id, _paused(id, source.plan(context(exact: exact))));
       final today = dateOnly(_now);
       final rule = next is RuleOutput || next is AyahRuleOutput;
       final unchanged = _sent[id] == next && (!rule || next.isEmpty || _sentOn[id] == today);
@@ -140,6 +142,30 @@ class NotificationPlanner {
         FlutterErrorDetails(exception: e, stack: stack, library: 'notifications (${source.id.name})'),
       );
     }
+  }
+
+  /// [output] without what falls in the user's pause (PLAN.md §44, D5): the
+  /// lists keep what comes after it, the rules the phone follows are quiet
+  /// until it ends. The adhan keeps its times unless the user paused it too.
+  SourceOutput _paused(NotificationSourceId id, SourceOutput output) {
+    final settings = _ref.read(settingsProvider);
+    final until = settings.pausedUntil;
+    if (until == null || !settings.pausedAt(_now)) return output;
+    if (id == NotificationSourceId.adhan && settings.pauseKeepsAdhan) return output;
+    return switch (output) {
+      ScheduledOutput(:final kind, :final reminders, :final channelName) => ScheduledOutput(
+          kind,
+          [
+            for (final r in reminders)
+              if (r.at.isAfter(until)) r
+          ],
+          channelName: channelName,
+        ),
+      RuleOutput(:final plan, :final channelName, :final closeLabel) =>
+        plan.isOff ? output : RuleOutput(plan.quietTill(until), channelName: channelName, closeLabel: closeLabel),
+      AyahRuleOutput(:final plan, :final channelName) =>
+        plan.isOff ? output : AyahRuleOutput(plan.quietTill(until), channelName: channelName),
+    };
   }
 
   /// For tests: what was last sent for [id] in this run.

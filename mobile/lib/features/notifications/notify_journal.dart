@@ -10,6 +10,7 @@ import '../../data/notify_log.dart';
 import '../../data/reading_store.dart' show ReadingLog;
 import '../../data/reading_times.dart';
 import '../../services/reminders.dart';
+import 'notification_planner.dart' show NotificationSourceId;
 
 /// What became of each notification (PLAN.md §44, P0).
 final notifyLogProvider = NotifierProvider<NotifyLogController, NotifyLog>(NotifyLogController.new);
@@ -156,7 +157,16 @@ class ReadingTimesController extends Notifier<ReadingTimes> {
     final last = _lastPage ?? state.last?.at;
     _lastPage = now;
     if (last != null && !now.isBefore(last) && now.difference(last) < ReadingTimes.gap) return;
+    final firstToday = state.last == null || dateOnly(state.last!.at) != dateOnly(now);
     state = state.adding(startAt(now));
+    // The day's first reading, in the open app: the day's reading reminder
+    // and reading notes are withdrawn now, not when the app is next hidden
+    // (PLAN.md §44, D11).
+    if (firstToday) {
+      unawaited(ref
+          .read(notificationPlannerProvider)
+          .sync(only: const {NotificationSourceId.reading, NotificationSourceId.notes}));
+    }
     unawaited(ref.read(readingStoreProvider).saveReadingTimes(state).then((ok) {
       if (!ok) debugPrint('reading times: not saved (saved again with the next session)');
     }));

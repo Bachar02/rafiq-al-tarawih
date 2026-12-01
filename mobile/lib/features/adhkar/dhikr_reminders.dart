@@ -6,9 +6,11 @@ import '../../app/components/sheet.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/adhkar.dart' show Dhikr;
+import '../../data/khatm.dart' show dateOnly;
 import '../../data/settings.dart';
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
+import '../notifications/ayah_source.dart' show AyahSource, prayerWindowsAhead;
 import '../notifications/notification_planner.dart';
 import '../progress/reminder.dart' show formatMinutes;
 
@@ -95,6 +97,8 @@ class DhikrSource implements NotificationSource {
       toHour: dhikrToHour,
       // Once over, the quiet is no longer part of the plan.
       quietUntil: context.quietUntil,
+      // Not over a prayer (PLAN.md §44, D2): a slot in its window comes after it.
+      avoid: prayerWindowsAhead(_ref, dateOnly(context.now), AyahSource.avoidDays),
       items: [for (final d in pool) dhikrText(d, locale.languageCode)],
     );
   }

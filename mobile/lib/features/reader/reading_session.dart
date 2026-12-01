@@ -141,9 +141,9 @@ class ReadingSessionController extends Notifier<ReadingSession> {
 
   void _propose(List<int> pages) {
     if (pages.isEmpty) return;
+    _set(_latest.copyWith(pending: _latest.pending.adding(_now(), pages)));
     // When reading begins, for the reminders (PLAN.md §44).
     ref.read(readingTimesProvider.notifier).pageRead(_now());
-    _set(_latest.copyWith(pending: _latest.pending.adding(_now(), pages)));
     _dirty = true;
     unawaited(flush());
   }

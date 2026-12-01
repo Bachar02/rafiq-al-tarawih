@@ -304,6 +304,17 @@ class AyahPlan {
 
   bool get isOff => items.isEmpty;
 
+  /// The same rule, quiet until [until] as well (a pause, PLAN.md §44).
+  AyahPlan quietTill(DateTime until) => AyahPlan(
+        titles: titles,
+        fromHour: fromHour,
+        toHour: toHour,
+        items: items,
+        avoid: avoid,
+        ramadan: ramadan,
+        quietUntil: quietUntil != null && quietUntil!.isAfter(until) ? quietUntil : until,
+      );
+
   static List<List<int>> _spans(List<TimeSpan> spans) => [
         for (final s in spans) [s.start.millisecondsSinceEpoch, s.end.millisecondsSinceEpoch],
       ];
@@ -362,7 +373,9 @@ class DhikrText {
 /// The dhikr reminders as a rule the phone follows by itself, for as long
 /// as it is on: one on the hour every [everyHours] hours from [fromHour] to
 /// [toHour] each day (local time), none at or before [quietUntil], each
-/// drawn when it comes from [items] (see [DhikrDeck]). No [items]: off.
+/// drawn when it comes from [items] (see [DhikrDeck]). No [items]: off. A
+/// slot inside one of the [avoid] spans (the prayer windows, PLAN.md §44
+/// D2) comes at the span's end instead.
 ///
 /// android/.../Dhikr.kt follows the same rule; [times] is it in Dart.
 @immutable
@@ -374,6 +387,7 @@ class DhikrPlan {
     required this.toHour,
     required this.items,
     this.quietUntil,
+    this.avoid = const [],
   });
 
   /// No reminders.
@@ -386,20 +400,42 @@ class DhikrPlan {
   final int toHour;
   final DateTime? quietUntil;
   final List<DhikrText> items;
+  final List<TimeSpan> avoid;
 
   bool get isOff => items.isEmpty;
 
+  /// The same rule, quiet until [until] as well (a pause, PLAN.md §44).
+  DhikrPlan quietTill(DateTime until) => DhikrPlan(
+        title: title,
+        everyHours: everyHours,
+        fromHour: fromHour,
+        toHour: toHour,
+        items: items,
+        avoid: avoid,
+        quietUntil: quietUntil != null && quietUntil!.isAfter(until) ? quietUntil : until,
+      );
+
+  /// [at], or the end of the [avoid] span it falls in.
+  DateTime _clear(DateTime at) {
+    for (final s in avoid) {
+      if (!at.isBefore(s.start) && at.isBefore(s.end)) return s.end;
+    }
+    return at;
+  }
+
   /// The slots after [now] (and after [quietUntil]) on each of the [days]
-  /// days from [now]'s.
+  /// days from [now]'s, moved out of the [avoid] spans (two that land on
+  /// the same minute are one).
   List<DateTime> times({required DateTime now, required int days}) {
     final quiet = quietUntil;
     final after = quiet != null && quiet.isAfter(now) ? quiet : now;
     final step = everyHours < 1 ? 1 : everyHours;
-    return [
+    final slots = <DateTime>{
       for (var d = 0; d < days; d++)
         for (var h = fromHour; h <= toHour; h += step)
-          if (DateTime(now.year, now.month, now.day + d, h) case final at when at.isAfter(after)) at,
-    ];
+          if (_clear(DateTime(now.year, now.month, now.day + d, h)) case final at when at.isAfter(after)) at,
+    };
+    return slots.toList()..sort();
   }
 
   Map<String, Object?> toMap() => {
@@ -408,6 +444,9 @@ class DhikrPlan {
         'from': fromHour,
         'to': toHour,
         'quietUntil': quietUntil?.millisecondsSinceEpoch,
+        'avoid': [
+          for (final s in avoid) [s.start.millisecondsSinceEpoch, s.end.millisecondsSinceEpoch],
+        ],
         'items': [for (final i in items) i.toMap()],
       };
 
@@ -419,10 +458,11 @@ class DhikrPlan {
       other.fromHour == fromHour &&
       other.toHour == toHour &&
       other.quietUntil == quietUntil &&
+      listEquals(other.avoid, avoid) &&
       listEquals(other.items, items);
 
   @override
-  int get hashCode => Object.hash(title, everyHours, fromHour, toHour, quietUntil, Object.hashAll(items));
+  int get hashCode => Object.hash(title, everyHours, fromHour, toHour, quietUntil, avoid.length, Object.hashAll(items));
 }
 
 /// Which dhikr comes next: a shuffled bag. Every one of the adhkar comes
@@ -804,7 +844,7 @@ class LocalReminders implements Reminders {
     final mode =
         await canScheduleExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
     for (final (i, r) in reminders.take(readingIdCount).indexed) {
-      await _schedule(readingIdBase + i, r, details, mode: mode, payload: readingPayload);
+      await _schedule(readingIdBase + i, r, details, mode: mode, payload: r.payload ?? readingPayload);
     }
   }
 

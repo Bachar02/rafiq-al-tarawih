@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/foundation.dart' show immutable;
 
+import '../../core/prayer/prayer_times.dart';
 import '../../data/khatm.dart' show dateOnly;
 import '../../services/reminders.dart';
 
@@ -152,6 +153,34 @@ abstract final class AlarmBudget {
   }
 }
 
+/// The time kept clear around each prayer (PLAN.md §44, D2): from
+/// [before] the adhan to [after] it, long enough for the iqama and the
+/// prayer in congregation; on Friday, Dhuhr from [jumuahBefore] to
+/// [jumuahAfter], for the khutbah and the prayer. Nothing the app chooses
+/// the time of comes in a window: notes, the daily ayah, the dhikr, a
+/// learned time, "Later". A time the user set is never moved.
+abstract final class PrayerWindows {
+  static const before = Duration(minutes: 10);
+  static const after = Duration(minutes: 30);
+  static const jumuahBefore = Duration(minutes: 15);
+  static const jumuahAfter = Duration(minutes: 75);
+
+  /// The five windows of [times]; [friday]: Dhuhr's is the Jumuah's.
+  /// [convert] turns the prayer's instant into the time the caller compares
+  /// with (the wall clock for reminders; unchanged for native rules).
+  static List<TimeSpan> of(PrayerDay times, {required bool friday, DateTime Function(DateTime)? convert}) => [
+        for (final prayer in Prayer.called)
+          if ((convert ?? (t) => t)(times.at(prayer)) case final at)
+            friday && prayer == Prayer.dhuhr
+                ? (start: at.subtract(jumuahBefore), end: at.add(jumuahAfter))
+                : (start: at.subtract(before), end: at.add(after)),
+      ];
+
+  /// [at] falls in one of [windows].
+  static bool inAny(DateTime at, List<TimeSpan> windows) =>
+      windows.any((w) => !at.isBefore(w.start) && at.isBefore(w.end));
+}
+
 /// A note the app would like to show (Phase C: encouragement, the day's
 /// reminders). [priority]: higher wins a day's places.
 @immutable
@@ -168,15 +197,17 @@ class Nudge {
   int get hashCode => Object.hash(reminder, priority);
 }
 
-/// The rules every nudge passes (PLAN.md §42, the owner: 2–3 a day at most,
-/// each kind with its own setting, which its source applies).
+/// The rules every note from the app passes (PLAN.md §44): at most
+/// [perDay] a day (the user's level, D1), none at night, none in a prayer
+/// window (D2), none during the Taraweeh quiet, two of a day at least
+/// [minGap] apart. Each kind's own switch is applied by its source.
 @immutable
 class NudgePolicy {
   const NudgePolicy({
-    this.perDay = 3,
+    this.perDay = 1,
     this.quietFromHour = 22,
     this.quietToHour = 7,
-    this.aroundAdhan = const Duration(minutes: 10),
+    this.minGap = const Duration(hours: 2),
   });
 
   /// At most this many on one day.
@@ -186,29 +217,30 @@ class NudgePolicy {
   final int quietFromHour;
   final int quietToHour;
 
-  /// None this close to an adhan, before or after.
-  final Duration aroundAdhan;
+  /// Two notes of a day at least this far apart: one well-chosen, not a
+  /// burst.
+  final Duration minGap;
 
   bool _quietHour(DateTime at) => quietFromHour > quietToHour
       ? at.hour >= quietFromHour || at.hour < quietToHour
       : at.hour >= quietFromHour && at.hour < quietToHour;
 
-  /// [nudges] that may be shown, in time order: none in the night, none
-  /// near [adhans], none at or before [quietUntil] (Taraweeh), none before
-  /// [now], then each day's [perDay] of highest priority (earliest first
-  /// among equals).
+  /// [nudges] that may be shown, in time order: none in the night, none in
+  /// the prayer [windows], none at or before [quietUntil] (Taraweeh), none
+  /// before [now], then each day's [perDay] of highest priority (earliest
+  /// first among equals), each [minGap] from those kept before it.
   List<Reminder> apply(
     List<Nudge> nudges, {
     required DateTime now,
-    List<DateTime> adhans = const [],
+    List<TimeSpan> windows = const [],
     DateTime? quietUntil,
   }) {
-    bool nearAdhan(DateTime at) => adhans.any((a) => at.difference(a).abs() < aroundAdhan);
+    if (perDay <= 0) return const [];
     final allowed = [
       for (final n in nudges)
         if (n.reminder.at.isAfter(now) &&
             !_quietHour(n.reminder.at) &&
-            !nearAdhan(n.reminder.at) &&
+            !PrayerWindows.inAny(n.reminder.at, windows) &&
             (quietUntil == null || n.reminder.at.isAfter(quietUntil)))
           n,
     ];
@@ -219,7 +251,12 @@ class NudgePolicy {
     final kept = <Reminder>[];
     for (final day in byDay.values) {
       day.sort((a, b) => a.priority != b.priority ? b.priority - a.priority : a.reminder.at.compareTo(b.reminder.at));
-      kept.addAll(day.take(perDay).map((n) => n.reminder));
+      final chosen = <Reminder>[];
+      for (final n in day) {
+        if (chosen.length >= perDay) break;
+        if (chosen.every((c) => c.at.difference(n.reminder.at).abs() >= minGap)) chosen.add(n.reminder);
+      }
+      kept.addAll(chosen);
     }
     return kept..sort((a, b) => a.at.compareTo(b.at));
   }
