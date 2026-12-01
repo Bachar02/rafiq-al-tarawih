@@ -137,7 +137,8 @@ void main() {
       await start(reminderOn);
       await planner().sync();
       h.now = DateTime(2026, 11, 4, 23);
-      h.reminders.inShade = {'reading@2026-11-04T20:30'};
+      // The first reading reminder sent has the reading kind's first id.
+      h.reminders.inShade = {readingIdBase, adhanIdBase};
       await planner().sync();
       await pumpEventQueue();
       expect(log().entries.single.followed, isFalse);

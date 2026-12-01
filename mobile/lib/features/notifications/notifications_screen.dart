@@ -147,6 +147,7 @@ class NotificationsScreen extends ConsumerWidget {
                 ),
             ],
           ),
+          const SizedBox(height: RubricSpace.s4),
           RubricGroup(
             children: [
               if (paused && until != null)

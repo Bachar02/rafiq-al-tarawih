@@ -197,8 +197,8 @@ class FakeReminders implements Reminders {
   /// What the app's Android code saw, waiting to be taken (PLAN.md §44).
   final nativeEvents = <NativeNotifyEvent>[];
 
-  /// The tags of the notifications still in the shade.
-  Set<String> inShade = {};
+  /// The ids of the notifications still in the shade.
+  Set<int> inShade = {};
 
   void Function(String payload)? _onOpen;
 
@@ -295,7 +295,7 @@ class FakeReminders implements Reminders {
   }
 
   @override
-  Future<Set<String>> shownTags() async => Set.of(inShade);
+  Future<Set<int>> shownIds() async => Set.of(inShade);
 
   /// How often the phone's notification settings were opened.
   int settingsOpened = 0;

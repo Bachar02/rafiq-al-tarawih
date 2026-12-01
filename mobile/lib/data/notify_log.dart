@@ -204,7 +204,7 @@ class DhikrDay {
 /// ahead by kind (the outbox), and the dhikr's days.
 @immutable
 class NotifyLog {
-  const NotifyLog({this.entries = const [], this.outbox = const {}, this.dhikr = const {}});
+  const NotifyLog({this.entries = const [], this.outbox = const {}, this.dhikr = const {}, this.sent = const {}});
 
   static const empty = NotifyLog();
 
@@ -221,6 +221,21 @@ class NotifyLog {
 
   /// By local day (`yyyy-mm-dd`).
   final Map<String, DhikrDay> dhikr;
+
+  /// The keys of each kind's last scheduling, in the order the phone gave
+  /// them ids (the kind's first id, then the next...): Android says which
+  /// ids are still in the shade, not which notifications.
+  final Map<NotifyKind, List<String>> sent;
+
+  /// The keys of [kind]'s notifications whose places in its last scheduling
+  /// are [places] (0 for the kind's first id).
+  Set<String> keysAt(NotifyKind kind, Iterable<int> places) {
+    final keys = sent[kind] ?? const [];
+    return {
+      for (final i in places)
+        if (i >= 0 && i < keys.length && keys[i].isNotEmpty) keys[i],
+    };
+  }
 
   NotifyEntry? entry(String key) {
     for (final e in entries.reversed) {
@@ -277,13 +292,20 @@ class NotifyLog {
     final log = settled(now);
     final ahead = [
       for (final p in planned)
-        if (p.at.isAfter(now)) p
+        if (p.at.isAfter(now) && p.topic.isNotEmpty) p
     ];
-    return log._with(outbox: {
-      for (final e in log.outbox.entries)
-        if (e.key != kind) e.key: e.value,
-      if (ahead.isNotEmpty) kind: List.unmodifiable(ahead),
-    });
+    return log._with(
+      outbox: {
+        for (final e in log.outbox.entries)
+          if (e.key != kind) e.key: e.value,
+        if (ahead.isNotEmpty) kind: List.unmodifiable(ahead),
+      },
+      sent: {
+        for (final e in log.sent.entries)
+          if (e.key != kind) e.key: e.value,
+        if (planned.isNotEmpty) kind: List.unmodifiable([for (final p in planned) p.topic.isEmpty ? '' : p.key]),
+      },
+    );
   }
 
   /// A notification delivered by the phone itself (the ayah) at [at].
@@ -377,13 +399,18 @@ class NotifyLog {
   NotifyLog _replace(NotifyEntry old, NotifyEntry next) =>
       _with(entries: [for (final e in entries) identical(e, old) ? next : e]);
 
-  NotifyLog _with(
-      {List<NotifyEntry>? entries, Map<NotifyKind, List<PlannedNote>>? outbox, Map<String, DhikrDay>? dhikr}) {
+  NotifyLog _with({
+    List<NotifyEntry>? entries,
+    Map<NotifyKind, List<PlannedNote>>? outbox,
+    Map<String, DhikrDay>? dhikr,
+    Map<NotifyKind, List<String>>? sent,
+  }) {
     final list = [...(entries ?? this.entries)]..sort((a, b) => a.at.compareTo(b.at));
     return NotifyLog(
       entries: List.unmodifiable(list),
       outbox: Map.unmodifiable(outbox ?? this.outbox),
       dhikr: Map.unmodifiable(dhikr ?? this.dhikr),
+      sent: Map.unmodifiable(sent ?? this.sent),
     );
   }
 
@@ -394,6 +421,7 @@ class NotifyLog {
           for (final e in outbox.entries) e.key.name: [for (final p in e.value) p.toJson()],
         },
         'dhikr': {for (final e in dhikr.entries) e.key: e.value.toJson()},
+        'sent': {for (final e in sent.entries) e.key.name: e.value},
       };
 
   /// Null when the record is not one; [dropped] is called when a part could
@@ -438,7 +466,21 @@ class NotifyLog {
     } else if (rawDhikr != null) {
       dropped?.call();
     }
-    return const NotifyLog()._with(entries: entries, outbox: outbox, dhikr: dhikr);
+    final sent = <NotifyKind, List<String>>{};
+    final rawSent = json['sent'];
+    if (rawSent is Map) {
+      for (final MapEntry(:key, :value) in rawSent.entries) {
+        final kind = NotifyKind.values.asNameMap()[key];
+        if (kind == null || value is! List || value.any((k) => k is! String)) {
+          dropped?.call();
+        } else {
+          sent[kind] = List.unmodifiable(value.cast<String>());
+        }
+      }
+    } else if (rawSent != null) {
+      dropped?.call();
+    }
+    return const NotifyLog()._with(entries: entries, outbox: outbox, dhikr: dhikr, sent: sent);
   }
 
   @override
@@ -447,7 +489,9 @@ class NotifyLog {
       listEquals(other.entries, entries) &&
       mapEquals(other.dhikr, dhikr) &&
       other.outbox.length == outbox.length &&
-      outbox.entries.every((e) => listEquals(other.outbox[e.key], e.value));
+      outbox.entries.every((e) => listEquals(other.outbox[e.key], e.value)) &&
+      other.sent.length == sent.length &&
+      sent.entries.every((e) => listEquals(other.sent[e.key], e.value));
 
   @override
   int get hashCode => Object.hash(Object.hashAll(entries), outbox.length, dhikr.length);

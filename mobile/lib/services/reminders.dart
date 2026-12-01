@@ -576,8 +576,10 @@ abstract interface class Reminders {
   /// dhikr), oldest first; taking them clears them. None elsewhere.
   Future<List<NativeNotifyEvent>> takeEvents();
 
-  /// The tags of the app's notifications still in the shade now.
-  Future<Set<String>> shownTags();
+  /// The ids of the app's notifications still in the shade now. (Android's
+  /// list gives ids, not payloads: the notification log knows which
+  /// notification each id was given at the last scheduling.)
+  Future<Set<int>> shownIds();
 
   /// Opens the phone's notification settings for the app.
   Future<void> openSettings();
@@ -781,14 +783,13 @@ class LocalReminders implements Reminders {
   }
 
   @override
-  Future<Set<String>> shownTags() async {
+  Future<Set<int>> shownIds() async {
     await _init();
     final android = _android;
     if (android == null) return const {};
     return {
       for (final n in await android.getActiveNotifications())
-        if (n.payload case final payload?)
-          if (payloadTag(payload) case final tag?) tag,
+        if (n.id case final id?) id,
     };
   }
 

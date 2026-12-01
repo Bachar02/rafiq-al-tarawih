@@ -42,10 +42,9 @@ class NotifyLogController extends Notifier<NotifyLog> {
       ReminderKind.adhan => null,
     };
     if (logged == null) return Future.value();
-    final planned = [
-      for (final r in reminders)
-        if (r.topic case final topic?) PlannedNote(topic, _minute(r.at))
-    ];
+    // Every reminder, in the order the phone gives them ids (reading, notes
+    // and tasks all set a topic; one without would keep its place empty).
+    final planned = [for (final r in reminders) PlannedNote(r.topic ?? '', _minute(r.at))];
     return _step((log) async => log.sending(logged, planned, _now));
   }
 
@@ -59,7 +58,7 @@ class NotifyLogController extends Notifier<NotifyLog> {
         if (next.entries.any((e) => !e.resolved && !now.isBefore(e.at.add(NotifyLog.window)))) {
           Set<String>? shown;
           try {
-            shown = await reminders.shownTags();
+            shown = shownKeys(next, await reminders.shownIds());
           } catch (_) {
             shown = null;
           }
@@ -108,6 +107,26 @@ class NotifyLogController extends Notifier<NotifyLog> {
       ...ref.read(readingSessionProvider).pending.on(day),
     };
     return pages.any((p) => p >= first && p <= last);
+  }
+
+  /// The keys of the notifications whose [ids] are still in the shade:
+  /// each kind's ids were given in the order of its last scheduling.
+  static Set<String> shownKeys(NotifyLog log, Set<int> ids) {
+    Iterable<int> places(int base, int count) => [
+          for (final id in ids)
+            if (id >= base && id < base + count) id - base
+        ];
+    NotifyEntry? ayah;
+    for (final e in log.entries) {
+      if (e.topic == NotifyTopic.ayah) ayah = e;
+    }
+    return {
+      ...log.keysAt(NotifyKind.reading, places(readingIdBase, readingIdCount)),
+      ...log.keysAt(NotifyKind.note, places(noteIdBase, noteIdCount)),
+      ...log.keysAt(NotifyKind.task, places(taskIdBase, taskIdCount)),
+      // The ayah: one at a time, the latest delivered.
+      if (ids.contains(ayahNoteId) && ayah != null) ayah.key,
+    };
   }
 
   static NotifyLog _apply(NotifyLog log, List<NativeNotifyEvent> events) {
