@@ -201,6 +201,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
           // Every reminder, in one place (PLAN.md §44, P1).
+          const SizedBox(height: RubricSpace.s4),
           RubricGroup(
             children: [
               RubricRow(
