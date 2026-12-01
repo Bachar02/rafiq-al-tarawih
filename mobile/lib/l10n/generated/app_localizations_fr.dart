@@ -2532,4 +2532,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get phoneNotificationSettingsDetail => 'Les sons, et le canal de chaque type, dans les réglages d’Android';
+
+  @override
+  String get notifyActionDone => 'Fait';
+
+  @override
+  String get notifyActionLater => 'Plus tard';
+
+  @override
+  String get notifyActionNotToday => 'Pas aujourd’hui';
 }

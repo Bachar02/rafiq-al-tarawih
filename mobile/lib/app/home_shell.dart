@@ -76,6 +76,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _askTaraweehKhatmSoon();
   }
 
+  /// Back from the shade over the open app, where a button may have been
+  /// pressed (PLAN.md §44, P2): what it said is applied now (a task ticked
+  /// shows ticked), not only when the app is next shown.
+  void _takeActions() {
+    final planner = ref.read(notificationPlannerProvider);
+    unawaited(planner.takeActions().then((any) => any ? planner.sync() : null));
+  }
+
   bool _asking = false;
 
   /// Did the imam complete the Quran? (PLAN.md §42.2) Asked when the app is
@@ -166,7 +174,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onShow: _shown, onHide: _syncReminders);
+    _lifecycle = AppLifecycleListener(onShow: _shown, onHide: _syncReminders, onResume: _takeActions);
     // First, before any reading is counted: what was reached before this
     // version (or before a restored backup) is not celebrated.
     ref.read(celebrationsProvider).start();

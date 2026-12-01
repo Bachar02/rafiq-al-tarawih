@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import 'notify_inbox.dart' show NotifyAction;
 import 'reading_times.dart' show formatLocalMinute, parseLocalMinute;
 
 /// Topics: what a notification is about. A task's is `task:<id>`.
@@ -350,6 +351,13 @@ class NotifyLog {
     final e = log.entry(key);
     return e == null ? log : log._replace(e, e.copyWith(action: action));
   }
+
+  /// "Not today" was pressed on a reading reminder on [day]: nothing more
+  /// about reading that day (P2).
+  bool saidNotToday(DateTime day) => entries.any(
+      (e) => e.action == NotifyAction.notToday && e.topic == NotifyTopic.reading && _sameDay(e.openedAt ?? e.at, day));
+
+  static bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
   NotifyEntry? _latest(String topic, DateTime by) {
     for (final e in entries.reversed) {

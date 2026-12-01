@@ -679,5 +679,8 @@
   "adhanRowDetail": "L’alerte de chaque prière, dans Heures de prière",
   "myDayRemindCount": "{count, plural, =0{Aucune tâche avec rappel} =1{1 tâche avec rappel} other{{count} tâches avec rappel}}",
   "phoneNotificationSettings": "Réglages des notifications du téléphone",
-  "phoneNotificationSettingsDetail": "Les sons, et le canal de chaque type, dans les réglages d’Android"
+  "phoneNotificationSettingsDetail": "Les sons, et le canal de chaque type, dans les réglages d’Android",
+  "notifyActionDone": "Fait",
+  "notifyActionLater": "Plus tard",
+  "notifyActionNotToday": "Pas aujourd’hui"
 }

@@ -13,10 +13,16 @@ import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../data/notify_inbox.dart' show InboxEntry;
 import '../data/notify_log.dart' show notifyKey;
 import 'notification_ids.dart';
+import 'notify_actions.dart';
 
 export 'notification_ids.dart';
+
+/// A button on a notification (PLAN.md §44, P2): [id] is a `NotifyAction`,
+/// [label] what it says, in the interface language.
+typedef NotifyButton = ({String id, String label});
 
 /// One notification: when (local time) and what it says.
 class Reminder {
@@ -530,8 +536,14 @@ abstract interface class Reminders {
 
   /// Replaces every scheduled notification of [kind] with [reminders]
   /// (none: cancel them all). [channelName] is the name Android shows in the
-  /// app's notification settings, in the interface language.
-  Future<void> replace(List<Reminder> reminders, {required String channelName, ReminderKind kind});
+  /// app's notification settings, in the interface language. [buttons]: on
+  /// each of them (PLAN.md §44, P2).
+  Future<void> replace(
+    List<Reminder> reminders, {
+    required String channelName,
+    ReminderKind kind,
+    List<NotifyButton> buttons,
+  });
 
   /// From now on, the dhikr reminders follow [plan] ([DhikrPlan.off]: none).
   /// [closeLabel] is what a screen reader says closes a dhikr's card.
@@ -583,6 +595,16 @@ abstract interface class Reminders {
 
   /// Opens the phone's notification settings for the app.
   Future<void> openSettings();
+
+  /// The buttons pressed since last asked (PLAN.md §44, P2), oldest first;
+  /// taking them clears them.
+  Future<List<InboxEntry>> takeActions();
+
+  /// The Later notifications, scheduled or in the shade: id → payload.
+  Future<Map<int, String?>> laterNotes();
+
+  /// Withdraws the Later notification [id], scheduled or shown.
+  Future<void> cancelLater(int id);
 }
 
 /// [Reminders] through flutter_local_notifications.
@@ -627,22 +649,38 @@ class LocalReminders implements Reminders {
   /// The monochrome book drawn in the status bar (res/drawable).
   static const _icon = 'ic_stat_rafiq';
 
-  Future<void> _init() => _ready ??= _plugin
-      .initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings(_icon),
-          iOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
-          ),
-        ),
-        onDidReceiveNotificationResponse: (response) {
+  Future<void> _init() => _ready ??= initializePlugin(
+        _plugin,
+        onOpen: (response) {
           final payload = response.payload;
-          if (payload != null) _onOpen?.call(payload);
+          // A button is the background handler's (onNotificationAction).
+          if (payload != null && response.actionId == null) _onOpen?.call(payload);
         },
-      )
-      .then((_) {});
+        onAction: onNotificationAction,
+      );
+
+  /// The plugin made ready: by the app ([onOpen] for a tap, [onAction] for a
+  /// button, in a background isolate), and by the buttons' isolate itself
+  /// (neither: what the app gave is kept).
+  static Future<void> initializePlugin(
+    FlutterLocalNotificationsPlugin plugin, {
+    DidReceiveNotificationResponseCallback? onOpen,
+    DidReceiveBackgroundNotificationResponseCallback? onAction,
+  }) =>
+      plugin
+          .initialize(
+            settings: const InitializationSettings(
+              android: AndroidInitializationSettings(_icon),
+              iOS: DarwinInitializationSettings(
+                requestAlertPermission: false,
+                requestBadgePermission: false,
+                requestSoundPermission: false,
+              ),
+            ),
+            onDidReceiveNotificationResponse: onOpen,
+            onDidReceiveBackgroundNotificationResponse: onAction,
+          )
+          .then((_) {});
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
@@ -688,19 +726,44 @@ class LocalReminders implements Reminders {
     List<Reminder> reminders, {
     required String channelName,
     ReminderKind kind = ReminderKind.reading,
+    List<NotifyButton> buttons = const [],
   }) async {
     await _init();
     await _clearOld();
     switch (kind) {
       case ReminderKind.reading:
-        await _replaceReading(reminders, channelName);
+        await _replaceReading(reminders, channelName, buttons);
       case ReminderKind.adhan:
         await _replaceAdhan(reminders);
       case ReminderKind.note:
         await _replaceNotes(reminders, channelName);
       case ReminderKind.task:
-        await _replaceTasks(reminders, channelName);
+        await _replaceTasks(reminders, channelName, buttons);
     }
+  }
+
+  @override
+  Future<List<InboxEntry>> takeActions() async {
+    if (!Platform.isAndroid) return const [];
+    return PrefsActionInbox().take();
+  }
+
+  @override
+  Future<Map<int, String?>> laterNotes() async {
+    await _init();
+    bool later(int? id) => id != null && id >= laterIdBase && id < laterIdBase + laterIdCount;
+    return {
+      for (final p in await _plugin.pendingNotificationRequests())
+        if (later(p.id)) p.id: p.payload,
+      for (final n in await _android?.getActiveNotifications() ?? const <ActiveNotification>[])
+        if (later(n.id)) n.id!: n.payload,
+    };
+  }
+
+  @override
+  Future<void> cancelLater(int id) async {
+    await _init();
+    await _plugin.cancel(id: id);
   }
 
   @override
@@ -827,27 +890,39 @@ class LocalReminders implements Reminders {
     );
   }
 
-  Future<void> _replaceReading(List<Reminder> reminders, String channelName) async {
+  /// The buttons as Android shows them: handled in the background
+  /// (onNotificationAction), which withdraws the notification itself after
+  /// reading its text (Later shows it again).
+  static List<AndroidNotificationAction> _actions(List<NotifyButton> buttons) => [
+        for (final b in buttons)
+          AndroidNotificationAction(b.id, b.label, showsUserInterface: false, cancelNotification: false),
+      ];
+
+  /// How the reading reminder shows, and its Later.
+  static NotificationDetails readingDetails(String channelName, List<NotifyButton> buttons) => NotificationDetails(
+        android: AndroidNotificationDetails(
+          _readingChannel,
+          channelName,
+          icon: _icon,
+          // At the top of the screen, with the phone's notification sound.
+          importance: Importance.high,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.reminder,
+          visibility: NotificationVisibility.public,
+          // Its own group: Android 16 marks an ungrouped notification silent
+          // when another of the app's is already in the shade (see the adhan's).
+          groupKey: _readingGroup,
+          actions: _actions(buttons),
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
+
+  Future<void> _replaceReading(List<Reminder> reminders, String channelName, List<NotifyButton> buttons) async {
     // Cancelling also clears one already shown: read today, it goes.
     for (var id = readingIdBase; id < readingIdBase + readingIdCount; id++) {
       await _plugin.cancel(id: id);
     }
-    final details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        _readingChannel,
-        channelName,
-        icon: _icon,
-        // At the top of the screen, with the phone's notification sound.
-        importance: Importance.high,
-        priority: Priority.high,
-        category: AndroidNotificationCategory.reminder,
-        visibility: NotificationVisibility.public,
-        // Its own group: Android 16 marks an ungrouped notification silent
-        // when another of the app's is already in the shade (see the adhan's).
-        groupKey: _readingGroup,
-      ),
-      iOS: const DarwinNotificationDetails(),
-    );
+    final details = readingDetails(channelName, buttons);
     // On the minute when Android allows it (the adhan asks), else within
     // Android's window (up to an hour).
     final mode =
@@ -894,27 +969,31 @@ class LocalReminders implements Reminders {
   /// list says it), then the new ones, on the minute where Android allows
   /// it (a time the user chose, like the reading reminder), else within
   /// Android's window.
-  Future<void> _replaceTasks(List<Reminder> reminders, String channelName) async {
+  /// How a task reminder shows, and its Later.
+  static NotificationDetails taskDetails(String channelName, List<NotifyButton> buttons) => NotificationDetails(
+        android: AndroidNotificationDetails(
+          _taskChannel,
+          channelName,
+          icon: _icon,
+          // At the top of the screen with the phone's sound: the user asked
+          // to be told at that time.
+          importance: Importance.high,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.reminder,
+          visibility: NotificationVisibility.public,
+          // Its own group (Android 16 silences an ungrouped newcomer).
+          groupKey: _taskGroup,
+          actions: _actions(buttons),
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
+
+  Future<void> _replaceTasks(List<Reminder> reminders, String channelName, List<NotifyButton> buttons) async {
     for (var id = taskIdBase; id < taskIdBase + taskIdCount; id++) {
       await _plugin.cancel(id: id);
     }
     if (reminders.isEmpty) return;
-    final details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        _taskChannel,
-        channelName,
-        icon: _icon,
-        // At the top of the screen with the phone's sound: the user asked
-        // to be told at that time.
-        importance: Importance.high,
-        priority: Priority.high,
-        category: AndroidNotificationCategory.reminder,
-        visibility: NotificationVisibility.public,
-        // Its own group (Android 16 silences an ungrouped newcomer).
-        groupKey: _taskGroup,
-      ),
-      iOS: const DarwinNotificationDetails(),
-    );
+    final details = taskDetails(channelName, buttons);
     final mode =
         await canScheduleExact() ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
     for (final (i, r) in reminders.take(taskIdCount).indexed) {
@@ -1049,7 +1128,19 @@ class LocalReminders implements Reminders {
     // special permission. Only the adhan asks for the minute.
     AndroidScheduleMode mode = AndroidScheduleMode.inexactAllowWhileIdle,
   }) =>
-      _plugin.zonedSchedule(
+      scheduleOn(_plugin, id, r, details, payload: payload == null ? null : taggedPayload(payload, r.tag), mode: mode);
+
+  /// [r] scheduled with [plugin] as notification [id], carrying [payload]
+  /// as given.
+  static Future<void> scheduleOn(
+    FlutterLocalNotificationsPlugin plugin,
+    int id,
+    Reminder r,
+    NotificationDetails details, {
+    String? payload,
+    AndroidScheduleMode mode = AndroidScheduleMode.inexactAllowWhileIdle,
+  }) =>
+      plugin.zonedSchedule(
         id: id,
         // The local wall-clock time, converted to an instant now: the
         // phone's own time zone rules (daylight saving included) place it.
@@ -1058,6 +1149,54 @@ class LocalReminders implements Reminders {
         androidScheduleMode: mode,
         title: r.title,
         body: r.body,
-        payload: payload == null ? null : taggedPayload(payload, r.tag),
+        payload: payload,
       );
+}
+
+/// [ActionPhone] through the plugin, in the buttons' isolate.
+class PluginActionPhone implements ActionPhone {
+  PluginActionPhone(this._plugin);
+
+  final FlutterLocalNotificationsPlugin _plugin;
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  @override
+  Future<List<ShadeNote>> shown() async => [
+        for (final n in await _android?.getActiveNotifications() ?? const <ActiveNotification>[])
+          if (n.id case final id?) (id: id, title: n.title, body: n.body, payload: n.payload),
+      ];
+
+  @override
+  Future<Map<int, String?>> pendingLater() async => {
+        for (final p in await _plugin.pendingNotificationRequests())
+          if (p.id >= laterIdBase && p.id < laterIdBase + laterIdCount) p.id: p.payload,
+      };
+
+  @override
+  Future<void> cancel(int id) => _plugin.cancel(id: id);
+
+  @override
+  Future<void> scheduleLater(
+    int id,
+    Reminder reminder, {
+    required ReminderKind kind,
+    required String payload,
+    required String channelName,
+    required List<NotifyButton> buttons,
+  }) async {
+    // Later is a time the user chose: on the minute where Android allows it.
+    final exact = await _android?.canScheduleExactNotifications() ?? true;
+    await LocalReminders.scheduleOn(
+      _plugin,
+      id,
+      reminder,
+      kind == ReminderKind.task
+          ? LocalReminders.taskDetails(channelName, buttons)
+          : LocalReminders.readingDetails(channelName, buttons),
+      payload: payload,
+      mode: exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+  }
 }

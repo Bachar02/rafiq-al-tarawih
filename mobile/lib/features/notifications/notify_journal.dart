@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../data/khatm.dart' show dateOnly;
+import '../../data/notify_inbox.dart' show InboxEntry, NotifyAction;
 import '../../data/notify_log.dart';
 import '../../data/reading_store.dart' show ReadingLog;
 import '../../data/reading_times.dart';
@@ -84,6 +85,9 @@ class NotifyLogController extends Notifier<NotifyLog> {
         return log;
       });
 
+  /// A button pressed on a notification (P2), as the inbox gave it.
+  Future<void> acted(InboxEntry e) => _step((log) async => log.acted(e.key, e.action, e.at));
+
   /// Whether what [e] was for happened within [NotifyLog.window] (PLAN.md
   /// §44, D10): the act, not the tap.
   bool followed(NotifyEntry e) {
@@ -93,7 +97,7 @@ class NotifyLogController extends Notifier<NotifyLog> {
     final topic = e.topic;
     if (topic.startsWith(NotifyTopic.taskPrefix)) {
       final id = topic.substring(NotifyTopic.taskPrefix.length);
-      return e.action == 'done' || ref.read(dayTasksProvider).isDone(id, dateOnly(e.at));
+      return e.action == NotifyAction.done || ref.read(dayTasksProvider).isDone(id, dateOnly(e.at));
     }
     return switch (topic) {
       NotifyTopic.reading || NotifyTopic.run || NotifyTopic.back || NotifyTopic.lastTen => read(),

@@ -5,6 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../data/khatm.dart' show dateOnly;
+import '../../data/notify_inbox.dart';
+import '../../data/notify_log.dart' show NotifyKind, NotifyTopic, parseNotifyKey;
+import '../../data/reading_stats.dart';
+import '../../services/reminders.dart';
 import '../adhkar/dhikr_reminders.dart' show DhikrSource;
 import '../myday/task_source.dart';
 import '../prayer/adhan_sync.dart' show AdhanSource;
@@ -43,6 +47,7 @@ abstract interface class NotificationSource {
 /// - a pause the user asked for (PLAN.md §44, D5): nothing until it ends,
 ///   except the adhan unless the user paused it too;
 /// - the alarm budget ([AlarmBudget]);
+/// - the buttons pressed since it last planned ([takeActions]), first;
 /// - a source that fails never stops another, and never throws to the app.
 class NotificationPlanner {
   NotificationPlanner(this._ref, {List<NotificationSource>? sources})
@@ -83,16 +88,74 @@ class NotificationPlanner {
   /// Sends what changed, for [only] these sources (all by default).
   /// [force]: send whatever this run sent before, changed or not. Completes
   /// when every source asked has been dealt with. Never throws.
-  Future<void> sync({bool force = false, Set<NotificationSourceId>? only}) {
+  Future<void> sync({bool force = false, Set<NotificationSourceId>? only}) async {
     // What came of the notifications so far (PLAN.md §44): first in the
     // log's queue, never holding up a scheduling.
     // The shade first: the sources below may withdraw what is in it.
     final shade = _shade();
+    // The buttons pressed meanwhile: a task done, a quiet day (P2).
+    await takeActions();
     unawaited(_log((log) => log.refresh(shade: shade)));
-    return Future.wait([
+    await Future.wait([
       for (final s in sources)
         if (only == null || only.contains(s.id)) _enqueue(s, force),
     ]);
+  }
+
+  /// The buttons pressed since last asked (PLAN.md §44, P2): each goes to
+  /// the log; Done ticks the task on its notification's day. Then a Later
+  /// notification that has become pointless is withdrawn: its task done,
+  /// the day's reading done or said quiet, a pause, Taraweeh. True when any
+  /// press was waiting. Never throws.
+  Future<bool> takeActions() async {
+    try {
+      final entries = await _ref.read(remindersProvider).takeActions();
+      for (final e in entries) {
+        await _log((log) => log.acted(e));
+        final parsed = parseNotifyKey(e.key);
+        if (e.action == NotifyAction.done && parsed != null && parsed.topic.startsWith(NotifyTopic.taskPrefix)) {
+          await _ref
+              .read(dayTasksProvider.notifier)
+              .markDone(parsed.topic.substring(NotifyTopic.taskPrefix.length), dateOnly(parsed.at));
+        }
+      }
+      await _withdrawLater();
+      return entries.isNotEmpty;
+    } catch (e, stack) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'notification buttons'));
+      return false;
+    }
+  }
+
+  Future<void> _withdrawLater() async {
+    final reminders = _ref.read(remindersProvider);
+    final later = await reminders.laterNotes();
+    if (later.isEmpty) return;
+    final now = _now;
+    final today = dateOnly(now);
+    final settings = _ref.read(settingsProvider);
+    final quiet = _quietUntil != null && _quietUntil!.isAfter(now);
+    final book = _ref.read(dayTasksProvider);
+    bool readingQuiet() =>
+        ReadingStats(_ref.read(readingProgressProvider), _ref.read(readingSessionProvider).pending, now).readToday ||
+        _ref.read(notifyLogProvider).saidNotToday(today);
+    for (final MapEntry(key: id, value: payload) in later.entries) {
+      final key = payload == null ? null : payloadTag(payload);
+      final parsed = key == null ? null : parseNotifyKey(key);
+      final topic = parsed?.topic;
+      final pointless = parsed == null ||
+          settings.pausedAt(now) ||
+          quiet ||
+          switch (NotifyTopic.kindOf(topic!)) {
+            NotifyKind.reading => readingQuiet(),
+            NotifyKind.task => () {
+                final task = book.byId(topic.substring(NotifyTopic.taskPrefix.length));
+                return task == null || book.isDone(task.id, dateOnly(parsed.at));
+              }(),
+            _ => true,
+          };
+      if (pointless) await reminders.cancelLater(id);
+    }
   }
 
   /// The ids still in the shade, asked of the phone before any scheduling
@@ -139,8 +202,8 @@ class NotificationPlanner {
       final unchanged = _sent[id] == next && (!rule || next.isEmpty || _sentOn[id] == today);
       if (!force && unchanged) return;
       switch (next) {
-        case ScheduledOutput(:final kind, reminders: final list, :final channelName):
-          await reminders.replace(list, channelName: channelName, kind: kind);
+        case ScheduledOutput(:final kind, reminders: final list, :final channelName, :final buttons):
+          await reminders.replace(list, channelName: channelName, kind: kind, buttons: buttons);
           await _log((log) => log.sent(kind, list));
         case RuleOutput(:final plan, :final channelName, :final closeLabel):
           await reminders.scheduleDhikr(plan, channelName: channelName, closeLabel: closeLabel);
@@ -165,14 +228,10 @@ class NotificationPlanner {
     if (until == null || !settings.pausedAt(_now)) return output;
     if (id == NotificationSourceId.adhan && settings.pauseKeepsAdhan) return output;
     return switch (output) {
-      ScheduledOutput(:final kind, :final reminders, :final channelName) => ScheduledOutput(
-          kind,
-          [
-            for (final r in reminders)
-              if (r.at.isAfter(until)) r
-          ],
-          channelName: channelName,
-        ),
+      ScheduledOutput(:final reminders) => output.withReminders([
+          for (final r in reminders)
+            if (r.at.isAfter(until)) r
+        ]),
       RuleOutput(:final plan, :final channelName, :final closeLabel) =>
         plan.isOff ? output : RuleOutput(plan.quietTill(until), channelName: channelName, closeLabel: closeLabel),
       AyahRuleOutput(:final plan, :final channelName) =>

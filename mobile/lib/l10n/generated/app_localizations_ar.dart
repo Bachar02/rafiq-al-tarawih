@@ -2571,4 +2571,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneNotificationSettingsDetail => 'الأصوات وقناة كل نوع، في إعدادات أندرويد';
+
+  @override
+  String get notifyActionDone => 'تمّ';
+
+  @override
+  String get notifyActionLater => 'لاحقًا';
+
+  @override
+  String get notifyActionNotToday => 'ليس اليوم';
 }

@@ -63,6 +63,12 @@ const ayahNoteId = 3100;
 const taskIdBase = 3200;
 const taskIdCount = 64;
 
+/// "Later" pressed on a task or the reading reminder (PLAN.md §44, P2): the
+/// same notification again, scheduled by the button's handler. A few at a
+/// time; the same notification snoozed again keeps its id.
+const laterIdBase = 3300;
+const laterIdCount = 8;
+
 /// The table.
 const notificationIdRanges = [
   IdRange('reading', readingIdBase, readingIdCount),
@@ -72,4 +78,5 @@ const notificationIdRanges = [
   IdRange('notes', noteIdBase, noteIdCount),
   IdRange('ayah', ayahNoteId, 1),
   IdRange('tasks', taskIdBase, taskIdCount),
+  IdRange('later', laterIdBase, laterIdCount),
 ];

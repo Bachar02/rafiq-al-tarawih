@@ -4172,6 +4172,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sounds, and each kind\'s channel, in Android\'s own settings'**
   String get phoneNotificationSettingsDetail;
+
+  /// A button on a task's notification (PLAN.md §44, P2): ticks the task.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get notifyActionDone;
+
+  /// A button on a task (half an hour) or on the reading reminder (an hour): the same notification again then.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get notifyActionLater;
+
+  /// A button on the reading reminder: nothing more about reading today. Gentle, no guilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get notifyActionNotToday;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

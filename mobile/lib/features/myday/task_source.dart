@@ -5,6 +5,7 @@ import '../../data/day_tasks.dart';
 import '../../data/khatm.dart' show dateOnly;
 import '../../data/notify_log.dart' show NotifyTopic;
 import '../../l10n/l10n.dart';
+import '../../services/notify_actions.dart' show buttonsFor;
 import '../../services/reminders.dart';
 import '../notifications/notification_planner.dart';
 import '../prayer/prayer_controller.dart' show formatClock;
@@ -35,7 +36,12 @@ class TaskSource implements NotificationSource {
   @override
   SourceOutput plan(PlanContext context) {
     final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
-    return ScheduledOutput(ReminderKind.task, reminders(context), channelName: l.taskChannel);
+    return ScheduledOutput(
+      ReminderKind.task,
+      reminders(context),
+      channelName: l.taskChannel,
+      buttons: buttonsFor(ReminderKind.task, l),
+    );
   }
 
   List<Reminder> reminders(PlanContext context) {

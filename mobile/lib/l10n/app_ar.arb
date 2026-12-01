@@ -679,5 +679,8 @@
   "adhanRowDetail": "تنبيه كل صلاة، في مواقيت الصلاة",
   "myDayRemindCount": "{count, plural, =0{لا مهمة بتذكير} =1{مهمة واحدة بتذكير} =2{مهمتان بتذكير} few{{count} مهام بتذكير} many{{count} مهمة بتذكير} other{{count} مهمة بتذكير}}",
   "phoneNotificationSettings": "إعدادات إشعارات الهاتف",
-  "phoneNotificationSettingsDetail": "الأصوات وقناة كل نوع، في إعدادات أندرويد"
+  "phoneNotificationSettingsDetail": "الأصوات وقناة كل نوع، في إعدادات أندرويد",
+  "notifyActionDone": "تمّ",
+  "notifyActionLater": "لاحقًا",
+  "notifyActionNotToday": "ليس اليوم"
 }

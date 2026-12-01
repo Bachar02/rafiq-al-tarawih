@@ -11,6 +11,7 @@ import '../../data/settings.dart' show AppSettings, NotifyLevel;
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
 import 'notification_planner.dart';
+import 'notify_journal.dart' show notifyLogProvider;
 
 /// Notes (PLAN.md §42, Phase C), each kind its own setting:
 /// - **Al-Kahf on Friday** ([AppSettings.noteKahf]): at [kahfAt] each Friday,
@@ -144,10 +145,12 @@ class NotesSource implements NotificationSource {
       }
     }
 
+    // "Not today" on the reading reminder (P2): no word about reading today.
+    final quietToday = _ref.read(notifyLogProvider).saidNotToday(today);
     if (settings.noteEncouragement) {
       final stats = ReadingStats(counted, pending, now);
       final run = stats.currentRun;
-      if (!settings.reminderOn && run >= runAtStake && !stats.readToday) {
+      if (!settings.reminderOn && run >= runAtStake && !stats.readToday && !quietToday) {
         candidates.add(Nudge(
           Reminder(
             at: on(today, runAt),
@@ -163,7 +166,7 @@ class NotesSource implements NotificationSource {
       // With the daily reminder on, it already says where to continue.
       if (last != null && !settings.reminderOn) {
         final back = DateTime(last.year, last.month, last.day + lapseDays);
-        if (daysBetween(today, back) >= 0) {
+        if (daysBetween(today, back) > 0 || (daysBetween(today, back) == 0 && !quietToday)) {
           final quran = _ref.read(quranProvider);
           final resume = _ref.read(resumeVerseProvider);
           final surah = _ref.read(surahNamesProvider).of(quran.verse(resume).surah);

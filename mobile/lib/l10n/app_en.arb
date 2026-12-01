@@ -1613,5 +1613,11 @@
   "myDayRemindCount": "{count, plural, =0{No task reminds you} =1{1 task reminds you} other{{count} tasks remind you}}",
   "@myDayRemindCount": {"description": "Notifications screen: how many My Day tasks have a reminder.", "placeholders": {"count": {"type": "int"}}},
   "phoneNotificationSettings": "Phone notification settings",
-  "phoneNotificationSettingsDetail": "Sounds, and each kind's channel, in Android's own settings"
+  "phoneNotificationSettingsDetail": "Sounds, and each kind's channel, in Android's own settings",
+  "notifyActionDone": "Done",
+  "@notifyActionDone": {"description": "A button on a task's notification (PLAN.md §44, P2): ticks the task."},
+  "notifyActionLater": "Later",
+  "@notifyActionLater": {"description": "A button on a task (half an hour) or on the reading reminder (an hour): the same notification again then."},
+  "notifyActionNotToday": "Not today",
+  "@notifyActionNotToday": {"description": "A button on the reading reminder: nothing more about reading today. Gentle, no guilt."}
 }

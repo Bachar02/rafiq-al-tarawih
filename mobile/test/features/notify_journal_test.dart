@@ -329,8 +329,10 @@ class _WithdrawingReminders extends FakeReminders {
 
   @override
   Future<void> replace(List<Reminder> reminders,
-      {required String channelName, ReminderKind kind = ReminderKind.reading}) async {
+      {required String channelName,
+      ReminderKind kind = ReminderKind.reading,
+      List<NotifyButton> buttons = const []}) async {
     if (kind == ReminderKind.reading) inShade = inShade.where((id) => id >= readingIdBase + readingIdCount).toSet();
-    await super.replace(reminders, channelName: channelName, kind: kind);
+    await super.replace(reminders, channelName: channelName, kind: kind, buttons: buttons);
   }
 }

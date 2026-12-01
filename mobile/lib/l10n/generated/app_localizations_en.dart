@@ -2517,4 +2517,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneNotificationSettingsDetail => 'Sounds, and each kind\'s channel, in Android\'s own settings';
+
+  @override
+  String get notifyActionDone => 'Done';
+
+  @override
+  String get notifyActionLater => 'Later';
+
+  @override
+  String get notifyActionNotToday => 'Not today';
 }

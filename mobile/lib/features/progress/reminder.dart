@@ -8,8 +8,10 @@ import '../../data/khatm.dart' show dateOnly;
 import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
+import '../../services/notify_actions.dart' show buttonsFor;
 import '../../services/reminders.dart';
 import '../notifications/notification_planner.dart';
+import '../notifications/notify_journal.dart' show notifyLogProvider;
 
 /// The days ahead that get a reminder: at most this many, so someone away
 /// from the app for a week is not nagged.
@@ -46,7 +48,12 @@ class ReadingReminderSource implements NotificationSource {
   @override
   SourceOutput plan(PlanContext context) {
     final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
-    return ScheduledOutput(ReminderKind.reading, reminders(context.now), channelName: l.reminderChannel);
+    return ScheduledOutput(
+      ReminderKind.reading,
+      reminders(context.now),
+      channelName: l.reminderChannel,
+      buttons: buttonsFor(ReminderKind.reading, l),
+    );
   }
 
   /// The reminders that should be scheduled at [now].
@@ -58,6 +65,8 @@ class ReadingReminderSource implements NotificationSource {
       _ref.read(readingSessionProvider).pending,
       now,
     );
+    // "Not today" pressed (PLAN.md §44, P2): as if read, from tomorrow.
+    final quietToday = stats.readToday || _ref.read(notifyLogProvider).saidNotToday(dateOnly(now));
     final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
     final quran = _ref.read(quranProvider);
     final names = _ref.read(surahNamesProvider);
@@ -67,7 +76,7 @@ class ReadingReminderSource implements NotificationSource {
     final page = quran.pageOf(resume);
     final surah = names.of(quran.verse(resume).surah);
     return [
-      for (final at in reminderTimes(now: now, minutes: settings.reminderMinutes, readToday: stats.readToday))
+      for (final at in reminderTimes(now: now, minutes: settings.reminderMinutes, readToday: quietToday))
         Reminder(
           at: at,
           topic: NotifyTopic.reading,
