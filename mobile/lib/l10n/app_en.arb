@@ -1316,6 +1316,29 @@
   "noticeModelBody": "Rafiq recognises the recitation on this phone, and its speech model did not load. Close other apps and try again. If it keeps happening, restart the phone.",
   "noticeModelMissingTitle": "This build has no speech model",
   "noticeModelMissingBody": "It was built without one. Install a complete build, or recognise on a computer (Settings → Developer).",
+  "noticeModelDownloadingTitle": "Downloading the speech model",
+  "noticeModelDownloadingBody": "Google Play is bringing it to this phone. Taraweeh mode can start once it is here; the rest of the app works meanwhile.",
+  "noticeModelProgress": "{done} of {total} MB",
+  "@noticeModelProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeModelWifiTitle": "The speech model is waiting for Wi-Fi",
+  "noticeModelWifiBody": "Google Play will download it on Wi-Fi. It can also use mobile data now.",
+  "actionUseMobileData": "Use mobile data",
+  "noticeModelReadyTitle": "The speech model is ready",
+  "actionStart": "Start",
+  "noticeModelFailedTitle": "The speech model could not be downloaded",
+  "noticeModelFailedNetwork": "Check the internet connection, then try again.",
+  "noticeModelFailedStorage": "The phone needs about 55 MB free. Free some space, then try again.",
+  "noticeModelFailedNotFromPlay": "This copy of Rafiq was not installed from Google Play. Install it from Google Play to get the speech model.",
+  "noticeModelFailedOther": "Google Play could not deliver it. Try again in a moment.",
   "warningFellBehind": "The phone fell behind and skipped {seconds} s to catch up with the imam.",
   "@warningFellBehind": {
     "placeholders": {

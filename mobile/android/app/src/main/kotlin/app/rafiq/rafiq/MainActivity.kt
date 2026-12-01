@@ -25,6 +25,8 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/files")
             .setMethodCallHandler(backupFiles)
+        // The speech model from Google Play (the `play` build; nothing in `sideload`).
+        ModelPackChannel.register(flutterEngine, this)
         launchOpen = intent?.getStringExtra(DhikrNotification.EXTRA_OPEN)
         // The dhikr's notification tapped: it was seen, its card goes too.
         if (launchOpen == DHIKR_OPEN) DhikrCard.hide(applicationContext)

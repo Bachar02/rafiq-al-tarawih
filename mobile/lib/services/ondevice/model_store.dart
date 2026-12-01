@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/recognition/endpoint.dart';
+import 'model_pack.dart';
 
 /// Where the on-device speech model's files are, ready for sherpa-onnx.
 class ModelPaths {
@@ -28,10 +29,22 @@ class ModelMissing implements Exception {
   String toString() => 'This build has no speech model.';
 }
 
-/// The on-device speech model: bundled with the app (`assets/models/`), and
-/// copied on first use to the app's own storage, where sherpa-onnx can open
-/// it by path. Nothing is downloaded: Taraweeh mode works offline from the
-/// first run.
+/// The play build's model is not on the phone yet, or is being updated:
+/// Google Play is downloading it, is waiting for Wi-Fi, or could not.
+class ModelNotReady implements Exception {
+  const ModelNotReady(this.state);
+
+  final PackState state;
+
+  @override
+  String toString() => 'The speech model is not on the phone yet ($state).';
+}
+
+/// The on-device speech model. The sideload build bundles it
+/// (`assets/models/`) and copies it on first use to the app's own storage,
+/// where sherpa-onnx can open it by path: nothing is downloaded, Taraweeh
+/// mode works offline from the first run. The play build gets it from Google
+/// Play as an asset pack ([fromPack], PLAN.md §43), opened where Play put it.
 ///
 /// Whisper-base fine-tuned on Quran recitation (Tarteel, Apache 2.0), its
 /// vocabulary trimmed to the 660 tokens Quran transcripts use
@@ -73,16 +86,10 @@ class ModelStore {
     } catch (_) {
       throw const ModelMissing();
     }
-    final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
-    final name = manifest['model'] as String;
-    final sizes = {
-      for (final e in (manifest['files'] as Map<String, dynamic>).entries)
-        e.key: (e.value as Map<String, dynamic>)['bytes'] as int,
-    };
-    if (!files.every(sizes.containsKey)) throw const ModelMissing();
+    final (:name, :version, :sizes) = _parse(manifestText);
 
     final root = await _modelsRoot();
-    final store = ModelStore(Directory('${root.path}/$name-v${manifest['version']}'));
+    final store = ModelStore(Directory('${root.path}/$name-v$version'));
     final marker = File(store.path(_installed));
     final whole = marker.existsSync() &&
         marker.readAsStringSync() == manifestText &&
@@ -119,6 +126,44 @@ class ModelStore {
     }
     return ModelPaths(
         encoder: store.path(encoder), decoder: store.path(decoder), tokens: store.path(tokens), name: name);
+  }
+
+  /// The play build: the model in Google Play's asset pack, opened in place
+  /// (no copy). A download that stalled (canceled, failed, never begun) is
+  /// started again; while the pack is not complete, [ModelNotReady] says
+  /// where it is. Throws [ModelMissing] if the pack has no model (an app
+  /// bundle built without install_model.py), and a [FileSystemException] if
+  /// its files are not whole. The copy a bundled build left in [copies] (the
+  /// app's storage by default) is no longer needed and is removed.
+  static Future<ModelPaths> fromPack(ModelPack pack, {Directory? copies}) async {
+    var state = await pack.state();
+    if (state.stalled) state = await pack.fetch();
+    if (!state.ready) throw ModelNotReady(state);
+    final dir = state.path!;
+    final manifestFile = File('$dir/manifest.json');
+    if (!manifestFile.existsSync()) throw const ModelMissing();
+    final (:name, version: _, :sizes) = _parse(manifestFile.readAsStringSync());
+    for (final f in files) {
+      final file = File('$dir/$f');
+      if (!(file.existsSync() && file.lengthSync() == sizes[f])) {
+        throw FileSystemException("the asset pack's $f is incomplete", file.path);
+      }
+    }
+    try {
+      final old = copies ?? await _modelsRoot();
+      if (old.existsSync()) old.deleteSync(recursive: true);
+    } catch (_) {}
+    return ModelPaths(encoder: '$dir/$encoder', decoder: '$dir/$decoder', tokens: '$dir/$tokens', name: name);
+  }
+
+  static ({String name, Object? version, Map<String, int> sizes}) _parse(String manifestText) {
+    final manifest = jsonDecode(manifestText) as Map<String, dynamic>;
+    final sizes = {
+      for (final e in (manifest['files'] as Map<String, dynamic>).entries)
+        e.key: (e.value as Map<String, dynamic>)['bytes'] as int,
+    };
+    if (!files.every(sizes.containsKey)) throw const ModelMissing();
+    return (name: manifest['model'] as String, version: manifest['version'], sizes: sizes);
   }
 }
 

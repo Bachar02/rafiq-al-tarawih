@@ -1811,6 +1811,51 @@ class AppLocalizationsFr extends AppLocalizations {
       'Elle a été construite sans. Installez une version complète, ou faites la reconnaissance sur un ordinateur (Réglages → Développeur).';
 
   @override
+  String get noticeModelDownloadingTitle => 'Téléchargement du modèle vocal';
+
+  @override
+  String get noticeModelDownloadingBody =>
+      'Google Play l’installe sur ce téléphone. Le mode Tarawih pourra démarrer dès qu’il sera là ; le reste de l’application fonctionne en attendant.';
+
+  @override
+  String noticeModelProgress(String done, String total) {
+    return '$done sur $total Mo';
+  }
+
+  @override
+  String get noticeModelWifiTitle => 'Le modèle vocal attend le Wi-Fi';
+
+  @override
+  String get noticeModelWifiBody =>
+      'Google Play le téléchargera en Wi-Fi. Il peut aussi utiliser les données mobiles dès maintenant.';
+
+  @override
+  String get actionUseMobileData => 'Utiliser les données mobiles';
+
+  @override
+  String get noticeModelReadyTitle => 'Le modèle vocal est prêt';
+
+  @override
+  String get actionStart => 'Démarrer';
+
+  @override
+  String get noticeModelFailedTitle => 'Le modèle vocal n’a pas pu être téléchargé';
+
+  @override
+  String get noticeModelFailedNetwork => 'Vérifiez la connexion internet, puis réessayez.';
+
+  @override
+  String get noticeModelFailedStorage =>
+      'Le téléphone doit avoir environ 55 Mo libres. Libérez de l’espace, puis réessayez.';
+
+  @override
+  String get noticeModelFailedNotFromPlay =>
+      'Cette copie de Rafiq n’a pas été installée depuis Google Play. Installez-la depuis Google Play pour obtenir le modèle vocal.';
+
+  @override
+  String get noticeModelFailedOther => 'Google Play n’a pas pu le fournir. Réessayez dans un moment.';
+
+  @override
   String warningFellBehind(String seconds) {
     return 'Le téléphone a pris du retard et a sauté $seconds s pour rattraper l’imam.';
   }

@@ -2,6 +2,7 @@
 /// tests override it with a fake and Phase 6 swaps the engine in one place.
 library;
 
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,6 +47,7 @@ import '../services/backup_files.dart';
 import '../services/location.dart';
 import '../services/mic_audio_source.dart';
 import '../services/ondevice/model_store.dart';
+import '../services/ondevice/model_pack.dart';
 import '../services/ondevice/ondevice_engine.dart';
 import '../services/ondevice/ondevice_transcriber.dart';
 import '../services/reminders.dart';
@@ -258,15 +260,31 @@ final audioSourceProvider = Provider<AudioSource>((ref) {
   return source;
 });
 
+/// The speech model's asset pack from Google Play: the play build only
+/// (`--flavor play`); null where the model is bundled (PLAN.md §43).
+final modelPackProvider = Provider<ModelPack?>((ref) => appFlavor == 'play' ? PlayModelPack() : null);
+
+/// The pack's state while something shows it: now, then every change.
+final modelPackStateProvider = StreamProvider.autoDispose<PackState>((ref) async* {
+  final pack = ref.watch(modelPackProvider);
+  if (pack == null) return;
+  yield await pack.state();
+  yield* pack.changes;
+});
+
+/// The speech model for this build: from the asset pack (play) or the bundle.
+Future<ModelPaths> prepareModel(ModelPack? pack) => pack == null ? ModelStore.prepare() : ModelStore.fromPack(pack);
+
 /// Recognition on the phone (the default), or on the development server
 /// when Settings → Developer says so.
 final engineFactoryProvider = Provider<RecognitionEngineFactory>((ref) {
   if (ref.watch(settingsProvider.select((s) => s.useServer))) return (address) => ServerRecognitionEngine(address);
   final quran = ref.watch(quranProvider);
   final words = ref.watch(settingsProvider.select((s) => s.wordHighlight));
+  final pack = ref.watch(modelPackProvider);
   return (_) => OnDeviceRecognitionEngine(
         quran: quran,
-        prepare: () async => whisperLoader(await ModelStore.prepare()),
+        prepare: () async => whisperLoader(await prepareModel(pack)),
         wordTracking: words,
       );
 });

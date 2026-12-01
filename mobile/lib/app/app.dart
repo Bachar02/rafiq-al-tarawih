@@ -23,6 +23,9 @@ class _RafiqAppState extends ConsumerState<RafiqApp> with WidgetsBindingObserver
     // (0–9, as in 2:255 and page numbers), not ٠–٩ mixed in beside them.
     DateFormat.useNativeDigitsByDefaultFor('ar', false);
     WidgetsBinding.instance.addObserver(this);
+    // The play build: the speech model comes from Google Play right after
+    // the install; a download that stalled is resumed at every launch.
+    ref.read(modelPackProvider)?.resumeIfStalled();
   }
 
   @override

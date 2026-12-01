@@ -11,6 +11,7 @@ import '../../app/theme.dart';
 import '../../core/recognition/models.dart';
 import '../../data/quran.dart';
 import '../../data/surah_names.dart';
+import '../../services/ondevice/model_pack.dart';
 import '../../core/text/word_map.dart';
 import 'display_status.dart';
 import 'listen_state.dart';
@@ -651,6 +652,7 @@ class _Notices extends StatelessWidget {
           onDismiss: onDismiss,
           alert: true,
         ),
+      ListenError.modelNotReady => _ModelPackNotice(onStart: onRetry, onDismiss: onDismiss),
       // The development server only (Settings → Developer).
       ListenError.unreachable => Notice(
           icon: Icons.wifi_off_outlined,
@@ -672,6 +674,73 @@ class _Notices extends StatelessWidget {
           alert: true,
         ),
     };
+  }
+}
+
+/// The play build's speech model is not on the phone yet (PLAN.md §43):
+/// where Google Play is with it, live, and the one action that helps.
+/// Taraweeh mode does not start without it; the rest of the app is not
+/// affected (Play downloads it on its own).
+class _ModelPackNotice extends ConsumerWidget {
+  const _ModelPackNotice({required this.onStart, required this.onDismiss});
+
+  final VoidCallback onStart;
+  final VoidCallback onDismiss;
+
+  static String _mb(int bytes) => (bytes / 1e6).round().toString();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    // Until the first answer: on its way (the engine just asked for it).
+    final state = ref.watch(modelPackStateProvider).value ?? const PackState(PackStatus.pending);
+    if (state.ready) {
+      return Notice(
+        icon: Icons.check_circle_outline,
+        title: l.noticeModelReadyTitle,
+        actionLabel: l.actionStart,
+        onAction: onStart,
+        onDismiss: onDismiss,
+      );
+    }
+    if (state.status == PackStatus.waitingForWifi) {
+      return Notice(
+        icon: Icons.wifi_off_outlined,
+        title: l.noticeModelWifiTitle,
+        body: l.noticeModelWifiBody,
+        actionLabel: l.actionUseMobileData,
+        onAction: () => ref.read(modelPackProvider)?.confirmCellular(),
+        onDismiss: onDismiss,
+      );
+    }
+    if (state.busy || state.status == PackStatus.unknown) {
+      return Notice(
+        icon: Icons.downloading_outlined,
+        title: l.noticeModelDownloadingTitle,
+        body: l.noticeModelDownloadingBody,
+        showProgress: true,
+        progress: state.fraction,
+        progressText: state.total > 0 ? l.noticeModelProgress(_mb(state.downloaded), _mb(state.total)) : null,
+        onDismiss: onDismiss,
+      );
+    }
+    final body = switch (state.error) {
+      'NETWORK_ERROR' => l.noticeModelFailedNetwork,
+      'INSUFFICIENT_STORAGE' => l.noticeModelFailedStorage,
+      'APP_NOT_OWNED' || 'UNRECOGNIZED_INSTALLATION' => l.noticeModelFailedNotFromPlay,
+      _ when state.status == PackStatus.requiresConfirmation => l.noticeModelFailedNotFromPlay,
+      _ => l.noticeModelFailedOther,
+    };
+    return Notice(
+      icon: Icons.error_outline,
+      title: l.noticeModelFailedTitle,
+      body: body,
+      // Starting again asks Play for it again.
+      actionLabel: l.actionTryAgain,
+      onAction: onStart,
+      onDismiss: onDismiss,
+      alert: true,
+    );
   }
 }
 

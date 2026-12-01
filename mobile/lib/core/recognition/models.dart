@@ -247,6 +247,10 @@ enum FailureKind {
 
   /// The app was built without its speech model.
   missingModel,
+
+  /// The speech model is not on the phone yet: Google Play is still
+  /// delivering it, or could not (the play build, PLAN.md §43).
+  modelNotReady,
 }
 
 /// The connection dropped and the engine is retrying. Audio keeps flowing.

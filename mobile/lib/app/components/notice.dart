@@ -20,6 +20,9 @@ class Notice extends StatelessWidget {
     this.onAction,
     this.onDismiss,
     this.alert = false,
+    this.showProgress = false,
+    this.progress,
+    this.progressText,
   });
 
   final IconData icon;
@@ -31,6 +34,14 @@ class Notice extends StatelessWidget {
 
   /// An error (announced assertively) rather than a status.
   final bool alert;
+
+  /// A bar under the body: [progress] 0..1, or moving while it is unknown.
+  final bool showProgress;
+  final double? progress;
+
+  /// Beside the bar ("23 of 55 MB"). Not read out: it changes too often for
+  /// a live region; the bar says how far it is in steps of 10%.
+  final String? progressText;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +75,27 @@ class Notice extends StatelessWidget {
                   Text(title, style: RubricText.label.weighted(500).copyWith(color: c.ink)),
                   if (body != null && body!.isNotEmpty)
                     Text(body!, style: RubricText.caption.copyWith(color: c.inkSecondary)),
+                  if (showProgress) ...[
+                    const SizedBox(height: RubricSpace.s2),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(1),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 3,
+                        color: c.signal,
+                        backgroundColor: c.hairline,
+                        semanticsLabel: title,
+                        semanticsValue: progress == null ? null : '${(progress! * 10).floor() * 10}%',
+                      ),
+                    ),
+                    if (progressText != null)
+                      ExcludeSemantics(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: RubricSpace.s1),
+                          child: Text(progressText!, style: RubricText.caption.copyWith(color: c.inkSecondary)),
+                        ),
+                      ),
+                  ],
                   if (actionLabel != null && onAction != null)
                     TextButton(
                       onPressed: onAction,

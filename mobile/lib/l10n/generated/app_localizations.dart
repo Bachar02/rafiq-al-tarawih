@@ -2973,6 +2973,84 @@ abstract class AppLocalizations {
   /// **'It was built without one. Install a complete build, or recognise on a computer (Settings → Developer).'**
   String get noticeModelMissingBody;
 
+  /// No description provided for @noticeModelDownloadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the speech model'**
+  String get noticeModelDownloadingTitle;
+
+  /// No description provided for @noticeModelDownloadingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play is bringing it to this phone. Taraweeh mode can start once it is here; the rest of the app works meanwhile.'**
+  String get noticeModelDownloadingBody;
+
+  /// No description provided for @noticeModelProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} MB'**
+  String noticeModelProgress(String done, String total);
+
+  /// No description provided for @noticeModelWifiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech model is waiting for Wi-Fi'**
+  String get noticeModelWifiTitle;
+
+  /// No description provided for @noticeModelWifiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play will download it on Wi-Fi. It can also use mobile data now.'**
+  String get noticeModelWifiBody;
+
+  /// No description provided for @actionUseMobileData.
+  ///
+  /// In en, this message translates to:
+  /// **'Use mobile data'**
+  String get actionUseMobileData;
+
+  /// No description provided for @noticeModelReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech model is ready'**
+  String get noticeModelReadyTitle;
+
+  /// No description provided for @actionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get actionStart;
+
+  /// No description provided for @noticeModelFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech model could not be downloaded'**
+  String get noticeModelFailedTitle;
+
+  /// No description provided for @noticeModelFailedNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the internet connection, then try again.'**
+  String get noticeModelFailedNetwork;
+
+  /// No description provided for @noticeModelFailedStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone needs about 55 MB free. Free some space, then try again.'**
+  String get noticeModelFailedStorage;
+
+  /// No description provided for @noticeModelFailedNotFromPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of Rafiq was not installed from Google Play. Install it from Google Play to get the speech model.'**
+  String get noticeModelFailedNotFromPlay;
+
+  /// No description provided for @noticeModelFailedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play could not deliver it. Try again in a moment.'**
+  String get noticeModelFailedOther;
+
   /// No description provided for @warningFellBehind.
   ///
   /// In en, this message translates to:

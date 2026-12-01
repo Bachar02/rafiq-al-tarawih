@@ -13,6 +13,7 @@ import 'package:rafiq/features/reader/reader_screen.dart';
 import 'package:rafiq/features/listen/widgets/place_choices.dart';
 import 'package:rafiq/features/listen/widgets/status_line.dart';
 import 'package:rafiq/features/settings/settings_screen.dart';
+import 'package:rafiq/services/ondevice/model_pack.dart';
 import 'package:rafiq/services/server_health.dart';
 
 import '../support/fakes.dart';
@@ -228,6 +229,109 @@ void main() {
     await settle(tester);
     expect(find.text('This build has no speech model'), findsOneWidget);
     expect(find.textContaining('Settings → Developer'), findsOneWidget);
+  });
+
+  group('the play build: the speech model from Google Play (PLAN.md §43)', () {
+    const mb = 1000000;
+    const notReady = EngineFailure('The speech model is not on the phone yet.', kind: FailureKind.modelNotReady);
+
+    testWidgets('on its way: says so with its progress, then starts once it is here', (tester) async {
+      h.modelPack = FakeModelPack(const PackState(PackStatus.downloading, downloaded: 23 * mb, total: 55 * mb));
+      await launch(tester);
+      h.engine.emit(notReady);
+      await settle(tester);
+      expect(find.text('Downloading the speech model'), findsOneWidget);
+      expect(find.textContaining('the rest of the app works meanwhile'), findsOneWidget);
+      expect(find.text('23 of 55 MB'), findsOneWidget);
+      final bar = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+      expect(bar.value, closeTo(23 / 55, 0.001));
+      expect(bar.semanticsValue, '40%', reason: 'read out in steps of 10%, not every byte');
+      expect(find.text('Try again'), findsNothing, reason: 'nothing to do but wait');
+      expect(h.engines, hasLength(1), reason: 'Taraweeh mode never runs without its model');
+
+      h.modelPack!.emit(const PackState(PackStatus.downloading, downloaded: 50 * mb, total: 55 * mb));
+      await settle(tester);
+      expect(find.text('50 of 55 MB'), findsOneWidget);
+
+      h.modelPack!.emit(const PackState(PackStatus.completed, path: '/pack/assets'));
+      await settle(tester);
+      expect(find.text('The speech model is ready'), findsOneWidget);
+      await tester.tap(find.text('Start'));
+      await settle(tester);
+      expect(h.engines, hasLength(2), reason: 'a new session, now that the model is here');
+    });
+
+    testWidgets('while it downloads, the reader and the rest of the app work', (tester) async {
+      h.modelPack = FakeModelPack(const PackState(PackStatus.downloading, downloaded: 5 * mb, total: 55 * mb));
+      await launch(tester);
+      h.engine.emit(notReady);
+      await settle(tester);
+      await tapAndFinish(tester, find.byTooltip('Back to reading'));
+      expect(find.byType(ReaderScreen), findsOneWidget);
+      await tapNav(tester, 'Surahs');
+      expect(find.textContaining('Baqar'), findsWidgets, reason: 'the surah list');
+      expect(h.modelPack!.fetches, 0, reason: 'Play carries on with it on its own');
+    });
+
+    testWidgets('waiting for Wi-Fi: Play\'s own question about mobile data, on request', (tester) async {
+      h.modelPack = FakeModelPack(const PackState(PackStatus.waitingForWifi, total: 55 * mb));
+      await launch(tester);
+      h.engine.emit(notReady);
+      await settle(tester);
+      expect(find.text('The speech model is waiting for Wi-Fi'), findsOneWidget);
+      await tester.tap(find.text('Use mobile data'));
+      await settle(tester);
+      expect(h.modelPack!.confirmations, 1);
+    });
+
+    testWidgets('could not be downloaded: why, in words, and a retry', (tester) async {
+      // Offline: asking again (at launch, then on Try again) fails again.
+      const offline = PackState(PackStatus.failed, error: 'NETWORK_ERROR');
+      h.modelPack = FakeModelPack(offline, afterFetch: offline);
+      await launch(tester);
+      expect(h.modelPack!.fetches, 1, reason: 'resumed at launch');
+      h.engine.emit(notReady);
+      await settle(tester);
+      expect(find.text('The speech model could not be downloaded'), findsOneWidget);
+      expect(find.text('Check the internet connection, then try again.'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      await settle(tester);
+      expect(h.engines, hasLength(2), reason: 'starting again asks Play for it again');
+
+      for (final (state, body) in [
+        (const PackState(PackStatus.failed, error: 'INSUFFICIENT_STORAGE'), 'The phone needs about 55 MB free'),
+        (const PackState(PackStatus.failed, error: 'APP_NOT_OWNED'), 'not installed from Google Play'),
+        (const PackState(PackStatus.requiresConfirmation), 'not installed from Google Play'),
+        (const PackState(PackStatus.canceled), 'Google Play could not deliver it'),
+      ]) {
+        h.modelPack!.emit(state);
+        h.engine.emit(notReady);
+        await settle(tester);
+        expect(find.textContaining(body), findsOneWidget, reason: '$state');
+      }
+    });
+
+    testWidgets('in Arabic: the progress in the interface language', (tester) async {
+      h = await Harness.create(prefs: {...introSeen, 'language': 'ar'});
+      h.modelPack = FakeModelPack(const PackState(PackStatus.downloading, downloaded: 23 * mb, total: 55 * mb));
+      await launch(tester);
+      h.engine.emit(notReady);
+      await settle(tester);
+      expect(find.text('جارٍ تنزيل نموذج التعرّف على التلاوة'), findsOneWidget);
+      expect(find.text('23 من 55 ميغابايت'), findsOneWidget);
+    });
+
+    testWidgets('at launch: a download that stalled is resumed', (tester) async {
+      h.modelPack = FakeModelPack(const PackState(PackStatus.canceled));
+      await launch(tester);
+      expect(h.modelPack!.fetches, 1);
+    });
+
+    testWidgets('at launch: a download on its way is left to Play', (tester) async {
+      h.modelPack = FakeModelPack(const PackState(PackStatus.downloading, downloaded: 1, total: 55 * mb));
+      await launch(tester);
+      expect(h.modelPack!.fetches, 0);
+    });
   });
 
   testWidgets('the phone fell behind: a short notice, in the interface language', (tester) async {

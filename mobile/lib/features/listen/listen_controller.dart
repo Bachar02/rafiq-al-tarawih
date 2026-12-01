@@ -234,6 +234,7 @@ class ListenController extends Notifier<ListenState> {
           FailureKind.server => ListenError.server,
           FailureKind.model => ListenError.model,
           FailureKind.missingModel => ListenError.missingModel,
+          FailureKind.modelNotReady => ListenError.modelNotReady,
         };
         _fail(generation, error, message);
       case EngineDone():
