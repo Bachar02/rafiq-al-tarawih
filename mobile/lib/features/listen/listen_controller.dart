@@ -85,7 +85,11 @@ class ListenController extends Notifier<ListenState> {
     _engine = engine;
     _events = engine.events.listen((event) => _onEvent(generation, event));
     if (state.lock != null) engine.lock(SurahLock.window(state.lock!));
-    unawaited(engine.start(hint: state.hint));
+    // The microphone opens only once the engine has its model (on the phone:
+    // the model checked, or on its way from Google Play) or has reached the
+    // server: a session that cannot run never turns the microphone on.
+    await engine.start(hint: state.hint);
+    if (generation != _generation) return;
 
     try {
       final stream = await audio.start();

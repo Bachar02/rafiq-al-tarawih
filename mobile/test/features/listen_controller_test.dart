@@ -66,6 +66,19 @@ void main() {
     expect(h.awake.enabled, isFalse);
   });
 
+  test('no model yet (or none in this build): the microphone is never turned on', () async {
+    for (final kind in [FailureKind.modelNotReady, FailureKind.missingModel]) {
+      h.engineFailsOnStart = EngineFailure('no model', kind: kind);
+      await controller().start();
+      expect(state().phase, SessionPhase.failed, reason: '$kind');
+      expect(h.audio.starts, 0, reason: '$kind: not even for a moment');
+      expect(h.audio.capturing, isFalse);
+    }
+    h.engineFailsOnStart = null;
+    await controller().start();
+    expect(h.audio.capturing, isTrue, reason: 'with its model, the session listens');
+  });
+
   test('unreachable server: error, mic released, late events ignored', () async {
     await controller().start();
     final engine = h.engine;

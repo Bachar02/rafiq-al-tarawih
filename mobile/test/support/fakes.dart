@@ -82,6 +82,10 @@ class FakeEngine implements RecognitionEngine {
   bool disposed = false;
   int samples = 0;
 
+  /// Reported from inside [start], as the on-device engine does when its
+  /// model is missing or not delivered yet.
+  EngineFailure? failOnStart;
+
   void emit(RecognitionEvent event) => _events.add(event);
 
   @override
@@ -91,6 +95,7 @@ class FakeEngine implements RecognitionEngine {
   Future<void> start({Hint? hint}) async {
     started = true;
     startedWith = hint;
+    if (failOnStart != null) emit(failOnStart!);
   }
 
   @override
@@ -495,6 +500,9 @@ class Harness {
   /// Set before launching for the play build (the model from Google Play).
   FakeModelPack? modelPack;
 
+  /// Set before starting: each new engine fails inside its start.
+  EngineFailure? engineFailsOnStart;
+
   /// The time the app sees (change it to cross midnight).
   DateTime now = defaultNow;
 
@@ -534,7 +542,7 @@ class Harness {
         modelPackProvider.overrideWithValue(modelPack),
         engineFactoryProvider.overrideWithValue((address) {
           addresses.add(address);
-          final e = FakeEngine();
+          final e = FakeEngine()..failOnStart = engineFailsOnStart;
           engines.add(e);
           return e;
         }),
