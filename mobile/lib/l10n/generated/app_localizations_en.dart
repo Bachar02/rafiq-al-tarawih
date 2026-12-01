@@ -2040,14 +2040,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days in a row',
-      one: '1 day in a row',
+      other: '$count days of reading',
+      one: '1 day of reading',
     );
     return '$_temp0';
   }
 
   @override
-  String get noteRunBody => 'A page tonight keeps it going.';
+  String get noteRunBody => 'If you have a moment tonight, one page is enough.';
 
   @override
   String get noteBackTitle => 'Your reading is waiting';
@@ -2070,7 +2070,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteEncouragementSetting => 'Encouragement';
 
   @override
-  String get noteEncouragementDetail => 'When a run of days is at stake, or reading has stopped for a few days';
+  String get noteEncouragementDetail =>
+      'Now and then about your days of reading, and a word to come back after a few days';
 
   @override
   String get notesLimit =>
@@ -2542,4 +2543,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDayWeekLegend => 'A filled dot: done. An empty one: planned.';
+
+  @override
+  String readingRunRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'with $count days of rest',
+      one: 'with 1 day of rest',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderLastTitle => 'Whenever you are ready';
+
+  @override
+  String reminderLastBody(String surah, int page) {
+    return 'Your place is kept: $surah, page $page. Rafiq will not remind you again until you open it.';
+  }
+
+  @override
+  String welcomeBack(String surah, int page) {
+    return 'Welcome back. Your place is kept: $surah, page $page.';
+  }
+
+  @override
+  String get welcomeBackContinue => 'Continue';
+
+  @override
+  String get ayahAskTitle => 'Keep the daily ayah?';
+
+  @override
+  String get ayahAskBody =>
+      'It has not been opened for two weeks, and that is fine. Keep it if you like seeing it, or turn it off. You can change this later in Settings → Notifications.';
+
+  @override
+  String get ayahAskKeep => 'Keep it';
+
+  @override
+  String get ayahAskOff => 'Turn it off';
+
+  @override
+  String get ayahAskOffDone => 'The daily ayah is off.';
 }

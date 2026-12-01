@@ -2088,17 +2088,17 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count يوم متتالٍ',
-      many: '$count يومًا متتاليًا',
-      few: '$count أيام متتالية',
-      two: 'يومان متتاليان',
-      one: 'يوم واحد متتالٍ',
+      other: '$count يوم من القراءة',
+      many: '$count يومًا من القراءة',
+      few: '$count أيام من القراءة',
+      two: 'يومان من القراءة',
+      one: 'يوم واحد من القراءة',
     );
     return '$_temp0';
   }
 
   @override
-  String get noteRunBody => 'صفحة الليلة تحفظ سلسلتك.';
+  String get noteRunBody => 'إن وجدت لحظة هذا المساء، فصفحة واحدة تكفي.';
 
   @override
   String get noteBackTitle => 'قراءتك بانتظارك';
@@ -2121,7 +2121,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noteEncouragementSetting => 'تشجيع';
 
   @override
-  String get noteEncouragementDetail => 'حين تكون سلسلة أيامك على المحك، أو بعد أيام بلا قراءة';
+  String get noteEncouragementDetail => 'أحيانًا عن أيام قراءتك، وكلمة للعودة بعد بضعة أيام';
 
   @override
   String get notesLimit => 'الكهف كل جمعة، والباقي ضمن القدر المختار أعلاه، لا ليلًا ولا قرب الصلاة.';
@@ -2596,4 +2596,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get myDayWeekLegend => 'النقطة الممتلئة: تمّ. الفارغة: مقرّر.';
+
+  @override
+  String readingRunRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مع $count يوم راحة',
+      many: 'مع $count يومًا للراحة',
+      few: 'مع $count أيام راحة',
+      two: 'مع يومَي راحة',
+      one: 'مع يوم راحة واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderLastTitle => 'متى شئت';
+
+  @override
+  String reminderLastBody(String surah, int page) {
+    return 'موضعك محفوظ: $surah، الصفحة $page. لن يذكّرك رفيق مرة أخرى حتى تفتحه.';
+  }
+
+  @override
+  String welcomeBack(String surah, int page) {
+    return 'أهلًا بعودتك. موضعك محفوظ: $surah، الصفحة $page.';
+  }
+
+  @override
+  String get welcomeBackContinue => 'متابعة';
+
+  @override
+  String get ayahAskTitle => 'هل تُبقي آية اليوم؟';
+
+  @override
+  String get ayahAskBody =>
+      'لم تُفتح منذ أسبوعين، ولا بأس في ذلك. أبقِها إن كنت تحب رؤيتها، أو أوقفها. يمكنك تغيير ذلك لاحقًا من الإعدادات ← الإشعارات.';
+
+  @override
+  String get ayahAskKeep => 'إبقاؤها';
+
+  @override
+  String get ayahAskOff => 'إيقافها';
+
+  @override
+  String get ayahAskOffDone => 'أُوقفت آية اليوم.';
 }

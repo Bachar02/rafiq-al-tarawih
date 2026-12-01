@@ -2054,14 +2054,14 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count jours d’affilée',
-      one: '1 jour d’affilée',
+      other: '$count jours de lecture',
+      one: '1 jour de lecture',
     );
     return '$_temp0';
   }
 
   @override
-  String get noteRunBody => 'Une page ce soir, et la série continue.';
+  String get noteRunBody => 'Si vous avez un moment ce soir, une page suffit.';
 
   @override
   String get noteBackTitle => 'Votre lecture vous attend';
@@ -2084,7 +2084,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteEncouragementSetting => 'Encouragements';
 
   @override
-  String get noteEncouragementDetail => 'Quand une série de jours est en jeu, ou après quelques jours sans lecture';
+  String get noteEncouragementDetail =>
+      'De temps en temps sur vos jours de lecture, et un mot pour revenir après quelques jours';
 
   @override
   String get notesLimit =>
@@ -2557,4 +2558,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get myDayWeekLegend => 'Point plein : fait. Point vide : prévu.';
+
+  @override
+  String readingRunRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'avec $count jours de repos',
+      one: 'avec 1 jour de repos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderLastTitle => 'Quand vous le souhaitez';
+
+  @override
+  String reminderLastBody(String surah, int page) {
+    return 'Votre page vous attend : $surah, page $page. Rafiq ne vous le rappellera plus avant que vous l’ouvriez.';
+  }
+
+  @override
+  String welcomeBack(String surah, int page) {
+    return 'Bon retour. Votre page vous attend : $surah, page $page.';
+  }
+
+  @override
+  String get welcomeBackContinue => 'Reprendre';
+
+  @override
+  String get ayahAskTitle => 'Garder le verset du jour ?';
+
+  @override
+  String get ayahAskBody =>
+      'Il n’a pas été ouvert depuis deux semaines, et ce n’est pas grave. Gardez-le si vous aimez le voir, ou désactivez-le. Vous pourrez le changer dans Réglages → Notifications.';
+
+  @override
+  String get ayahAskKeep => 'Le garder';
+
+  @override
+  String get ayahAskOff => 'Le désactiver';
+
+  @override
+  String get ayahAskOffDone => 'Le verset du jour est désactivé.';
 }

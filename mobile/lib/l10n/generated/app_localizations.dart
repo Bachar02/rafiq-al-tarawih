@@ -3348,13 +3348,13 @@ abstract class AppLocalizations {
   /// No description provided for @noteRunTitle.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day in a row} other{{count} days in a row}}'**
+  /// **'{count, plural, =1{1 day of reading} other{{count} days of reading}}'**
   String noteRunTitle(int count);
 
   /// No description provided for @noteRunBody.
   ///
   /// In en, this message translates to:
-  /// **'A page tonight keeps it going.'**
+  /// **'If you have a moment tonight, one page is enough.'**
   String get noteRunBody;
 
   /// No description provided for @noteBackTitle.
@@ -3396,7 +3396,7 @@ abstract class AppLocalizations {
   /// No description provided for @noteEncouragementDetail.
   ///
   /// In en, this message translates to:
-  /// **'When a run of days is at stake, or reading has stopped for a few days'**
+  /// **'Now and then about your days of reading, and a word to come back after a few days'**
   String get noteEncouragementDetail;
 
   /// No description provided for @notesLimit.
@@ -4214,6 +4214,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A filled dot: done. An empty one: planned.'**
   String get myDayWeekLegend;
+
+  /// After the run (PLAN.md §44, D4): one day without reading in any seven keeps a run, and is said as rest, never as missed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{with 1 day of rest} other{with {count} days of rest}}'**
+  String readingRunRest(int count);
+
+  /// The reading reminder's last word, nine days after the app was last opened (D3); after it, nothing until the app is opened. No guilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Whenever you are ready'**
+  String get reminderLastTitle;
+
+  /// No description provided for @reminderLastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept: {surah}, page {page}. Rafiq will not remind you again until you open it.'**
+  String reminderLastBody(String surah, int page);
+
+  /// Said when the app is opened after three days or more away (PLAN.md §44, P3). Warm, no mention of the gap.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back. Your place is kept: {surah}, page {page}.'**
+  String welcomeBack(String surah, int page);
+
+  /// No description provided for @welcomeBackContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get welcomeBackContinue;
+
+  /// Asked once in 60 days at most, when 'An ayah for you today' has not been opened for two weeks (D14). Either answer is fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the daily ayah?'**
+  String get ayahAskTitle;
+
+  /// No description provided for @ayahAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It has not been opened for two weeks, and that is fine. Keep it if you like seeing it, or turn it off. You can change this later in Settings → Notifications.'**
+  String get ayahAskBody;
+
+  /// No description provided for @ayahAskKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get ayahAskKeep;
+
+  /// No description provided for @ayahAskOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it off'**
+  String get ayahAskOff;
+
+  /// No description provided for @ayahAskOffDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The daily ayah is off.'**
+  String get ayahAskOffDone;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -18,8 +18,12 @@ String dayPagesLabel(BuildContext context, DateTime day, int pages) {
 }
 
 /// The run of days, or how to start one.
-String runLabel(AppLocalizations l, ReadingStats stats) =>
-    stats.currentRun > 0 ? l.readingRun(stats.currentRun) : l.readingRunNone;
+/// Rest days in it are said as such (PLAN.md §44, D4).
+String runLabel(AppLocalizations l, ReadingStats stats) => switch ((stats.currentRun, stats.currentRest)) {
+      (0, _) => l.readingRunNone,
+      (final run, 0) => l.readingRun(run),
+      (final run, final rest) => '${l.readingRun(run)} · ${l.readingRunRest(rest)}',
+    };
 
 /// The Reading screen: a year of days, the last week against the goal, the
 /// run and the totals, and the daily reminder. Consistency, not pressure:

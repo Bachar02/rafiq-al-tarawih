@@ -89,7 +89,7 @@ void main() {
       );
       final tonight = notes.where((n) => n.at.day == 4).single;
       expect(tonight.at, DateTime(2026, 11, 4, 20, 30));
-      expect(tonight.title, '3 days in a row');
+      expect(tonight.title, '3 days of reading');
       expect(tonight.payload, readingPayload);
       // And, should today stay unread, the way back on the third day.
       expect(notes.last.at, DateTime(2026, 11, 6, 19));

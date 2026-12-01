@@ -98,7 +98,7 @@ void main() {
     expect(container.read(settingsProvider).dhikrRemindersOn, isFalse);
     // The reminders follow the backup, not what this phone had scheduled.
     expect(h.reminders.dhikr.isOff, isTrue);
-    expect(h.reminders.scheduled, hasLength(7));
+    expect(h.reminders.scheduled, hasLength(6), reason: 'days 1, 2, 3, 5, 7 and 9 (D3)');
   });
 
   testWidgets('cancelled at the question: nothing changes', (tester) async {

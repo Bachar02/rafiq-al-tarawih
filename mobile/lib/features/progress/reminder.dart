@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/components/sheet.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
-import '../../data/khatm.dart' show dateOnly;
+import '../../data/khatm.dart' show dateOnly, daysBetween;
 import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
@@ -13,18 +13,26 @@ import '../../services/reminders.dart';
 import '../notifications/notification_planner.dart';
 import '../notifications/notify_journal.dart' show notifyLogProvider;
 
-/// The days ahead that get a reminder: at most this many, so someone away
-/// from the app for a week is not nagged.
+/// The back-off (PLAN.md §44, D3): planning happens only while the app is
+/// open, so these are days after the app was last opened. The reading
+/// reminder comes on each of [reminderOffsets] (today only if not read yet
+/// and its time is ahead), then a last gentle word on [lastWordDay], then
+/// nothing until the app is opened again, which starts it over.
+const reminderOffsets = [0, 1, 2, 3, 5, 7];
+const lastWordDay = 9;
+
+/// At most this many reading reminders are scheduled at once.
 const reminderDays = 7;
 
-/// When the next reminders fire: at [minutes] after midnight on each of the
-/// next [reminderDays] days, from today if today is not read yet and the
-/// time is still ahead, else from tomorrow.
+/// When the next reminders fire, at [minutes] after midnight: the days of
+/// [reminderOffsets] from today's date, then [lastWordDay]'s (the last).
 List<DateTime> reminderTimes({required DateTime now, required int minutes, required bool readToday}) {
   final today = dateOnly(now);
-  DateTime at(DateTime day) => DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60);
-  final first = !readToday && at(today).isAfter(now) ? today : nextDay(today);
-  return [for (var i = 0; i < reminderDays; i++) at(DateTime(first.year, first.month, first.day + i))];
+  DateTime at(int days) => DateTime(today.year, today.month, today.day + days, minutes ~/ 60, minutes % 60);
+  return [
+    for (final d in [...reminderOffsets, lastWordDay])
+      if (d > 0 || (!readToday && at(0).isAfter(now))) at(d),
+  ];
 }
 
 String formatMinutes(BuildContext context, int minutes) =>
@@ -77,15 +85,20 @@ class ReadingReminderSource implements NotificationSource {
     final surah = names.of(quran.verse(resume).surah);
     return [
       for (final at in reminderTimes(now: now, minutes: settings.reminderMinutes, readToday: quietToday))
-        Reminder(
-          at: at,
-          topic: NotifyTopic.reading,
-          title: l.reminderTitle,
-          body: switch (khatm?.todayTarget(dateOnly(at)) ?? settings.dailyGoalPages) {
-            > 0 && final target => l.reminderBodyTarget(l.pagesCount(target), surah, page),
-            _ => l.reminderBody(surah, page),
-          },
-        ),
+        if (daysBetween(dateOnly(now), dateOnly(at)) == lastWordDay)
+          // The last word before quiet: no target, no nudge.
+          Reminder(
+              at: at, topic: NotifyTopic.reading, title: l.reminderLastTitle, body: l.reminderLastBody(surah, page))
+        else
+          Reminder(
+            at: at,
+            topic: NotifyTopic.reading,
+            title: l.reminderTitle,
+            body: switch (khatm?.todayTarget(dateOnly(at)) ?? settings.dailyGoalPages) {
+              > 0 && final target => l.reminderBodyTarget(l.pagesCount(target), surah, page),
+              _ => l.reminderBody(surah, page),
+            },
+          ),
     ];
   }
 }

@@ -15,6 +15,7 @@ import 'package:rafiq/core/recognition/models.dart';
 import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/prayer_settings.dart';
+import 'package:rafiq/data/notify_log.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/features/adhkar/adhkar_screen.dart';
@@ -258,6 +259,21 @@ void main() {
         await tester.tap(find.text('For 3 days'));
         await settle(tester);
         await meetsGuidelines(tester); // paused, with Resume
+      });
+
+      testWidgets('the daily ayah unopened two weeks: the question (PLAN.md §44, P3)', (tester) async {
+        var log = NotifyLog.empty;
+        for (var d = 20; d >= 1; d--) {
+          log = log.delivered(NotifyTopic.ayah, DateTime(2026, 11, 4 - d, 14));
+        }
+        await launch(tester, {
+          'theme_mode': theme,
+          'ayah_reminders_on': true,
+          PrefsReadingStore.notifyLogKey: jsonEncode(log.toJson()),
+        });
+        await settle(tester);
+        expect(find.text('Keep the daily ayah?'), findsOneWidget);
+        await meetsGuidelines(tester);
       });
 
       testWidgets('adhkar: the collections, and counting', (tester) async {

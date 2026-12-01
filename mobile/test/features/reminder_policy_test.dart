@@ -62,7 +62,7 @@ void main() {
       await update((s) => s.copyWith(pausedUntilMs: until.millisecondsSinceEpoch));
       await sync(force: true);
       expect(h.reminders.scheduled.map((r) => r.at).every((t) => t.isAfter(until)), isTrue);
-      expect(h.reminders.scheduled.first.at, DateTime(2026, 11, 8, 20));
+      expect(h.reminders.scheduled.first.at, DateTime(2026, 11, 9, 20), reason: 'day 5 of the back-off (D3)');
       expect(h.reminders.tasks.first.at, DateTime(2026, 11, 7, 21));
       expect(h.reminders.notes.every((r) => r.at.isAfter(until)), isTrue);
       expect(h.reminders.dhikr.quietUntil, until);
@@ -90,7 +90,7 @@ void main() {
       expect(h.reminders.dhikr.quietUntil!.year, 9999);
       await update((s) => s.copyWith(pausedUntilMs: 0));
       await sync(force: true);
-      expect(h.reminders.scheduled, hasLength(7));
+      expect(h.reminders.scheduled, hasLength(6), reason: 'days 1, 2, 3, 5, 7 and 9 (D3)');
       expect(h.reminders.tasks, isNotEmpty);
       expect(h.reminders.dhikr.quietUntil, isNull);
     });

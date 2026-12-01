@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/notifications/gentle_prompts.dart';
 import '../features/bookmarks/bookmarks_screen.dart';
 import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/more/more_screen.dart';
@@ -73,7 +74,30 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void _shown({bool force = false}) {
     _syncReminders(force: force);
     ref.read(prayerSettingsProvider.notifier).followLocation();
+    _welcomeBack();
     _askTaraweehKhatmSoon();
+  }
+
+  /// Back after [welcomeBackAfter] or more (PLAN.md §44, P3): a warm word
+  /// and where to continue, never how long it was.
+  void _welcomeBack() {
+    final now = ref.read(clockProvider)();
+    final last = ref.read(notifyLogProvider.notifier).shown();
+    if (last == null || now.difference(last) < welcomeBackAfter) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final l = context.l10n;
+      final quran = ref.read(quranProvider);
+      final resume = ref.read(resumeVerseProvider);
+      final surah = ref.read(surahNamesProvider).of(quran.verse(resume).surah);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l.welcomeBack(surah, quran.pageOf(resume))),
+        action: SnackBarAction(
+          label: l.welcomeBackContinue,
+          onPressed: () => ref.read(readerRequestsProvider.notifier).open(resume, mark: true),
+        ),
+      ));
+    });
   }
 
   /// Back from the shade over the open app, where a button may have been
@@ -103,6 +127,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _asking = true;
     try {
       await askTaraweehKhatm(Navigator.of(context), ProviderScope.containerOf(context, listen: false));
+      // Then, with nothing else on top, the daily ayah's question (D14).
+      if (mounted && !_reviewing && (ModalRoute.of(context)?.isCurrent ?? true)) await maybeAskAboutAyah(context, ref);
     } finally {
       _asking = false;
     }
