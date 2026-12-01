@@ -1,0 +1,15 @@
+// The speech model as a Play asset pack (PLAN.md §43). Its files are not in
+// git: tools/whisper_export/install_model.py puts them in src/main/assets/.
+// Fast-follow: Google Play downloads it right after the app is installed or
+// updated, outside the size shown in the store. Only the `play` build's
+// AAB carries it; the `sideload` APK bundles the model instead.
+plugins {
+    id "com.android.asset-pack"
+}
+
+assetPack {
+    packName = "model_pack"
+    dynamicDelivery {
+        deliveryType = "fast-follow"
+    }
+}

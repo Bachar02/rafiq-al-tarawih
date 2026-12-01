@@ -1842,6 +1842,50 @@ class AppLocalizationsAr extends AppLocalizations {
       'بُني دونه. ثبّت إصدارًا كاملًا، أو استخدم التعرّف على حاسوب (الإعدادات ← المطوّر).';
 
   @override
+  String get noticeModelDownloadingTitle => 'جارٍ تنزيل نموذج التعرّف على التلاوة';
+
+  @override
+  String get noticeModelDownloadingBody =>
+      'يجلبه Google Play إلى هذا الهاتف. يمكن بدء وضع التراويح حين يصل، وبقية التطبيق تعمل في الأثناء.';
+
+  @override
+  String noticeModelProgress(String done, String total) {
+    return '$done من $total ميغابايت';
+  }
+
+  @override
+  String get noticeModelWifiTitle => 'نموذج التعرّف على التلاوة ينتظر شبكة Wi-Fi';
+
+  @override
+  String get noticeModelWifiBody => 'سينزّله Google Play عبر Wi-Fi، ويمكنه أيضًا استخدام بيانات الهاتف الآن.';
+
+  @override
+  String get actionUseMobileData => 'استخدام بيانات الهاتف';
+
+  @override
+  String get noticeModelReadyTitle => 'نموذج التعرّف على التلاوة جاهز';
+
+  @override
+  String get actionStart => 'ابدأ';
+
+  @override
+  String get noticeModelFailedTitle => 'تعذّر تنزيل نموذج التعرّف على التلاوة';
+
+  @override
+  String get noticeModelFailedNetwork => 'تحقّق من الاتصال بالإنترنت، ثم أعد المحاولة.';
+
+  @override
+  String get noticeModelFailedStorage =>
+      'يحتاج الهاتف إلى نحو 55 ميغابايت من المساحة الفارغة. أفرغ بعض المساحة، ثم أعد المحاولة.';
+
+  @override
+  String get noticeModelFailedNotFromPlay =>
+      'لم تُثبَّت هذه النسخة من رفيق من Google Play. ثبّتها من Google Play للحصول على النموذج.';
+
+  @override
+  String get noticeModelFailedOther => 'تعذّر على Google Play توفيره. أعد المحاولة بعد قليل.';
+
+  @override
   String warningFellBehind(String seconds) {
     return 'تأخّر الهاتف فتجاوز $seconds ث ليلحق بالإمام.';
   }
@@ -2356,4 +2400,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hintEditTask => 'تعديل';
+
+  @override
+  String myDayStillToDo(String title) {
+    return 'لم يُنجز بعد: $title';
+  }
 }

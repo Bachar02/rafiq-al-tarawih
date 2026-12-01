@@ -27,7 +27,17 @@ enum SessionPhase {
   failed,
 }
 
-enum ListenError { micPermission, unreachable, server, microphone, model, missingModel }
+enum ListenError {
+  micPermission,
+  unreachable,
+  server,
+  microphone,
+  model,
+  missingModel,
+
+  /// The play build's speech model is still on its way from Google Play.
+  modelNotReady,
+}
 
 /// One line of the diagnostics transcript.
 class TranscriptLine {

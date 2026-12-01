@@ -1801,6 +1801,49 @@ class AppLocalizationsEn extends AppLocalizations {
       'It was built without one. Install a complete build, or recognise on a computer (Settings → Developer).';
 
   @override
+  String get noticeModelDownloadingTitle => 'Downloading the speech model';
+
+  @override
+  String get noticeModelDownloadingBody =>
+      'Google Play is bringing it to this phone. Taraweeh mode can start once it is here; the rest of the app works meanwhile.';
+
+  @override
+  String noticeModelProgress(String done, String total) {
+    return '$done of $total MB';
+  }
+
+  @override
+  String get noticeModelWifiTitle => 'The speech model is waiting for Wi-Fi';
+
+  @override
+  String get noticeModelWifiBody => 'Google Play will download it on Wi-Fi. It can also use mobile data now.';
+
+  @override
+  String get actionUseMobileData => 'Use mobile data';
+
+  @override
+  String get noticeModelReadyTitle => 'The speech model is ready';
+
+  @override
+  String get actionStart => 'Start';
+
+  @override
+  String get noticeModelFailedTitle => 'The speech model could not be downloaded';
+
+  @override
+  String get noticeModelFailedNetwork => 'Check the internet connection, then try again.';
+
+  @override
+  String get noticeModelFailedStorage => 'The phone needs about 55 MB free. Free some space, then try again.';
+
+  @override
+  String get noticeModelFailedNotFromPlay =>
+      'This copy of Rafiq was not installed from Google Play. Install it from Google Play to get the speech model.';
+
+  @override
+  String get noticeModelFailedOther => 'Google Play could not deliver it. Try again in a moment.';
+
+  @override
   String warningFellBehind(String seconds) {
     return 'The phone fell behind and skipped $seconds s to catch up with the imam.';
   }
@@ -2304,4 +2347,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hintEditTask => 'edit';
+
+  @override
+  String myDayStillToDo(String title) {
+    return 'Still to do: $title';
+  }
 }

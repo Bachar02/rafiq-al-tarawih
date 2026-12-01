@@ -41,7 +41,10 @@ class _AsrBenchScreenState extends ConsumerState<AsrBenchScreen> {
     final quran = ref.read(quranProvider);
     try {
       _set('Preparing the speech model…');
-      final paths = await ModelStore.prepare(onProgress: (p) => _set('Preparing the speech model…', progress: p));
+      final pack = ref.read(modelPackProvider);
+      final paths = pack == null
+          ? await ModelStore.prepare(onProgress: (p) => _set('Preparing the speech model…', progress: p))
+          : await ModelStore.fromPack(pack);
       final modelBytes = [paths.encoder, paths.decoder, paths.tokens].fold<int>(0, (n, f) => n + File(f).lengthSync());
       _set('Checking the server…');
       final manifest = await fetchManifest(address);

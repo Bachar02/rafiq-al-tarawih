@@ -13,7 +13,7 @@ import '../../core/engine/word_follower.dart';
 import '../../core/recognition/models.dart';
 import '../../core/recognition/recognition_engine.dart';
 import '../../data/quran.dart';
-import 'model_store.dart' show ModelMissing;
+import 'model_store.dart' show ModelMissing, ModelNotReady;
 
 /// A loaded speech model, inside the worker isolate.
 typedef LoadedTranscriber = ({Transcribe transcribe, void Function() dispose, String device});
@@ -84,6 +84,9 @@ class OnDeviceRecognitionEngine implements RecognitionEngine {
       loader = await prepare();
     } on ModelMissing catch (e) {
       _fail('$e', FailureKind.missingModel);
+      return;
+    } on ModelNotReady catch (e) {
+      _fail('$e', FailureKind.modelNotReady);
       return;
     } catch (e) {
       _fail('$e', FailureKind.model);

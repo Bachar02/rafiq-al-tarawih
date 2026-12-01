@@ -81,6 +81,9 @@ flutter:
   uses-material-design: true
   # lib/l10n/*.arb -> lib/l10n/generated/ (see l10n.yaml).
   generate: true
+  # android/app/build.gradle's flavors: `sideload` (the model bundled) unless
+  # a build says `--flavor play` (the model from Google Play, PLAN.md §43).
+  default-flavor: sideload
 
   assets:
     - assets/quran/quran.json
@@ -98,7 +101,11 @@ flutter:
     - assets/places/cities.tsv
     - assets/places/countries.tsv
     # The on-device speech model (55 MB, not in git: see its README.md).
-    - assets/models/
+    # Bundled in the sideload build only; the play build gets it from Google
+    # Play as an asset pack (android/model_pack, PLAN.md §43).
+    - path: assets/models/
+      flavors:
+        - sideload
     - assets/brand/wordmark-ar-small.png
 
   # Rubric identity (docs/DESIGN.md §2.3). Licences beside each file (OFL-*.txt).

@@ -12,6 +12,7 @@ import 'package:rafiq/core/engine/tracker.dart';
 import 'package:rafiq/core/recognition/models.dart';
 import 'package:rafiq/data/settings.dart';
 import 'package:rafiq/services/ondevice/model_store.dart';
+import 'package:rafiq/services/ondevice/model_pack.dart';
 import 'package:rafiq/services/ondevice/ondevice_engine.dart';
 import 'package:rafiq/services/server_recognition_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -210,7 +211,7 @@ void main() {
     expect(events.last, isA<EngineDone>());
   });
 
-  test('no model in this build, a model that cannot be copied, one that cannot load', () async {
+  test('no model in this build, one still coming from Play, one that cannot be copied, one that cannot load', () async {
     Future<EngineFailure> failure(OnDeviceRecognitionEngine e) async {
       final first = e.events.firstWhere((x) => x is EngineFailure);
       await e.start();
@@ -222,6 +223,11 @@ void main() {
     final missing =
         await failure(OnDeviceRecognitionEngine(quran: quran, prepare: () async => throw const ModelMissing()));
     expect(missing.kind, FailureKind.missingModel);
+    final coming = await failure(OnDeviceRecognitionEngine(
+      quran: quran,
+      prepare: () async => throw const ModelNotReady(PackState(PackStatus.downloading, downloaded: 1, total: 2)),
+    ));
+    expect(coming.kind, FailureKind.modelNotReady, reason: 'the play build, before Google Play has delivered it');
     final full = await failure(OnDeviceRecognitionEngine(
       quran: quran,
       prepare: () async => throw const FileSystemExceptionLike('No space left on device'),
@@ -290,12 +296,13 @@ void main() {
   });
 
   group('which engine', () {
-    Future<ProviderContainer> container(Map<String, Object> prefs) async {
+    Future<ProviderContainer> container(Map<String, Object> prefs, {FakeModelPack? pack}) async {
       SharedPreferences.setMockInitialValues(prefs);
       final p = await SharedPreferences.getInstance();
       final c = ProviderContainer(overrides: [
         quranProvider.overrideWithValue(quran),
         settingsStoreProvider.overrideWithValue(SettingsStore(p)),
+        if (pack != null) modelPackProvider.overrideWithValue(pack),
       ]);
       addTearDown(c.dispose);
       return c;
@@ -308,6 +315,20 @@ void main() {
       final server = (await container({'recognition_server': true})).read(engineFactoryProvider)('10.0.2.2:8765');
       expect(server, isA<ServerRecognitionEngine>());
       await server.dispose();
+    });
+
+    test('the play build: the model is asked of Google Play, and Taraweeh mode waits for it', () async {
+      final pack = FakeModelPack(const PackState(PackStatus.notInstalled));
+      final engine = (await container({}, pack: pack)).read(engineFactoryProvider)('');
+      final failure = engine.events.firstWhere((e) => e is EngineFailure);
+      await engine.start();
+      expect(((await failure.timeout(const Duration(seconds: 10))) as EngineFailure).kind, FailureKind.modelNotReady);
+      expect(pack.fetches, 1, reason: 'the download is started, not waited for');
+      await engine.dispose();
+    });
+
+    test('no pack where the model is bundled (the sideload build, and tests)', () async {
+      expect((await container({})).read(modelPackProvider), isNull);
     });
   });
 }

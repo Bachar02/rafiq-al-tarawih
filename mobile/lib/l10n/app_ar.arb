@@ -480,6 +480,19 @@
   "noticeModelBody": "يتعرّف رفيق على التلاوة على هذا الهاتف، ولم يُحمَّل نموذجه. أغلق التطبيقات الأخرى وحاول مجددًا. وإن تكرّر ذلك فأعد تشغيل الهاتف.",
   "noticeModelMissingTitle": "هذا الإصدار بلا نموذج للتعرّف على التلاوة",
   "noticeModelMissingBody": "بُني دونه. ثبّت إصدارًا كاملًا، أو استخدم التعرّف على حاسوب (الإعدادات ← المطوّر).",
+  "noticeModelDownloadingTitle": "جارٍ تنزيل نموذج التعرّف على التلاوة",
+  "noticeModelDownloadingBody": "يجلبه Google Play إلى هذا الهاتف. يمكن بدء وضع التراويح حين يصل، وبقية التطبيق تعمل في الأثناء.",
+  "noticeModelProgress": "{done} من {total} ميغابايت",
+  "noticeModelWifiTitle": "نموذج التعرّف على التلاوة ينتظر شبكة Wi-Fi",
+  "noticeModelWifiBody": "سينزّله Google Play عبر Wi-Fi، ويمكنه أيضًا استخدام بيانات الهاتف الآن.",
+  "actionUseMobileData": "استخدام بيانات الهاتف",
+  "noticeModelReadyTitle": "نموذج التعرّف على التلاوة جاهز",
+  "actionStart": "ابدأ",
+  "noticeModelFailedTitle": "تعذّر تنزيل نموذج التعرّف على التلاوة",
+  "noticeModelFailedNetwork": "تحقّق من الاتصال بالإنترنت، ثم أعد المحاولة.",
+  "noticeModelFailedStorage": "يحتاج الهاتف إلى نحو 55 ميغابايت من المساحة الفارغة. أفرغ بعض المساحة، ثم أعد المحاولة.",
+  "noticeModelFailedNotFromPlay": "لم تُثبَّت هذه النسخة من رفيق من Google Play. ثبّتها من Google Play للحصول على النموذج.",
+  "noticeModelFailedOther": "تعذّر على Google Play توفيره. أعد المحاولة بعد قليل.",
   "warningFellBehind": "تأخّر الهاتف فتجاوز {seconds} ث ليلحق بالإمام.",
   "introOffline": "كل شيء يجري على هذا الهاتف دون إنترنت. لا تُسجَّل التلاوة ولا تُرسَل.",
   "useServer": "التعرّف على حاسوب",
@@ -617,5 +630,6 @@
   "taskChannel": "تذكيرات يومي",
   "taskRemindersLateTitle": "قد تتأخر التذكيرات",
   "taskRemindersLateBody": "لا يسمح أندرويد لرفيق بتذكيرك في الدقيقة نفسها إلا إذا سُمح له بضبط المنبهات. وإلى ذلك الحين قد يتأخر التذكير حتى ساعة.",
-  "hintEditTask": "تعديل"
+  "hintEditTask": "تعديل",
+  "myDayStillToDo": "لم يُنجز بعد: {title}"
 }

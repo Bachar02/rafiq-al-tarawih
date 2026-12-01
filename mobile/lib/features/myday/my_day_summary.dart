@@ -31,11 +31,13 @@ class MyDaySummary extends ConsumerWidget {
     } else if (done == today.length) {
       label = l.myDayAllDone;
     } else {
-      // The next one not done that has a time still ahead, else the first
-      // one not done (late, or waiting for the prayer times).
+      // The next one not done that has a time still ahead ("Next"), else
+      // the first one not done: its time has passed, or it is waiting for
+      // the prayer times ("Still to do").
       final open = today.where((t) => !t.done).toList();
-      final next = open.firstWhere((t) => t.at != null && t.at!.isAfter(now), orElse: () => open.first);
-      label = l.myDayNext(next.task.title);
+      final ahead = open.where((t) => t.at != null && t.at!.isAfter(now)).firstOrNull;
+      final next = ahead ?? open.first;
+      label = ahead != null ? l.myDayNext(next.task.title) : l.myDayStillToDo(next.task.title);
       detail = '${taskTimeLabel(context, next.task, next.at)} · ${l.myDayProgress(done, today.length)}';
     }
     return RubricGroup(

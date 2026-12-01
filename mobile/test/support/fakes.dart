@@ -30,6 +30,7 @@ import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/data/surah_names.dart';
 import 'package:rafiq/services/backup_files.dart';
 import 'package:rafiq/services/location.dart';
+import 'package:rafiq/services/ondevice/model_pack.dart';
 import 'package:rafiq/services/reminders.dart';
 import 'package:rafiq/services/screen_awake.dart';
 import 'package:rafiq/services/server_health.dart';
@@ -81,6 +82,10 @@ class FakeEngine implements RecognitionEngine {
   bool disposed = false;
   int samples = 0;
 
+  /// Reported from inside [start], as the on-device engine does when its
+  /// model is missing or not delivered yet.
+  EngineFailure? failOnStart;
+
   void emit(RecognitionEvent event) => _events.add(event);
 
   @override
@@ -90,6 +95,7 @@ class FakeEngine implements RecognitionEngine {
   Future<void> start({Hint? hint}) async {
     started = true;
     startedWith = hint;
+    if (failOnStart != null) emit(failOnStart!);
   }
 
   @override
@@ -321,6 +327,47 @@ class FakeLocation implements LocationSource {
   Future<void> openSettings(LocationFailure failure) async => settingsOpened.add(failure);
 }
 
+/// Google Play's asset pack, scripted: [now] is what it says, [emit] what
+/// it reports next; a fetch moves a stalled pack to [afterFetch].
+class FakeModelPack extends ModelPack {
+  FakeModelPack(this.now, {this.afterFetch = const PackState(PackStatus.pending)});
+
+  PackState now;
+  PackState afterFetch;
+  int fetches = 0;
+  int confirmations = 0;
+  bool confirmAnswer = true;
+  Exception? failure;
+  final _changes = StreamController<PackState>.broadcast();
+
+  void emit(PackState state) {
+    now = state;
+    _changes.add(state);
+  }
+
+  @override
+  Future<PackState> state() async {
+    if (failure != null) throw failure!;
+    return now;
+  }
+
+  @override
+  Future<PackState> fetch() async {
+    fetches++;
+    if (now.stalled) now = afterFetch;
+    return now;
+  }
+
+  @override
+  Future<bool> confirmCellular() async {
+    confirmations++;
+    return confirmAnswer;
+  }
+
+  @override
+  Stream<PackState> get changes => _changes.stream;
+}
+
 class FakeScreenAwake implements ScreenAwake {
   bool enabled = false;
 
@@ -450,6 +497,12 @@ class Harness {
   /// Replace before launching to test storage failures.
   ReadingStore? readingStore;
 
+  /// Set before launching for the play build (the model from Google Play).
+  FakeModelPack? modelPack;
+
+  /// Set before starting: each new engine fails inside its start.
+  EngineFailure? engineFailsOnStart;
+
   /// The time the app sees (change it to cross midnight).
   DateTime now = defaultNow;
 
@@ -486,9 +539,10 @@ class Harness {
         remindersProvider.overrideWithValue(reminders),
         clockProvider.overrideWithValue(() => now),
         healthCheckerProvider.overrideWithValue((_) async => health),
+        modelPackProvider.overrideWithValue(modelPack),
         engineFactoryProvider.overrideWithValue((address) {
           addresses.add(address);
-          final e = FakeEngine();
+          final e = FakeEngine()..failOnStart = engineFailsOnStart;
           engines.add(e);
           return e;
         }),
