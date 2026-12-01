@@ -123,14 +123,17 @@ void main() {
     tearDown(() => tmp.deleteSync(recursive: true));
 
     /// A model in the pack: each file [sizes] long, and its manifest.
-    void writeModel({Map<String, int> sizes = const {'encoder.int8.onnx': 40, 'decoder.int8.onnx': 30, 'tokens.txt': 5}}) {
+    void writeModel(
+        {Map<String, int> sizes = const {'encoder.int8.onnx': 40, 'decoder.int8.onnx': 30, 'tokens.txt': 5}}) {
       for (final e in sizes.entries) {
         File('${packDir.path}/${e.key}').writeAsBytesSync(List.filled(e.value, 7));
       }
       File('${packDir.path}/manifest.json').writeAsStringSync(jsonEncode({
         'model': 'quran-basetrim',
         'version': 1,
-        'files': {for (final e in sizes.entries) e.key: {'bytes': e.value, 'sha256': '-'}},
+        'files': {
+          for (final e in sizes.entries) e.key: {'bytes': e.value, 'sha256': '-'}
+        },
       }));
     }
 
@@ -153,7 +156,8 @@ void main() {
 
     test('not on the phone: it is asked for, and the session is refused with where it is', () async {
       final pack = FakeModelPack(const PackState(PackStatus.notInstalled));
-      final error = await ModelStore.fromPack(pack, copies: copies).then<Object?>((_) => null, onError: (Object e) => e);
+      final error =
+          await ModelStore.fromPack(pack, copies: copies).then<Object?>((_) => null, onError: (Object e) => e);
       expect(error, isA<ModelNotReady>());
       expect((error! as ModelNotReady).state.status, PackStatus.pending);
       expect(pack.fetches, 1);
@@ -176,7 +180,8 @@ void main() {
         PackState(PackStatus.pending),
       ]) {
         final pack = FakeModelPack(state);
-        final error = await ModelStore.fromPack(pack, copies: copies).then<Object?>((_) => null, onError: (Object e) => e);
+        final error =
+            await ModelStore.fromPack(pack, copies: copies).then<Object?>((_) => null, onError: (Object e) => e);
         expect((error! as ModelNotReady).state, state);
         expect(pack.fetches, 0, reason: '${state.status}');
       }

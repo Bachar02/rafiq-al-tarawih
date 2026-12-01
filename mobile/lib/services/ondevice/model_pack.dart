@@ -61,8 +61,7 @@ class PackState {
       status == PackStatus.pending || status == PackStatus.downloading || status == PackStatus.transferring;
 
   /// Nothing is happening: only a fetch starts (or resumes) it.
-  bool get stalled =>
-      status == PackStatus.notInstalled || status == PackStatus.canceled || status == PackStatus.failed;
+  bool get stalled => status == PackStatus.notInstalled || status == PackStatus.canceled || status == PackStatus.failed;
 
   /// 0..1 while the size is known.
   double? get fraction => total > 0 ? (downloaded / total).clamp(0.0, 1.0) : null;
