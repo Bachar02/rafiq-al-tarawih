@@ -296,8 +296,7 @@ void main() {
     testWidgets('in Settings → Notifications too', (tester) async {
       await launch(tester);
       await openNotifications(tester);
-      await tester.scrollUntilVisible(find.text('Dhikr reminders').last, 200,
-          scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Dhikr reminders'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('DHIKR REMINDERS'), findsOneWidget, reason: 'its own group');
     });
 

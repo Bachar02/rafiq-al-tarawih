@@ -2064,7 +2064,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteKahfSetting => 'Al-Kahf on Fridays';
 
   @override
-  String get noteKahfDetail => 'A note on Friday morning, unless you have opened it already';
+  String get noteKahfDetail => 'Every Friday at 9:00, whatever else is sent';
 
   @override
   String get noteEncouragementSetting => 'Encouragement';
@@ -2073,7 +2073,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteEncouragementDetail => 'When a run of days is at stake, or reading has stopped for a few days';
 
   @override
-  String get notesLimit => 'Within the amount chosen above; never at night or near a prayer.';
+  String get notesLimit =>
+      'Al-Kahf comes every Friday; the others within the amount chosen above, never at night or near a prayer.';
 
   @override
   String get hijriDate => 'Hijri date';
@@ -2427,7 +2428,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifyLevelMine => 'Only what I set';
 
   @override
-  String get notifyLevelMineDetail => 'The adhan, your tasks and the reminders you turned on. No notes from Rafiq.';
+  String get notifyLevelMineDetail =>
+      'The adhan, your tasks, Al-Kahf on Fridays and the reminders you turned on. No other notes from Rafiq.';
 
   @override
   String get notifyLevelBalanced => 'Balanced';

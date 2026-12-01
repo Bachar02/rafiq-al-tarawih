@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq/app/app.dart';
+import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/data/settings.dart';
 import 'package:rafiq/features/myday/my_day_screen.dart' show MyDayScreen;
 import 'package:rafiq/features/notifications/notifications_screen.dart';
@@ -45,18 +48,27 @@ void main() {
     expect(find.text('Also one note a day at most from Rafiq, never at night or near a prayer.'), findsOneWidget);
   });
 
-  testWidgets('the level: "only what I set" stops the notes; "more" allows two', (tester) async {
-    await launch(tester);
+  testWidgets('the level: "only what I set" stops the notes but Al-Kahf; "more" brings them back', (tester) async {
+    // A run of 3 days not read yet today: encouragement has a word at 20:30.
+    await launch(tester, {
+      PrefsReadingStore.logKey: jsonEncode({
+        'v': 1,
+        'days': {
+          for (final d in ['2026-11-01', '2026-11-02', '2026-11-03']) d: [5]
+        },
+      }),
+    });
     await openNotifications(tester);
-    expect(h.reminders.notes, isNotEmpty, reason: 'Al-Kahf on Friday, by default');
+    List<String?> topics() => [for (final n in h.reminders.notes) n.topic];
+    expect(topics(), ['run', 'kahf', 'back', 'kahf'], reason: 'the run, the way back, and Al-Kahf by default');
     await tester.tap(find.text('Only what I set'));
     await tester.pumpAndSettle();
     expect(h.prefs.getString('notify_level'), 'mine');
-    expect(h.reminders.notes, isEmpty);
+    expect(topics(), ['kahf', 'kahf'], reason: 'Al-Kahf is outside the level');
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     expect(h.prefs.getString('notify_level'), 'more');
-    expect(h.reminders.notes, isNotEmpty);
+    expect(topics(), ['run', 'kahf', 'back', 'kahf']);
   });
 
   testWidgets('pause for 3 days without the adhan, then resume', (tester) async {
@@ -114,6 +126,7 @@ void main() {
     await launch(tester);
     await openNotifications(tester);
     expect(find.text('Daily reminder'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Dhikr reminders'), 200, scrollable: find.byType(Scrollable).first);
     await scrollTo(tester, find.text('Dhikr reminders').last);
     await scrollTo(tester, find.text('No task reminds you'));
     await tester.tap(find.text('No task reminds you'));

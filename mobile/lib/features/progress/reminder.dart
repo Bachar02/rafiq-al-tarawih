@@ -9,7 +9,6 @@ import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
-import '../notifications/notes_source.dart' show NotesSource;
 import '../notifications/notification_planner.dart';
 
 /// The days ahead that get a reminder: at most this many, so someone away
@@ -67,28 +66,17 @@ class ReadingReminderSource implements NotificationSource {
     final resume = _ref.read(resumeVerseProvider);
     final page = quran.pageOf(resume);
     final surah = names.of(quran.verse(resume).surah);
-    final dayOf = _ref.read(dayContextProvider);
     return [
       for (final at in reminderTimes(now: now, minutes: settings.reminderMinutes, readToday: stats.readToday))
-        // Friday before Maghrib: Al-Kahf, one message instead of two (PLAN.md §44).
-        if (NotesSource.kahfInReadingReminder(_ref, dayOf(dateOnly(at))))
-          Reminder(
-            at: at,
-            topic: NotifyTopic.kahf,
-            title: l.noteKahfTitle,
-            body: l.noteKahfBody,
-            payload: kahfPayload,
-          )
-        else
-          Reminder(
-            at: at,
-            topic: NotifyTopic.reading,
-            title: l.reminderTitle,
-            body: switch (khatm?.todayTarget(dateOnly(at)) ?? settings.dailyGoalPages) {
-              > 0 && final target => l.reminderBodyTarget(l.pagesCount(target), surah, page),
-              _ => l.reminderBody(surah, page),
-            },
-          ),
+        Reminder(
+          at: at,
+          topic: NotifyTopic.reading,
+          title: l.reminderTitle,
+          body: switch (khatm?.todayTarget(dateOnly(at)) ?? settings.dailyGoalPages) {
+            > 0 && final target => l.reminderBodyTarget(l.pagesCount(target), surah, page),
+            _ => l.reminderBody(surah, page),
+          },
+        ),
     ];
   }
 }

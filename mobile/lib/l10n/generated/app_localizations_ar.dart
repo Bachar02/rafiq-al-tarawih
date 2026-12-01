@@ -2115,7 +2115,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noteKahfSetting => 'الكهف يوم الجمعة';
 
   @override
-  String get noteKahfDetail => 'تنبيه صباح الجمعة، إلا إن كنت قد فتحتها';
+  String get noteKahfDetail => 'كل جمعة في التاسعة صباحًا، مهما كانت التنبيهات الأخرى';
 
   @override
   String get noteEncouragementSetting => 'تشجيع';
@@ -2124,7 +2124,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noteEncouragementDetail => 'حين تكون سلسلة أيامك على المحك، أو بعد أيام بلا قراءة';
 
   @override
-  String get notesLimit => 'ضمن القدر المختار أعلاه، لا ليلًا ولا قرب الصلاة.';
+  String get notesLimit => 'الكهف كل جمعة، والباقي ضمن القدر المختار أعلاه، لا ليلًا ولا قرب الصلاة.';
 
   @override
   String get hijriDate => 'التاريخ الهجري';
@@ -2480,7 +2480,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifyLevelMine => 'ما اخترته فقط';
 
   @override
-  String get notifyLevelMineDetail => 'الأذان ومهامك والتذكيرات التي فعّلتها. لا تنبيهات من رفيق.';
+  String get notifyLevelMineDetail =>
+      'الأذان ومهامك والكهف يوم الجمعة والتذكيرات التي فعّلتها. لا تنبيهات أخرى من رفيق.';
 
   @override
   String get notifyLevelBalanced => 'متوازن';

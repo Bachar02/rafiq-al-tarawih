@@ -50,7 +50,7 @@ void main() {
       expect(h.reminders.notesChannel, 'Al-Kahf, Ramadan and encouragement');
     });
 
-    test('opened already that Friday morning: no note that day, the next Friday still', () async {
+    test('opened already that Friday morning: the note comes all the same (constant, PLAN.md §44)', () async {
       final kahfPage = quran.pageOf(quran.verseId(18, 10)!);
       final notes = await notesWith(
         {
@@ -59,22 +59,23 @@ void main() {
         },
         now: DateTime(2026, 11, 6, 7, 30),
       );
+      expect([for (final n in notes) n.at], [DateTime(2026, 11, 6, 9), DateTime(2026, 11, 13, 9)]);
+    });
+
+    test('Friday after 9:00: from the next Friday', () async {
+      final notes = await notesWith({'note_encouragement': false}, now: DateTime(2026, 11, 6, 9, 1));
       expect([for (final n in notes) n.at], [DateTime(2026, 11, 13, 9)]);
     });
 
-    test('another page read that Friday does not count as Al-Kahf', () async {
-      final notes = await notesWith(
-        {
-          'note_encouragement': false,
-          PrefsReadingStore.logKey: log(['2026-11-06'], page: 1)
-        },
-        now: DateTime(2026, 11, 6, 7, 30),
-      );
-      expect(notes.first.at, DateTime(2026, 11, 6, 9));
+    test('outside the level: "Only what I set" still has Al-Kahf, and nothing else', () async {
+      final notes = await notesWith({'notify_level': 'mine'});
+      expect([for (final n in notes) n.payload], [kahfPayload, kahfPayload]);
     });
 
-    test('turned off: none', () async {
+    test('turned off: none, at any level', () async {
       expect(await notesWith({'note_kahf': false, 'note_encouragement': false}), isEmpty);
+      expect(await notesWith({'note_kahf': false, 'note_encouragement': false, 'notify_level': 'more'}), isEmpty);
+      expect(await notesWith({'note_kahf': false, 'notify_level': 'mine'}), isEmpty);
     });
   });
 
@@ -226,17 +227,17 @@ void main() {
       ];
     }
 
-    test('one a day by default (PLAN.md §44, D1): on a busy Friday, Ramadan is near wins', () async {
-      expect(await friday('balanced'), [khatmPayload]);
-    });
-
-    test('"More": two a day, two hours apart: Ramadan, then the run; Al-Kahf an hour before Ramadan is left out',
+    test('one a day by default (PLAN.md §44, D1): on a busy Friday, Ramadan is near wins; Al-Kahf outside it',
         () async {
-      expect(await friday('more'), [khatmPayload, readingPayload]);
+      expect(await friday('balanced'), [kahfPayload, khatmPayload]);
     });
 
-    test('"Only what I set": no notes at all', () async {
-      expect(await friday('mine'), isEmpty);
+    test('"More": two a day, two hours apart: Ramadan, then the run; Al-Kahf an hour before, all the same', () async {
+      expect(await friday('more'), [kahfPayload, khatmPayload, readingPayload]);
+    });
+
+    test('"Only what I set": no notes but Al-Kahf', () async {
+      expect(await friday('mine'), [kahfPayload]);
     });
 
     test('each kind its own switch', () async {
@@ -318,7 +319,10 @@ void main() {
       await launch(tester, {});
       await openMoreReminders(tester);
       expect(find.text('MORE REMINDERS'), findsOneWidget);
-      expect(find.text('Within the amount chosen above; never at night or near a prayer.'), findsOneWidget);
+      expect(
+          find.text(
+              'Al-Kahf comes every Friday; the others within the amount chosen above, never at night or near a prayer.'),
+          findsOneWidget);
       await tester.tap(find.text('Al-Kahf on Fridays'));
       await tester.pumpAndSettle();
       expect(h.reminders.notes, isEmpty, reason: 'encouragement has nothing to say yet, Al-Kahf is off');

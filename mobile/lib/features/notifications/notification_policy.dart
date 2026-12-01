@@ -128,8 +128,9 @@ abstract final class AlarmBudget {
     NotificationSourceId.dhikr: 1,
     // 31 days of 5 prayers and the last day's "open Rafiq" notice.
     NotificationSourceId.adhan: 31 * 5 + 1,
-    // A fortnight of notes, two a day at most (the ids reserve 48).
-    NotificationSourceId.notes: 28,
+    // A fortnight of notes, two a day at most, and Al-Kahf's two Fridays
+    // outside the daily budget (the ids reserve 48).
+    NotificationSourceId.notes: 30,
     // One alarm at a time, like the dhikr.
     NotificationSourceId.ayah: 1,
     // My Day: the soonest task reminders of the week (the ids reserve 64).

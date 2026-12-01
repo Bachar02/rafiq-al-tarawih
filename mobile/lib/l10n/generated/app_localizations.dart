@@ -3384,7 +3384,7 @@ abstract class AppLocalizations {
   /// No description provided for @noteKahfDetail.
   ///
   /// In en, this message translates to:
-  /// **'A note on Friday morning, unless you have opened it already'**
+  /// **'Every Friday at 9:00, whatever else is sent'**
   String get noteKahfDetail;
 
   /// No description provided for @noteEncouragementSetting.
@@ -3402,7 +3402,7 @@ abstract class AppLocalizations {
   /// No description provided for @notesLimit.
   ///
   /// In en, this message translates to:
-  /// **'Within the amount chosen above; never at night or near a prayer.'**
+  /// **'Al-Kahf comes every Friday; the others within the amount chosen above, never at night or near a prayer.'**
   String get notesLimit;
 
   /// No description provided for @hijriDate.
@@ -4020,7 +4020,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifyLevelMineDetail.
   ///
   /// In en, this message translates to:
-  /// **'The adhan, your tasks and the reminders you turned on. No notes from Rafiq.'**
+  /// **'The adhan, your tasks, Al-Kahf on Fridays and the reminders you turned on. No other notes from Rafiq.'**
   String get notifyLevelMineDetail;
 
   /// No description provided for @notifyLevelBalanced.

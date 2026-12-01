@@ -2078,7 +2078,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteKahfSetting => 'Al-Kahf le vendredi';
 
   @override
-  String get noteKahfDetail => 'Une note le vendredi matin, sauf si vous l’avez déjà ouverte';
+  String get noteKahfDetail => 'Chaque vendredi à 9 h, quelles que soient les autres notifications';
 
   @override
   String get noteEncouragementSetting => 'Encouragements';
@@ -2087,7 +2087,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteEncouragementDetail => 'Quand une série de jours est en jeu, ou après quelques jours sans lecture';
 
   @override
-  String get notesLimit => 'Dans la limite choisie plus haut ; jamais la nuit ni près d’une prière.';
+  String get notesLimit =>
+      'Al-Kahf vient chaque vendredi ; les autres dans la limite choisie plus haut, jamais la nuit ni près d’une prière.';
 
   @override
   String get hijriDate => 'Date hégirienne';
@@ -2442,7 +2443,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifyLevelMine => 'Seulement ce que j’ai choisi';
 
   @override
-  String get notifyLevelMineDetail => 'L’adhan, vos tâches et les rappels que vous avez activés. Aucune note de Rafiq.';
+  String get notifyLevelMineDetail =>
+      'L’adhan, vos tâches, Al-Kahf le vendredi et les rappels que vous avez activés. Aucune autre note de Rafiq.';
 
   @override
   String get notifyLevelBalanced => 'Équilibré';
