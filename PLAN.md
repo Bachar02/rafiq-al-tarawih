@@ -1555,3 +1555,52 @@ The pack itself is 54,911,531 bytes as Play serves it (`asset-slices/model_pack-
 **Release commands now:** `py tools/whisper_export/install_model.py`, then `flutter build appbundle --release --flavor play --split-debug-info=<kept folder>` (Play) and `flutter build apk --release --split-per-abi --flavor sideload --split-debug-info=<kept folder>` (sideload). Outputs: `build/app/outputs/bundle/playRelease/app-play-release.aab` and `build/app/outputs/flutter-apk/app-arm64-v8a-sideload-release.apk`.
 
 **For native review:** the 13 new French and Arabic strings.
+
+
+## 44. Smart reminders: fewer, better-timed, gentle (planned 2026-12-01)
+
+The owner asked for a reminder and notification system for the whole app with the quality of thinking behind Duolingo's, adapted to a Quran app: the principles, not a copy. The plan (audit, Duolingo's published ideas mapped and rejected, design, phases, risks, decisions) was published as a page and **approved by the owner on 2026-12-01 with every recommendation** (D1–D16 below).
+
+**Sources used for Duolingo:** "How the Duolingo owl decides what notification to send" (Yancey & Settles, blog, 2020), Duolingo's research page for the KDD 2020 paper "A Sleeping, Recovering Bandit Algorithm for Optimizing Recurring Notifications", "How the streak builds habit" (blog, 2022). What they state: one practice reminder chosen among pre-written wordings; some wordings eligible only sometimes ("sleeping"), each compared only with the others sent to the same kind of learner; novelty wears off, so a wording is not reused too often, spaced by a forgetting curve ("recovering"); the reward is a lesson within 2 hours; ~200 million reminders over 34–35 days. Streak Freeze "hit pause on your streak for a day"; two freezes gave +0.38% daily active learners. The paper's own text could not be extracted (encoded PDF fonts); nothing else from it is relied on.
+
+**Not taken, and why:** guilt, sadness, a mascot's feelings, mock urgency (worship out of fear of a notification is the wrong motive); leagues, leaderboards, XP, friend streaks (comparing worship invites showing off, and needs a server); bought or wagered streak protection; choosing which ayah to show by how often it is opened (passages are not copy: the daily ayah stays a fair shuffle); maximising opens or minutes; anything adaptive near the adhan or in Taraweeh; experiments across users (nothing leaves the phone).
+
+**The audit (HEAD 58ec6d6):** nothing is measured (a tap routes and is forgotten); the reading reminder never varies and gives 7 identical reminders then silence; each kind caps itself, nothing caps the day; ±10 min around an adhan is short (the iqama often comes 10–30 min after it; on Friday the khutbah comes first); the dhikr's slots have no prayer rule; encouragement frames the run as something to lose and one missed day ends it; no way to pause everything; no actions; settings spread over five places. Also found while reading: a reading reminder can fire while the user is reading in the open app (the planner only re-plans when the app is shown or hidden).
+
+**The owner's decisions (2026-12-01, all as recommended):**
+1. **D1** The app's own notes: "Balanced" by default, one a day at most, for new and existing users ("Only what I set" 0, "More" 2).
+2. **D2** Prayer windows: nothing from 10 min before to 30 min after each adhan; Friday Dhuhr 15 min before to 75 min after. For notes, learned times, "Later", the dhikr and the ayah. Times the user set (a task, the reading reminder's time) are never moved.
+3. **D3** Reading reminder back-off: days 1, 2, 3, 5, 7 after the app was last opened, a last gentle word on day 9, then nothing until the app is opened, which resumes everything.
+4. **D4** Runs: one rest day in any seven keeps the run (shown as such); a pause keeps it too.
+5. **D5** Pause: 1 day, 3 days, a week, or until turned back on; the adhan kept unless unticked; no reason asked.
+6. **D6** Actions: tasks Done + Later (30 min); reading reminder Later (1 h) + Not today; none on notes or the ayah.
+7. **D7** Built on the plugin's actions: a background handler that writes only an inbox; outcomes inferred when the app opens; Ayah.kt and Dhikr.kt report their own events.
+8. **D8** Learned reading time: offered once after 14 days of data, never switched on silently.
+9. **D9** Wordings: drafted in 3 languages, approved by the owner on a review page before they ship; the choice learns slowly.
+10. **D10** Success is the act within 2 hours (read, Al-Kahf opened, task done), not the tap.
+11. **D11** Any reading today ends the day's reading reminder and reading notes (as now).
+12. **D12** My Day: the last 7 days at its top; no weekly notification.
+13. **D13** "What Rafiq has learned" visible in the notification settings, with Forget.
+14. **D14** The daily ayah stays outside the daily budget; an in-app question if unopened for 14 days, at most once in 60.
+15. **D15** The dhikr: no adaptive change beyond D2's windows; measured only.
+16. **D16** P0–P3 before the Ramadan RC (mid-January); P4–P5 after Ramadan if time is short.
+
+**The design:**
+- **Three classes.** *Fixed*: the adhan only, never moved, delayed, merged, counted or reworded. *Set by the user*: reading reminder, tasks, dhikr rhythm, daily ayah (their time kept; actions; varied wording; only the reading reminder backs off; dhikr and ayah move out of prayer windows). *The app's own notes*: every rule, including the daily budget.
+- **The stations, in order:** settings and pause → Taraweeh quiet → prayer windows → the day's reading done → back-off → daily budget (merged into the reading reminder when both are on; 2 h apart) → learned time → wording → alarm budget (+8 for "Later", ids 3300–3307).
+- **Stored, in the reading store under its rules (so in the backup):** `notify_log.v1` (what was delivered, what came of it, the plan still ahead, the dhikr's daily counts) and `reading_times.v1` (when reading sessions started). Everything learned is computed from them when planning, never stored: nothing drifts, a restored backup is right at once, Forget deletes two records.
+- **No background work is added:** learning runs when the app is shown or hidden, as planning does.
+
+**Phases:** P0 measure (no visible change) → P1 policy and the Notifications screen → P2 actions and the week view → P3 back-off and gentle runs → P4 learned time → P5 wordings. Each: full suite, accessibility, analyze, `dart format` check, goldens in Docker, emulator (Docker quit first), results here, commits as the owner with no attribution.
+
+### 44.1 P0: measure what happens (2026-12-01)
+
+**What it is for:** every later phase learns from it (when the user reads, what came of each notification). Nothing the user sees changes.
+
+**Design:**
+- **Reading sessions** (`reading_times.v1`): when a page is first proposed after 30 minutes without one, the minute is recorded, with the prayer before it and the minutes since (where a place is set) and whether it was a day of Ramadan. Last 90 sessions, and the last 30 of Ramadan kept apart.
+- **What was delivered:** each scheduled reminder of the reading, notes and tasks kinds carries a topic (`reading`, `kahf`, `ramadan`, `lastTen`, `run`, `back`, `task:<id>`); its payload carries a tag (`#topic@yyyymmddHHMM`), stripped before routing. The planner keeps what it sent still ahead (the outbox, saved). Whenever it plans, and when a tap arrives, what was due by now moves from the outbox to the log as delivered. The adhan is not logged (fixed class; 150 a month).
+- **What came of it:** a tap (tag matched), "followed" (the act within 2 hours: a reading session started; for Al-Kahf a session with a page of Al-Kahf that day; for a task, its tick that day), and whether it was still in the shade when resolved. "Gone without a tap" is never read as a refusal (a reboot clears the shade).
+- **Native:** Ayah.kt records each passage posted and dismissed (a delete intent); the dhikr records each shown and each card closed. Kept in the app's own Android preferences until the app takes them (`takeEvents`).
+- **Kept:** 90 days, 600 entries at most; the dhikr as daily counts. Under the reading store's rules: an unreadable record is set aside, never overwritten.
+- **Seen:** Settings → Developer → Notification log (the last 30 days by kind, and the latest entries).
