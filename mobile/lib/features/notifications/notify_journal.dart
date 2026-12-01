@@ -85,6 +85,22 @@ class NotifyLogController extends Notifier<NotifyLog> {
         return log;
       });
 
+  /// The user paused reminders until [until] (P3: a run passes over it).
+  Future<void> paused(DateTime until) => _step((log) async => log.pausedFrom(_now, until));
+
+  /// The user resumed before the pause's end.
+  Future<void> resumed() => _step((log) async => log.resumedAt(_now));
+
+  /// The app came on screen: when it last was before, or null.
+  DateTime? shown() {
+    final before = state.lastShown;
+    unawaited(_step((log) async => log.shownAt(_now)));
+    return before;
+  }
+
+  /// The daily ayah's question was asked now (D14).
+  Future<void> ayahAsked() => _step((log) async => log.ayahAsked(_now));
+
   /// A button pressed on a notification (P2), as the inbox gave it.
   Future<void> acted(InboxEntry e) => _step((log) async => log.acted(e.key, e.action, e.at));
 

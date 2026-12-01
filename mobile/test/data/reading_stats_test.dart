@@ -56,11 +56,12 @@ void main() {
       '2026-11-01': [7],
     });
 
-    test('counts up to today, and today unread does not end it yet', () {
+    test('counts up to today, and today unread does not end it yet; one day of rest keeps it (D4)', () {
       final s = ReadingStats(history, const ReadingLog(), DateTime(2026, 11, 2, 21));
       expect(s.readToday, isFalse);
-      expect(s.currentRun, 3);
-      expect(s.bestRun, 4);
+      expect(s.currentRun, 7, reason: 'the days read; 29 October is its rest day');
+      expect(s.currentRest, 1);
+      expect(s.bestRun, 7);
     });
 
     test('a page today adds today', () {
@@ -70,13 +71,48 @@ void main() {
             '2026-11-02': [8]
           }),
           DateTime(2026, 11, 2, 21));
-      expect(s.currentRun, 4);
+      expect(s.currentRun, 8);
     });
 
-    test('a whole day missed starts over, without erasing the best', () {
+    test('a second day without reading within the seven: the run goes back only to the first', () {
+      // 2 November unread is a rest day too: 29 October is 4 days before it.
       final s = ReadingStats(history, const ReadingLog(), DateTime(2026, 11, 3, 8));
+      expect(s.currentRun, 3);
+      expect(s.currentRest, 1);
+      expect(s.bestRun, 7);
+    });
+
+    test('two days in a row without reading end it, without erasing the best', () {
+      final s = ReadingStats(history, const ReadingLog(), DateTime(2026, 11, 4, 8));
       expect(s.currentRun, 0);
-      expect(s.bestRun, 4);
+      expect(s.currentRest, 0);
+      expect(s.bestRun, 7);
+    });
+
+    test('rest days seven days apart are both kept', () {
+      final days = {
+        for (var d = 1; d <= 20; d++)
+          if (d != 5 && d != 12) '2026-11-${d.toString().padLeft(2, '0')}': [d]
+      };
+      final s = ReadingStats(log(days), const ReadingLog(), DateTime(2026, 11, 20, 22));
+      expect((s.currentRun, s.currentRest), (18, 2));
+      final closer = {...days}
+        ..remove('2026-11-10')
+        ..['2026-11-12'] = [12];
+      final t = ReadingStats(log(closer), const ReadingLog(), DateTime(2026, 11, 20, 22));
+      expect((t.currentRun, t.currentRest), (14, 1),
+          reason: 'the 10th is its rest day; the 5th, five days before, ends it: from the 6th');
+    });
+
+    test('a pause the user asked for: its days pass over, the run kept', () {
+      final days = {
+        for (final d in ['2026-11-01', '2026-11-02', '2026-11-06', '2026-11-07']) d: [1]
+      };
+      final pause = (from: DateTime(2026, 11, 3, 9), to: DateTime(2026, 11, 5, 9));
+      final s = ReadingStats(log(days), const ReadingLog(), DateTime(2026, 11, 7, 22), paused: [pause]);
+      expect((s.currentRun, s.currentRest), (4, 0), reason: '3–5 November paused');
+      final without = ReadingStats(log(days), const ReadingLog(), DateTime(2026, 11, 7, 22));
+      expect(without.currentRun, 2);
     });
 
     test('runs cross month and year ends', () {
@@ -140,11 +176,13 @@ void main() {
     List<DateTime> times(DateTime now, {bool read = false, int minutes = 20 * 60}) =>
         reminderTimes(now: now, minutes: minutes, readToday: read);
 
-    test('today, if not read yet and the time is ahead; then each day for a week', () {
+    test('today, if not read yet and the time is ahead; then backing off: days 1, 2, 3, 5, 7, the last word on 9 (D3)',
+        () {
       final t = times(DateTime(2026, 11, 4, 19));
-      expect(t.first, DateTime(2026, 11, 4, 20));
       expect(t, hasLength(reminderDays));
-      expect(t.last, DateTime(2026, 11, 10, 20));
+      expect([for (final d in t) d.day], [4, 5, 6, 7, 9, 11, 13]);
+      expect(t.every((d) => d.hour == 20 && d.minute == 0), isTrue);
+      expect(times(DateTime(2026, 11, 4, 21)).map((d) => d.day), [5, 6, 7, 9, 11, 13], reason: 'today passed');
     });
 
     test('from tomorrow once the time has passed, or today is read', () {

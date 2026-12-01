@@ -9,6 +9,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 import 'notify_inbox.dart' show NotifyAction;
+import 'reading_stats.dart' show PauseSpan;
 import 'reading_times.dart' show formatLocalMinute, parseLocalMinute;
 
 /// Topics: what a notification is about. A task's is `task:<id>`.
@@ -205,7 +206,18 @@ class DhikrDay {
 /// ahead by kind (the outbox), and the dhikr's days.
 @immutable
 class NotifyLog {
-  const NotifyLog({this.entries = const [], this.outbox = const {}, this.dhikr = const {}, this.sent = const {}});
+  const NotifyLog({
+    this.entries = const [],
+    this.outbox = const {},
+    this.dhikr = const {},
+    this.sent = const {},
+    this.pauses = const [],
+    this.lastShown,
+    this.ayahAskedAt,
+  });
+
+  /// Pauses kept: enough for a year of runs.
+  static const maxPauses = 30;
 
   static const empty = NotifyLog();
 
@@ -227,6 +239,37 @@ class NotifyLog {
   /// them ids (the kind's first id, then the next...): Android says which
   /// ids are still in the shade, not which notifications.
   final Map<NotifyKind, List<String>> sent;
+
+  /// The pauses the user asked for (P3, D4: a run passes over them), oldest
+  /// first, to the minute.
+  final List<PauseSpan> pauses;
+
+  /// When the app was last on screen (P3: "Welcome back").
+  final DateTime? lastShown;
+
+  /// When the daily ayah's question was last asked (P3, D14).
+  final DateTime? ayahAskedAt;
+
+  /// A pause from [from] to [until] began.
+  NotifyLog pausedFrom(DateTime from, DateTime until) {
+    final list = [...pauses, (from: _minute(from), to: _minute(until))];
+    return _with(pauses: list.length > maxPauses ? list.sublist(list.length - maxPauses) : list);
+  }
+
+  /// The pause under way at [now] ended now (resumed before its end).
+  NotifyLog resumedAt(DateTime now) {
+    final i = pauses.lastIndexWhere((p) => !p.from.isAfter(now) && p.to.isAfter(now));
+    if (i < 0) return this;
+    return _with(pauses: [
+      for (final (j, p) in pauses.indexed) j == i ? (from: p.from, to: _minute(now)) : p,
+    ]);
+  }
+
+  NotifyLog shownAt(DateTime now) => _with(lastShown: _minute(now));
+
+  NotifyLog ayahAsked(DateTime now) => _with(ayahAskedAt: _minute(now));
+
+  static DateTime _minute(DateTime t) => DateTime(t.year, t.month, t.day, t.hour, t.minute);
 
   /// The keys of [kind]'s notifications whose places in its last scheduling
   /// are [places] (0 for the kind's first id).
@@ -412,6 +455,9 @@ class NotifyLog {
     Map<NotifyKind, List<PlannedNote>>? outbox,
     Map<String, DhikrDay>? dhikr,
     Map<NotifyKind, List<String>>? sent,
+    List<PauseSpan>? pauses,
+    DateTime? lastShown,
+    DateTime? ayahAskedAt,
   }) {
     final list = [...(entries ?? this.entries)]..sort((a, b) => a.at.compareTo(b.at));
     return NotifyLog(
@@ -419,6 +465,9 @@ class NotifyLog {
       outbox: Map.unmodifiable(outbox ?? this.outbox),
       dhikr: Map.unmodifiable(dhikr ?? this.dhikr),
       sent: Map.unmodifiable(sent ?? this.sent),
+      pauses: List.unmodifiable(pauses ?? this.pauses),
+      lastShown: lastShown ?? this.lastShown,
+      ayahAskedAt: ayahAskedAt ?? this.ayahAskedAt,
     );
   }
 
@@ -430,6 +479,12 @@ class NotifyLog {
         },
         'dhikr': {for (final e in dhikr.entries) e.key: e.value.toJson()},
         'sent': {for (final e in sent.entries) e.key.name: e.value},
+        if (pauses.isNotEmpty)
+          'pauses': [
+            for (final p in pauses) [formatLocalMinute(p.from), formatLocalMinute(p.to)]
+          ],
+        if (lastShown != null) 'shown': formatLocalMinute(lastShown!),
+        if (ayahAskedAt != null) 'ayahAsked': formatLocalMinute(ayahAskedAt!),
       };
 
   /// Null when the record is not one; [dropped] is called when a part could
@@ -488,7 +543,38 @@ class NotifyLog {
     } else if (rawSent != null) {
       dropped?.call();
     }
-    return const NotifyLog()._with(entries: entries, outbox: outbox, dhikr: dhikr, sent: sent);
+    final pauses = <PauseSpan>[];
+    final rawPauses = json['pauses'];
+    if (rawPauses is List) {
+      for (final item in rawPauses) {
+        final from = item is List && item.length == 2 ? parseLocalMinute(item[0]) : null;
+        final to = item is List && item.length == 2 ? parseLocalMinute(item[1]) : null;
+        if (from == null || to == null || to.isBefore(from)) {
+          dropped?.call();
+        } else {
+          pauses.add((from: from, to: to));
+        }
+      }
+    } else if (rawPauses != null) {
+      dropped?.call();
+    }
+    DateTime? minuteOf(String key) {
+      final raw = json[key];
+      if (raw == null) return null;
+      final at = parseLocalMinute(raw);
+      if (at == null) dropped?.call();
+      return at;
+    }
+
+    return const NotifyLog()._with(
+      entries: entries,
+      outbox: outbox,
+      dhikr: dhikr,
+      sent: sent,
+      pauses: pauses,
+      lastShown: minuteOf('shown'),
+      ayahAskedAt: minuteOf('ayahAsked'),
+    );
   }
 
   @override
@@ -499,7 +585,10 @@ class NotifyLog {
       other.outbox.length == outbox.length &&
       outbox.entries.every((e) => listEquals(other.outbox[e.key], e.value)) &&
       other.sent.length == sent.length &&
-      sent.entries.every((e) => listEquals(other.sent[e.key], e.value));
+      sent.entries.every((e) => listEquals(other.sent[e.key], e.value)) &&
+      listEquals(other.pauses, pauses) &&
+      other.lastShown == lastShown &&
+      other.ayahAskedAt == ayahAskedAt;
 
   @override
   int get hashCode => Object.hash(Object.hashAll(entries), outbox.length, dhikr.length);

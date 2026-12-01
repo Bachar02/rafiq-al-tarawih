@@ -148,7 +148,7 @@ class NotesSource implements NotificationSource {
     // "Not today" on the reading reminder (P2): no word about reading today.
     final quietToday = _ref.read(notifyLogProvider).saidNotToday(today);
     if (settings.noteEncouragement) {
-      final stats = ReadingStats(counted, pending, now);
+      final stats = ReadingStats(counted, pending, now, paused: _ref.read(notifyLogProvider).pauses);
       final run = stats.currentRun;
       if (!settings.reminderOn && run >= runAtStake && !stats.readToday && !quietToday) {
         candidates.add(Nudge(
