@@ -1672,3 +1672,19 @@ The owner asked for a reminder and notification system for the whole app with th
 - The log (Developer → Notification log): the reading reminder "opened · Not today", the task "followed · Later" and "followed · Done". The log screen now names the button (1061 tests).
 - My Day's week on the device: the tasks added today with an empty dot today only (nothing before they were added).
 - Seen, not changed: Android 16 bundles three or more notifications; the buttons are reached by expanding the bundle, then the notification. A forward clock jump of a day confuses the plugin's own rescheduling on a time change (a reminder due within the jump was not shown); jumps of an hour behaved. Not a case real phones meet.
+
+### 44.5 P3: back-off, gentle runs, Welcome back, the ayah's question (2026-12-01)
+
+**Built (4d25e60 runs, 289a4e4 back-off and prompts, goldens after):**
+- **Back-off (D3):** planning happens only while the app is open, so the days count from the planning day: the reading reminder on day 0 (if not read and its time is ahead), 1, 2, 3, 5, 7, then a last gentle word on day 9 ("Whenever you are ready" / "Your place is kept: … Rafiq will not remind you again until you open it."), then nothing; opening the app starts it over. At most 7 scheduled (16 ids). It keeps its buttons (Later, Not today).
+- **Runs (D4)** (`ReadingStats`): a day without reading keeps the run if no other such day is within the same seven; a day touched by a pause the user asked for is passed over. The length counts the days read; the card says the rest: "10 days in a row · with 1 day of rest". The best run uses the same rule. Milestones keep their run's real first day (`currentRunStart`).
+- **Pauses kept** in the notify log (`pauses`, 30 at most, in the backup): recorded when the user pauses, ended early on Resume.
+- **No old run celebrated again:** a marker (`celebrated.runs_with_rest`); on the first launch with the new rule every run milestone already reached is marked celebrated silently (a first launch ever marks everything, as before).
+- **Encouragement reworded, no loss framing:** "3 days of reading" / "If you have a moment tonight, one page is enough." (was "A page tonight keeps it going."); the switch's detail "Now and then about your days of reading, and a word to come back after a few days".
+- **Welcome back:** opened after 3 days or more away (the log's `lastShown`): a snackbar "Welcome back. Your place is kept: {surah}, page {page}." with Continue (opens the place). Never how long it was.
+- **The daily ayah's question (D14):** on, delivered for at least 14 days, none of the last 14 days' opened, not asked in 60 days: a sheet "Keep the daily ayah?" (Keep it / Turn it off), after the other prompts, with nothing on top. Counted as asked when shown (a dismissal is an answer).
+- 16 strings added or changed in English, French and Arabic.
+
+**Tests:** 1080 pass (1061 before); analyze and format clean. New or rewritten: the runs (one rest day kept, a second within seven, two in a row, rest days seven apart, a pause), milestones with a rest day, the silent migration (once), the log's new parts (round trip, resumed early, unreadable parts, 30 pauses), a pause keeping the card's run, the back-off's days and last word, the ayah question's rule (two weeks, opened, off, 60 days) and its sheet (off, keep, not again), Welcome back (3 days, not 2, not first), the rest on the card; accessibility for the ayah sheet in both themes. Goldens in Docker: 64 pass; re-rendered `reading_chart.png`, `ar_reading_chart.png`, `reading_card.png`, `settings_reminders.png`, `ar_hijri_date.png`.
+
+**Not on the emulator yet** (Docker was needed for the goldens): to check with P4.
