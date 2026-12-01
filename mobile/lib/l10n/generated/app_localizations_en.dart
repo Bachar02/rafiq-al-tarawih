@@ -2586,4 +2586,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ayahAskOffDone => 'The daily ayah is off.';
+
+  @override
+  String get learnedOfferTitle => 'Remind you at your usual time?';
+
+  @override
+  String learnedOfferClock(String usual, String time) {
+    return 'You often begin reading around $usual. Rafiq could remind you a little before, at $time, on days you haven’t read yet.';
+  }
+
+  @override
+  String learnedOfferPrayer(String usual, String time) {
+    return 'You often begin reading $usual. Rafiq could remind you $time instead, on days you haven’t read yet.';
+  }
+
+  @override
+  String get learnedOfferYes => 'Use this time';
+
+  @override
+  String learnedOfferNo(String time) {
+    return 'Keep $time';
+  }
+
+  @override
+  String get learnedSet => 'Rafiq will remind you at your usual time.';
+
+  @override
+  String reminderLearnedDetail(String time) {
+    return 'At your usual time, $time, on days you haven’t read yet';
+  }
+
+  @override
+  String get learnedTitle => 'What Rafiq has learned';
+
+  @override
+  String get learnedRowDetail => 'Your usual reading time. Kept on this phone only';
+
+  @override
+  String get learnedIntro => 'Rafiq learns only from when you begin reading, on this phone. Nothing leaves it.';
+
+  @override
+  String get learnedReading => 'Your reading time';
+
+  @override
+  String get learnedNotYet => 'Not enough yet: Rafiq learns from about two weeks of reading.';
+
+  @override
+  String get learnedUnsteady => 'No usual time: your reading times vary, and that is fine.';
+
+  @override
+  String learnedHabit(String time) {
+    return 'Usually around $time';
+  }
+
+  @override
+  String learnedSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'From $count reading sessions',
+      one: 'From 1 reading session',
+      zero: 'No reading session remembered',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedInUse => 'Your reminder uses it';
+
+  @override
+  String get learnedRamadan => 'Ramadan is kept apart';
+
+  @override
+  String learnedRamadanCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions of Ramadan, not mixed with the others',
+      one: '1 session of Ramadan, not mixed with the others',
+      zero: 'Its evenings are not your usual ones: nothing learned from them',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedForget => 'Forget what Rafiq has learned';
+
+  @override
+  String get learnedForgetBody =>
+      'Your reading times and what became of each reminder are deleted. Your reading, tasks and settings are kept.';
+
+  @override
+  String get learnedForgetConfirm => 'Forget';
+
+  @override
+  String get learnedForgotten => 'Forgotten. Rafiq starts learning again.';
 }

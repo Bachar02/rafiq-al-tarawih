@@ -98,6 +98,9 @@ class NotifyLogController extends Notifier<NotifyLog> {
     return before;
   }
 
+  /// Forget (PLAN.md §44, D13): the log emptied, saved.
+  Future<void> forget() => _step((log) async => NotifyLog.empty);
+
   /// The daily ayah's question was asked now (D14).
   Future<void> ayahAsked() => _step((log) async => log.ayahAsked(_now));
 
@@ -212,6 +215,15 @@ class ReadingTimesController extends Notifier<ReadingTimes> {
     unawaited(ref.read(readingStoreProvider).saveReadingTimes(state).then((ok) {
       if (!ok) debugPrint('reading times: not saved (saved again with the next session)');
     }));
+  }
+
+  /// Forget (PLAN.md §44, D13): no session remembered, saved.
+  Future<void> forget() async {
+    _lastPage = null;
+    state = ReadingTimes.empty;
+    if (!await ref.read(readingStoreProvider).saveReadingTimes(state)) {
+      debugPrint('reading times: not saved (saved again with the next session)');
+    }
   }
 
   /// The session start at [now]: to the minute, after which prayer.

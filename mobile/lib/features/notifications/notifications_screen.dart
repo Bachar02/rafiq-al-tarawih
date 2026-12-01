@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../adhkar/dhikr_reminders.dart';
 import '../prayer/prayer_controller.dart' show formatClock;
 import '../progress/progress_screen.dart' show ReminderSettings;
+import 'learned_screen.dart';
 import 'note_settings.dart';
 import 'notification_planner.dart';
 import 'notify_journal.dart' show notifyLogProvider;
@@ -193,6 +194,13 @@ class NotificationsScreen extends ConsumerWidget {
           const NoteSettings(),
           RubricGroup(
             children: [
+              // What Rafiq has learned, and Forget (PLAN.md §44, D13).
+              RubricRow(
+                label: l.learnedTitle,
+                detail: l.learnedRowDetail,
+                trailing: chevron,
+                onTap: () => LearnedScreen.open(context),
+              ),
               RubricRow(
                 label: l.phoneNotificationSettings,
                 detail: l.phoneNotificationSettingsDetail,

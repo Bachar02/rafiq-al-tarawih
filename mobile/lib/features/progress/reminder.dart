@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/components/sheet.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
+import '../../core/prayer/prayer_times.dart' show Prayer;
 import '../../data/khatm.dart' show dateOnly, daysBetween;
+import '../../data/learned_time.dart';
 import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
@@ -26,9 +28,21 @@ const reminderDays = 7;
 
 /// When the next reminders fire, at [minutes] after midnight: the days of
 /// [reminderOffsets] from today's date, then [lastWordDay]'s (the last).
-List<DateTime> reminderTimes({required DateTime now, required int minutes, required bool readToday}) {
+List<DateTime> reminderTimes({required DateTime now, required int minutes, required bool readToday}) => reminderDates(
+      now: now,
+      readToday: readToday,
+      timeOn: (day) => DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60),
+    );
+
+/// The same, the time of each day given by [timeOn] (a learned time moves
+/// with the prayers, PLAN.md §44, P4).
+List<DateTime> reminderDates({
+  required DateTime now,
+  required bool readToday,
+  required DateTime Function(DateTime day) timeOn,
+}) {
   final today = dateOnly(now);
-  DateTime at(int days) => DateTime(today.year, today.month, today.day + days, minutes ~/ 60, minutes % 60);
+  DateTime at(int days) => timeOn(DateTime(today.year, today.month, today.day + days));
   return [
     for (final d in [...reminderOffsets, lastWordDay])
       if (d > 0 || (!readToday && at(0).isAfter(now))) at(d),
@@ -83,8 +97,29 @@ class ReadingReminderSource implements NotificationSource {
     final resume = _ref.read(resumeVerseProvider);
     final page = quran.pageOf(resume);
     final surah = names.of(quran.verse(resume).surah);
+    final learned = LearnedReminder.parse(settings.reminderLearned);
+    final dayOf = _ref.read(dayContextProvider);
+    final wallClock = _ref.read(wallClockProvider);
+    // The user's time; a learned time they accepted instead, except in
+    // Ramadan (kept apart), never inside a prayer window (D2).
+    DateTime timeOn(DateTime day) {
+      final m = settings.reminderMinutes;
+      final plain = DateTime(day.year, day.month, day.day, m ~/ 60, m % 60);
+      final context = dayOf(day);
+      if (learned == null || context.isRamadan) return plain;
+      final times = context.prayer;
+      final at = switch (learned) {
+        ClockReminder(:final minutes) => DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60),
+        PrayerReminder(:final prayer, :final minutes) when times != null =>
+          wallClock(times.at(Prayer.values.byName(prayer))).add(Duration(minutes: minutes)),
+        PrayerReminder() => plain,
+      };
+      if (times == null) return at;
+      return PrayerWindows.clear(at, PrayerWindows.of(times, friday: context.isJumuah, convert: wallClock));
+    }
+
     return [
-      for (final at in reminderTimes(now: now, minutes: settings.reminderMinutes, readToday: quietToday))
+      for (final at in reminderDates(now: now, readToday: quietToday, timeOn: timeOn))
         if (daysBetween(dateOnly(now), dateOnly(at)) == lastWordDay)
           // The last word before quiet: no target, no nudge.
           Reminder(
@@ -151,7 +186,8 @@ Future<int?> pickReminderTime(BuildContext context, int current) async {
 Future<void> chooseReminderTime(BuildContext context, WidgetRef ref) async {
   final minutes = await pickReminderTime(context, ref.read(settingsProvider).reminderMinutes);
   if (minutes == null) return;
-  await ref.read(settingsProvider.notifier).update((s) => s.copyWith(reminderMinutes: minutes));
+  // A time picked by hand replaces a learned one (PLAN.md §44, P4).
+  await ref.read(settingsProvider.notifier).update((s) => s.copyWith(reminderMinutes: minutes, reminderLearned: ''));
   await syncReadingReminder(ref);
 }
 

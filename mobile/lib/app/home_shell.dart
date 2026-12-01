@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/notifications/gentle_prompts.dart';
+import '../features/notifications/learned_screen.dart' show maybeOfferLearnedTime;
 import '../features/bookmarks/bookmarks_screen.dart';
 import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/more/more_screen.dart';
@@ -129,6 +130,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       await askTaraweehKhatm(Navigator.of(context), ProviderScope.containerOf(context, listen: false));
       // Then, with nothing else on top, the daily ayah's question (D14).
       if (mounted && !_reviewing && (ModalRoute.of(context)?.isCurrent ?? true)) await maybeAskAboutAyah(context, ref);
+      // And, once, the learned reading time (D8).
+      if (mounted && !_reviewing && (ModalRoute.of(context)?.isCurrent ?? true)) {
+        await maybeOfferLearnedTime(context, ref);
+      }
     } finally {
       _asking = false;
     }

@@ -2601,4 +2601,100 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ayahAskOffDone => 'Le verset du jour est désactivé.';
+
+  @override
+  String get learnedOfferTitle => 'Un rappel à votre heure habituelle ?';
+
+  @override
+  String learnedOfferClock(String usual, String time) {
+    return 'Vous commencez souvent à lire vers $usual. Rafiq pourrait vous le rappeler un peu avant, à $time, les jours où vous n’avez pas encore lu.';
+  }
+
+  @override
+  String learnedOfferPrayer(String usual, String time) {
+    return 'Vous commencez souvent à lire $usual. Rafiq pourrait vous le rappeler plutôt $time, les jours où vous n’avez pas encore lu.';
+  }
+
+  @override
+  String get learnedOfferYes => 'Prendre cette heure';
+
+  @override
+  String learnedOfferNo(String time) {
+    return 'Garder $time';
+  }
+
+  @override
+  String get learnedSet => 'Rafiq vous le rappellera à votre heure habituelle.';
+
+  @override
+  String reminderLearnedDetail(String time) {
+    return 'À votre heure habituelle, $time, les jours sans lecture';
+  }
+
+  @override
+  String get learnedTitle => 'Ce que Rafiq a appris';
+
+  @override
+  String get learnedRowDetail => 'Votre heure de lecture habituelle. Gardée sur ce téléphone seulement';
+
+  @override
+  String get learnedIntro =>
+      'Rafiq apprend seulement de l’heure où vous commencez à lire, sur ce téléphone. Rien n’en sort.';
+
+  @override
+  String get learnedReading => 'Votre heure de lecture';
+
+  @override
+  String get learnedNotYet => 'Pas encore assez : Rafiq apprend sur environ deux semaines de lecture.';
+
+  @override
+  String get learnedUnsteady => 'Pas d’heure habituelle : vos heures de lecture varient, et c’est très bien.';
+
+  @override
+  String learnedHabit(String time) {
+    return 'Le plus souvent vers $time';
+  }
+
+  @override
+  String learnedSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'D’après $count séances de lecture',
+      one: 'D’après 1 séance de lecture',
+      zero: 'Aucune séance de lecture retenue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedInUse => 'Votre rappel l’utilise';
+
+  @override
+  String get learnedRamadan => 'Le Ramadan est mis à part';
+
+  @override
+  String learnedRamadanCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count séances du Ramadan, pas mêlées aux autres',
+      one: '1 séance du Ramadan, pas mêlée aux autres',
+      zero: 'Ses soirées ne sont pas les habituelles : rien n’en est appris',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedForget => 'Oublier ce que Rafiq a appris';
+
+  @override
+  String get learnedForgetBody =>
+      'Vos heures de lecture et ce qu’est devenu chaque rappel sont effacés. Votre lecture, vos tâches et vos réglages sont gardés.';
+
+  @override
+  String get learnedForgetConfirm => 'Oublier';
+
+  @override
+  String get learnedForgotten => 'Oublié. Rafiq recommence à apprendre.';
 }

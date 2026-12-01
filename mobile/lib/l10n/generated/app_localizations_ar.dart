@@ -2642,4 +2642,104 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ayahAskOffDone => 'أُوقفت آية اليوم.';
+
+  @override
+  String get learnedOfferTitle => 'هل نذكّرك في وقتك المعتاد؟';
+
+  @override
+  String learnedOfferClock(String usual, String time) {
+    return 'كثيرًا ما تبدأ القراءة نحو $usual. يمكن لرفيق أن يذكّرك قبلها بقليل، في $time، في الأيام التي لم تقرأ فيها بعد.';
+  }
+
+  @override
+  String learnedOfferPrayer(String usual, String time) {
+    return 'كثيرًا ما تبدأ القراءة $usual. يمكن لرفيق أن يذكّرك بدلًا من ذلك $time، في الأيام التي لم تقرأ فيها بعد.';
+  }
+
+  @override
+  String get learnedOfferYes => 'استعمل هذا الوقت';
+
+  @override
+  String learnedOfferNo(String time) {
+    return 'أبقِ $time';
+  }
+
+  @override
+  String get learnedSet => 'سيذكّرك رفيق في وقتك المعتاد.';
+
+  @override
+  String reminderLearnedDetail(String time) {
+    return 'في وقتك المعتاد، $time، في الأيام التي لم تقرأ فيها بعد';
+  }
+
+  @override
+  String get learnedTitle => 'ما تعلّمه رفيق';
+
+  @override
+  String get learnedRowDetail => 'وقت قراءتك المعتاد. محفوظ على هذا الهاتف فقط';
+
+  @override
+  String get learnedIntro => 'لا يتعلّم رفيق إلا من الوقت الذي تبدأ فيه القراءة، على هذا الهاتف. لا يخرج منه شيء.';
+
+  @override
+  String get learnedReading => 'وقت قراءتك';
+
+  @override
+  String get learnedNotYet => 'ليس بعد: يتعلّم رفيق من نحو أسبوعين من القراءة.';
+
+  @override
+  String get learnedUnsteady => 'لا وقت معتاد: أوقات قراءتك تتنوّع، ولا بأس في ذلك.';
+
+  @override
+  String learnedHabit(String time) {
+    return 'غالبًا نحو $time';
+  }
+
+  @override
+  String learnedSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count جلسة قراءة',
+      many: 'من $count جلسة قراءة',
+      few: 'من $count جلسات قراءة',
+      two: 'من جلستَي قراءة',
+      one: 'من جلسة قراءة واحدة',
+      zero: 'لا جلسة قراءة محفوظة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedInUse => 'يستعمله تذكيرك';
+
+  @override
+  String get learnedRamadan => 'رمضان على حدة';
+
+  @override
+  String learnedRamadanCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جلسة من رمضان، لا تُخلط بغيرها',
+      many: '$count جلسة من رمضان، لا تُخلط بغيرها',
+      few: '$count جلسات من رمضان، لا تُخلط بغيرها',
+      two: 'جلستان من رمضان، لا تُخلطان بغيرهما',
+      one: 'جلسة واحدة من رمضان، لا تُخلط بغيرها',
+      zero: 'أمسياته ليست كالمعتاد: لا يُتعلّم منها شيء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedForget => 'انسَ ما تعلّمه رفيق';
+
+  @override
+  String get learnedForgetBody => 'تُحذف أوقات قراءتك وما آل إليه كل تذكير. تبقى قراءتك ومهامك وإعداداتك.';
+
+  @override
+  String get learnedForgetConfirm => 'انسَ';
+
+  @override
+  String get learnedForgotten => 'نُسي ذلك. يبدأ رفيق التعلّم من جديد.';
 }

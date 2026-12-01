@@ -4274,6 +4274,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The daily ayah is off.'**
   String get ayahAskOffDone;
+
+  /// Offered once, after about two weeks of reading (PLAN.md §44, P4, D8). Never switched on without asking.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind you at your usual time?'**
+  String get learnedOfferTitle;
+
+  /// No description provided for @learnedOfferClock.
+  ///
+  /// In en, this message translates to:
+  /// **'You often begin reading around {usual}. Rafiq could remind you a little before, at {time}, on days you haven’t read yet.'**
+  String learnedOfferClock(String usual, String time);
+
+  /// usual and time read like "40 min after Isha".
+  ///
+  /// In en, this message translates to:
+  /// **'You often begin reading {usual}. Rafiq could remind you {time} instead, on days you haven’t read yet.'**
+  String learnedOfferPrayer(String usual, String time);
+
+  /// No description provided for @learnedOfferYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this time'**
+  String get learnedOfferYes;
+
+  /// No description provided for @learnedOfferNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {time}'**
+  String learnedOfferNo(String time);
+
+  /// No description provided for @learnedSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Rafiq will remind you at your usual time.'**
+  String get learnedSet;
+
+  /// No description provided for @reminderLearnedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'At your usual time, {time}, on days you haven’t read yet'**
+  String reminderLearnedDetail(String time);
+
+  /// D13: what the reminders learned, visible, with Forget.
+  ///
+  /// In en, this message translates to:
+  /// **'What Rafiq has learned'**
+  String get learnedTitle;
+
+  /// No description provided for @learnedRowDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your usual reading time. Kept on this phone only'**
+  String get learnedRowDetail;
+
+  /// No description provided for @learnedIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Rafiq learns only from when you begin reading, on this phone. Nothing leaves it.'**
+  String get learnedIntro;
+
+  /// No description provided for @learnedReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reading time'**
+  String get learnedReading;
+
+  /// No description provided for @learnedNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough yet: Rafiq learns from about two weeks of reading.'**
+  String get learnedNotYet;
+
+  /// No description provided for @learnedUnsteady.
+  ///
+  /// In en, this message translates to:
+  /// **'No usual time: your reading times vary, and that is fine.'**
+  String get learnedUnsteady;
+
+  /// No description provided for @learnedHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually around {time}'**
+  String learnedHabit(String time);
+
+  /// No description provided for @learnedSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No reading session remembered} =1{From 1 reading session} other{From {count} reading sessions}}'**
+  String learnedSessions(int count);
+
+  /// No description provided for @learnedInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminder uses it'**
+  String get learnedInUse;
+
+  /// No description provided for @learnedRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is kept apart'**
+  String get learnedRamadan;
+
+  /// No description provided for @learnedRamadanCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Its evenings are not your usual ones: nothing learned from them} =1{1 session of Ramadan, not mixed with the others} other{{count} sessions of Ramadan, not mixed with the others}}'**
+  String learnedRamadanCount(int count);
+
+  /// No description provided for @learnedForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget what Rafiq has learned'**
+  String get learnedForget;
+
+  /// No description provided for @learnedForgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reading times and what became of each reminder are deleted. Your reading, tasks and settings are kept.'**
+  String get learnedForgetBody;
+
+  /// No description provided for @learnedForgetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get learnedForgetConfirm;
+
+  /// No description provided for @learnedForgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgotten. Rafiq starts learning again.'**
+  String get learnedForgotten;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
