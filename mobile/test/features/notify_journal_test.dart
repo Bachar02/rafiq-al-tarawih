@@ -7,6 +7,7 @@ import 'package:rafiq/app/app.dart';
 import 'package:rafiq/app/providers.dart';
 import 'package:rafiq/core/prayer/prayer_times.dart';
 import 'package:rafiq/data/day_tasks.dart';
+import 'package:rafiq/data/notify_inbox.dart';
 import 'package:rafiq/data/notify_log.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/reading_store.dart';
@@ -302,6 +303,28 @@ void main() {
       expect(find.text('1 delivered · 1 opened · 0 followed by the act · 0 left in the shade'), findsOneWidget);
       expect(find.text('reading'), findsOneWidget);
       expect(find.text('opened'), findsOneWidget);
+    });
+
+    testWidgets('a button pressed is shown with its own word (P2)', (tester) async {
+      h = await Harness.create(prefs: {'note_kahf': false, 'note_encouragement': false, ...reminderOn});
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(overrides: h.overrides, child: const RafiqApp()));
+      await tester.pumpAndSettle();
+      final reminder = h.reminders.scheduled.first;
+      h.now = reminder.at.add(const Duration(minutes: 5));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      h.reminders.pressed.add(InboxEntry(action: 'later', key: reminder.tag!, at: h.now));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      await openSettings(tester);
+      await tester.scrollUntilVisible(find.text('Notification log'), 300);
+      await tester.ensureVisible(find.text('Notification log'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Notification log'));
+      await tester.pumpAndSettle();
+      expect(find.text('opened · Later'), findsOneWidget);
     });
   });
 }
