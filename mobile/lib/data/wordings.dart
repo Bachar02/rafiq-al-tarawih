@@ -32,10 +32,14 @@ class WordingContext {
 /// One wording: its id (also its log key) and when it may be used.
 @immutable
 class Wording {
-  const Wording(this.id, {this.when = _always});
+  const Wording(this.id, {this.when = _always, this.rest = Duration.zero});
 
   final String id;
   final bool Function(WordingContext c) when;
+
+  /// Not used again this soon after a use: what makes a wording rarer than
+  /// the others.
+  final Duration rest;
 
   static bool _always(WordingContext c) => true;
 }
@@ -95,6 +99,8 @@ abstract final class WordingPicker {
       for (final w in catalog) {
         if (!w.when(c)) continue;
         final r = known[w.id] ?? const WordingRecord();
+        final last = r.lastUsed;
+        if (last != null && c.at.difference(last) < w.rest) continue;
         final score = rate(r) - recency(r, c.at);
         if (score > bestScore) {
           best = w;
@@ -109,11 +115,38 @@ abstract final class WordingPicker {
   }
 }
 
-/// The catalogs. Each holds, for now, only the wording in the app today:
-/// the drafted ones join when the owner approves them (D9).
+/// The catalogs, as the owner approved them (D9, 2026-12-02). Their order
+/// breaks ties: among wordings never used, the earlier comes first.
 abstract final class Wordings {
   static final reading = [
-    Wording('reading.today', when: (c) => !c.hasTarget),
     Wording('reading.target', when: (c) => c.hasTarget),
+    Wording('reading.khatm', when: (c) => c.khatm && c.hasTarget),
+    const Wording('reading.today'),
+    const Wording('reading.kept'),
+    const Wording('reading.few'),
+    Wording('reading.evening', when: (c) => c.at.hour >= 17),
+    Wording('reading.morning', when: (c) => c.at.hour < 12),
   ];
+
+  static const kahf = [Wording('kahf.today'), Wording('kahf.friday')];
+
+  static const run = [
+    Wording('run.today'),
+    Wording('run.place'),
+    Wording('run.with', rest: Duration(days: 14)),
+  ];
+
+  static const back = [Wording('back.today'), Wording('back.kept'), Wording('back.pick')];
+
+  /// Once a year each, longer ago than the log remembers: they take turns
+  /// by the Hijri year ([yearly]).
+  static const ramadan = ['ramadan.today', 'ramadan.plan', 'ramadan.pace'];
+
+  /// With a khatm already planned, nothing asks to plan one.
+  static const ramadanPlanned = ['ramadan.today'];
+
+  static const lastTen = ['lastTen.today', 'lastTen.tonight', 'lastTen.here'];
+
+  /// The wording of [catalog] for Hijri year [year]: the next one each year.
+  static String yearly(List<String> catalog, int year) => catalog[year % catalog.length];
 }

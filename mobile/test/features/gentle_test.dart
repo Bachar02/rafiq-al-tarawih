@@ -90,14 +90,21 @@ void main() {
       await c.read(notificationPlannerProvider).sync();
       final list = h.reminders.scheduled;
       expect(list.map((r) => r.at.day), [4, 5, 6, 7, 9, 11, 13]);
-      expect(list.sublist(0, 6).every((r) => r.title == 'Your daily reading'), isTrue);
       expect(list.last.title, 'Whenever you are ready');
       expect(
           list.last.body, 'Your place is kept: Al-Fatiha, page 1. Rafiq will not remind you again until you open it.');
       expect(list.last.topic, 'reading', reason: 'still the reading reminder: Later and Not today on it');
       expect(reminderDays, list.length);
-      expect(list.map((r) => r.wording), [...List.filled(6, 'reading.today'), 'reading.last'],
-          reason: 'the wording each used, for the log to learn from (P5)');
+      // The wordings take turns (P5), the evening's among them at 21:00.
+      expect(list.map((r) => r.wording), [
+        'reading.today',
+        'reading.kept',
+        'reading.few',
+        'reading.evening',
+        'reading.today',
+        'reading.kept',
+        'reading.last'
+      ]);
     });
   });
 

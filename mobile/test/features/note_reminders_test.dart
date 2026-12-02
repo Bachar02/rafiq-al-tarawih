@@ -166,8 +166,10 @@ void main() {
     test('Ramadan is near: three days before, at 10:00, opening the khatm screen', () async {
       final notes = await notesWith(onlyRamadan, now: DateTime(2027, 2, 1, 8));
       expect(notes.single.at, DateTime(2027, 2, 5, 10));
-      expect(notes.single.title, 'Ramadan is near');
-      expect(notes.single.body, 'Expected in 3 days, by the calculated Hijri date. Plan a khatm for the month?');
+      // The wordings take turns by the Hijri year (P5): 1448's.
+      expect(notes.single.wording, 'ramadan.pace');
+      expect(notes.single.title, 'Ramadan is coming');
+      expect(notes.single.body, 'Plan a khatm for the month, at your own pace.');
       expect(notes.single.payload, khatmPayload);
     });
 
@@ -197,8 +199,9 @@ void main() {
     test('the last ten nights: the afternoon before the 21st night, at 16:00 without a place', () async {
       final notes = await notesWith(onlyLastTen, now: DateTime(2027, 2, 25, 8));
       expect(notes.single.at, DateTime(2027, 2, 27, 16));
-      expect(notes.single.title, 'The last ten nights of Ramadan');
-      expect(notes.single.body, 'They begin tonight, by the Hijri date in Settings.');
+      expect(notes.single.wording, 'lastTen.here');
+      expect(notes.single.title, 'Tonight: the last ten nights');
+      expect(notes.single.body, 'Rafiq is here whenever you want to read.');
       expect(notes.single.payload, readingPayload);
     });
 

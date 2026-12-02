@@ -2742,4 +2742,137 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get learnedForgotten => 'نُسي ذلك. يبدأ رفيق التعلّم من جديد.';
+
+  @override
+  String get wReadingKeptTitle => 'دقائق مع القرآن';
+
+  @override
+  String wReadingKeptBody(String surah, int page) {
+    return 'موضعك محفوظ: $surah، الصفحة $page.';
+  }
+
+  @override
+  String get wReadingFewTitle => 'صفحة أو صفحتان';
+
+  @override
+  String wReadingFewBody(String surah, int page) {
+    return 'تابع من $surah، الصفحة $page. وبضعة أسطر بداية طيبة أيضًا.';
+  }
+
+  @override
+  String get wReadingEveningTitle => 'قبل أن ينقضي اليوم';
+
+  @override
+  String wReadingEveningBody(String surah, int page) {
+    return 'صفحة واحدة تكفي: $surah، الصفحة $page.';
+  }
+
+  @override
+  String get wReadingMorningTitle => 'لبداية اليوم';
+
+  @override
+  String wReadingMorningBody(String surah, int page) {
+    return '$surah، الصفحة $page، متى وجدت لحظة.';
+  }
+
+  @override
+  String get wReadingKhatmTitle => 'ختمتك';
+
+  @override
+  String wReadingKhatmBody(String surah, String pages, int page) {
+    return '$pages اليوم، من $surah، الصفحة $page.';
+  }
+
+  @override
+  String get wKahfFridayTitle => 'إنه يوم الجمعة';
+
+  @override
+  String get wKahfFridayBody => 'سورة الكهف على بُعد لمسة.';
+
+  @override
+  String wRamadanPlanTitle(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return 'رمضان بعد $_temp0';
+  }
+
+  @override
+  String get wRamadanPlanBody => 'وقت مناسب لتخطيط قراءة الشهر.';
+
+  @override
+  String get wRamadanPaceTitle => 'رمضان قادم';
+
+  @override
+  String get wRamadanPaceBody => 'خطّط لختمة في الشهر، على مهلك.';
+
+  @override
+  String get wLastTenTonightTitle => 'تبدأ العشر الأواخر الليلة';
+
+  @override
+  String get wLastTenTonightBody => 'موضعك محفوظ لقراءة الليلة.';
+
+  @override
+  String get wLastTenHereTitle => 'الليلة: العشر الأواخر';
+
+  @override
+  String get wLastTenHereBody => 'رفيق معك متى أردت القراءة.';
+
+  @override
+  String wRunPlaceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم من القراءة',
+      many: '$count يومًا من القراءة',
+      few: '$count أيام من القراءة',
+      two: 'يومان من القراءة',
+      one: 'يوم واحد من القراءة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wRunPlaceBody(String surah, int page) {
+    return 'موضعك محفوظ: $surah، الصفحة $page.';
+  }
+
+  @override
+  String wRunWithTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم مع القرآن',
+      many: '$count يومًا مع القرآن',
+      few: '$count أيام مع القرآن',
+      two: 'يومان مع القرآن',
+      one: 'يوم واحد مع القرآن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wRunWithBody => 'صفحة هذا المساء، متى ناسبك.';
+
+  @override
+  String get wBackKeptTitle => 'موضعك محفوظ';
+
+  @override
+  String wBackKeptBody(String surah, int page) {
+    return '$surah، الصفحة $page، متى شئت.';
+  }
+
+  @override
+  String get wBackPickTitle => 'تابع من حيث توقفت';
+
+  @override
+  String wBackPickBody(String surah, int page) {
+    return '$surah، الصفحة $page. صفحة واحدة بداية حسنة.';
+  }
 }

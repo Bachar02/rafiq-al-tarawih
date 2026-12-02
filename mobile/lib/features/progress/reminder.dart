@@ -14,6 +14,7 @@ import '../../l10n/l10n.dart';
 import '../../services/notify_actions.dart' show buttonsFor;
 import '../../services/reminders.dart';
 import '../notifications/notification_planner.dart';
+import '../notifications/wording_text.dart';
 import '../notifications/notify_journal.dart' show notifyLogProvider;
 
 /// The back-off (PLAN.md §44, D3): planning happens only while the app is
@@ -144,15 +145,10 @@ class ReadingReminderSource implements NotificationSource {
     return [
       for (final at in times)
         if (wordingOf[at] case final id?)
-          Reminder(
-            at: at,
-            topic: NotifyTopic.reading,
-            wording: id,
-            title: l.reminderTitle,
-            body: switch (id) {
-              'reading.target' => l.reminderBodyTarget(l.pagesCount(target(at)), surah, page),
-              _ => l.reminderBody(surah, page),
-            },
+          _worded(
+            at,
+            id,
+            readingWords(l, id, surah: surah, page: page, pages: target(at) > 0 ? l.pagesCount(target(at)) : ''),
           )
         else
           // The last word before quiet: no target, no nudge.
@@ -166,6 +162,9 @@ class ReadingReminderSource implements NotificationSource {
     ];
   }
 }
+
+Reminder _worded(DateTime at, String id, WordingText words) =>
+    Reminder(at: at, topic: NotifyTopic.reading, wording: id, title: words.title, body: words.body);
 
 /// The reading reminders sent again now (a setting changed).
 Future<void> syncReadingReminder(WidgetRef ref, {bool force = false}) =>

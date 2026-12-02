@@ -8,10 +8,12 @@ import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../data/reading_store.dart';
 import '../../data/settings.dart' show AppSettings, NotifyLevel;
+import '../../data/wordings.dart';
 import '../../l10n/l10n.dart';
 import '../../services/reminders.dart';
 import 'notification_planner.dart';
 import 'notify_journal.dart' show notifyLogProvider;
+import 'wording_text.dart';
 
 /// Notes (PLAN.md §42, Phase C), each kind its own setting:
 /// - **Al-Kahf on Friday** ([AppSettings.noteKahf]): at [kahfAt] each Friday,
@@ -94,18 +96,28 @@ class NotesSource implements NotificationSource {
     DateTime on(DateTime day, ({int hour, int minute}) t) => DateTime(day.year, day.month, day.day, t.hour, t.minute);
     final candidates = <Nudge>[];
 
+    // The wordings take turns (PLAN.md §44, P5).
+    final records = _ref.read(notifyLogProvider).wordingRecords(now);
+    List<String> pick(List<Wording> catalog, List<DateTime> times) =>
+        WordingPicker.pick(catalog, [for (final at in times) WordingContext(at: at)], records);
+
     // Al-Kahf: every Friday morning, whatever else there is (not a nudge).
-    final kahf = [
+    final fridays = [
       if (settings.noteKahf)
         for (final day in days)
-          if (day.isJumuah && on(day.date, kahfAt).isAfter(now))
-            Reminder(
-              at: on(day.date, kahfAt),
-              title: l.noteKahfTitle,
-              body: l.noteKahfBody,
-              payload: kahfPayload,
-              topic: NotifyTopic.kahf,
-            ),
+          if (day.isJumuah && on(day.date, kahfAt).isAfter(now)) on(day.date, kahfAt),
+    ];
+    final fridayWords = pick(Wordings.kahf, fridays);
+    final kahf = [
+      for (final (i, at) in fridays.indexed)
+        Reminder(
+          at: at,
+          title: kahfWords(l, fridayWords[i]).title,
+          body: kahfWords(l, fridayWords[i]).body,
+          payload: kahfPayload,
+          topic: NotifyTopic.kahf,
+          wording: fridayWords[i],
+        ),
     ];
 
     if (settings.noteRamadan) {
@@ -114,14 +126,16 @@ class NotesSource implements NotificationSource {
         final ahead = day.hijri.plusDays(ramadanLeadDays);
         if (ahead.month != HijriDate.ramadan || ahead.day != 1) continue;
         // No date formatted: the note comes exactly that many days ahead.
-        final body = l.noteRamadanBody(ramadanLeadDays);
+        final id = Wordings.yearly(planned ? Wordings.ramadanPlanned : Wordings.ramadan, ahead.year);
+        final words = ramadanWords(l, id, days: ramadanLeadDays, planned: planned);
         candidates.add(Nudge(
           Reminder(
             at: on(day.date, ramadanAt),
-            title: l.noteRamadanTitle,
-            body: planned ? body : '$body ${l.noteRamadanPlan}',
+            title: words.title,
+            body: words.body,
             payload: khatmPayload,
             topic: NotifyTopic.ramadan,
+            wording: id,
           ),
           priority: 3,
         ));
@@ -132,13 +146,16 @@ class NotesSource implements NotificationSource {
       for (final day in days) {
         if (!day.lastTenNightsBeginTonight) continue;
         final asr = day.prayer?.at(Prayer.asr);
+        final id = Wordings.yearly(Wordings.lastTen, day.hijri.year);
+        final words = lastTenWords(l, id);
         candidates.add(Nudge(
           Reminder(
             at: asr != null ? wallClock(asr).add(afterAsr) : on(day.date, lastTenAt),
-            title: l.noteLastTenTitle,
-            body: l.noteLastTenBody,
+            title: words.title,
+            body: words.body,
             payload: readingPayload,
             topic: NotifyTopic.lastTen,
+            wording: id,
           ),
           priority: 3,
         ));
@@ -148,16 +165,24 @@ class NotesSource implements NotificationSource {
     // "Not today" on the reading reminder (P2): no word about reading today.
     final quietToday = _ref.read(notifyLogProvider).saidNotToday(today);
     if (settings.noteEncouragement) {
+      // Where the reading goes on, for the wordings that name it.
+      final quran = _ref.read(quranProvider);
+      final resume = _ref.read(resumeVerseProvider);
+      final surah = _ref.read(surahNamesProvider).of(quran.verse(resume).surah);
+      final page = quran.pageOf(resume);
       final stats = ReadingStats(counted, pending, now, paused: _ref.read(notifyLogProvider).pauses);
       final run = stats.currentRun;
       if (!settings.reminderOn && run >= runAtStake && !stats.readToday && !quietToday) {
+        final id = pick(Wordings.run, [on(today, runAt)]).single;
+        final words = runWords(l, id, count: run, surah: surah, page: page);
         candidates.add(Nudge(
           Reminder(
             at: on(today, runAt),
-            title: l.noteRunTitle(run),
-            body: l.noteRunBody,
+            title: words.title,
+            body: words.body,
             payload: readingPayload,
             topic: NotifyTopic.run,
+            wording: id,
           ),
           priority: 1,
         ));
@@ -167,16 +192,16 @@ class NotesSource implements NotificationSource {
       if (last != null && !settings.reminderOn) {
         final back = DateTime(last.year, last.month, last.day + lapseDays);
         if (daysBetween(today, back) > 0 || (daysBetween(today, back) == 0 && !quietToday)) {
-          final quran = _ref.read(quranProvider);
-          final resume = _ref.read(resumeVerseProvider);
-          final surah = _ref.read(surahNamesProvider).of(quran.verse(resume).surah);
+          final id = pick(Wordings.back, [on(back, backAt)]).single;
+          final words = backWords(l, id, surah: surah, page: page);
           candidates.add(Nudge(
             Reminder(
               at: on(back, backAt),
-              title: l.noteBackTitle,
-              body: l.noteBackBody(surah, quran.pageOf(resume)),
+              title: words.title,
+              body: words.body,
               payload: readingPayload,
               topic: NotifyTopic.back,
+              wording: id,
             ),
             priority: 1,
           ));

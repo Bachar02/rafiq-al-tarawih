@@ -4406,6 +4406,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forgotten. Rafiq starts learning again.'**
   String get learnedForgotten;
+
+  /// Notification wording reading.kept (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'A few minutes with the Quran'**
+  String get wReadingKeptTitle;
+
+  /// Notification wording reading.kept (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept: {surah}, page {page}.'**
+  String wReadingKeptBody(String surah, int page);
+
+  /// Notification wording reading.few (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'A page or two'**
+  String get wReadingFewTitle;
+
+  /// Notification wording reading.few (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up at {surah}, page {page}. A few lines are a good start too.'**
+  String wReadingFewBody(String surah, int page);
+
+  /// Notification wording reading.evening (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the day ends'**
+  String get wReadingEveningTitle;
+
+  /// Notification wording reading.evening (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'One page is enough: {surah}, page {page}.'**
+  String wReadingEveningBody(String surah, int page);
+
+  /// Notification wording reading.morning (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'To begin the day'**
+  String get wReadingMorningTitle;
+
+  /// Notification wording reading.morning (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, page {page}, whenever you have a moment.'**
+  String wReadingMorningBody(String surah, int page);
+
+  /// Notification wording reading.khatm (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your khatm'**
+  String get wReadingKhatmTitle;
+
+  /// Notification wording reading.khatm (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} today, from {surah}, page {page}.'**
+  String wReadingKhatmBody(String surah, String pages, int page);
+
+  /// Notification wording kahf.friday (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'It is Friday'**
+  String get wKahfFridayTitle;
+
+  /// Notification wording kahf.friday (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Surat Al-Kahf is one tap away.'**
+  String get wKahfFridayBody;
+
+  /// Notification wording ramadan.plan (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan in {days, plural, =1{1 day} other{{days} days}}'**
+  String wRamadanPlanTitle(int days);
+
+  /// Notification wording ramadan.plan (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'A good time to plan the month’s reading.'**
+  String get wRamadanPlanBody;
+
+  /// Notification wording ramadan.pace (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is coming'**
+  String get wRamadanPaceTitle;
+
+  /// Notification wording ramadan.pace (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a khatm for the month, at your own pace.'**
+  String get wRamadanPaceBody;
+
+  /// Notification wording lastTen.tonight (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ten nights begin tonight'**
+  String get wLastTenTonightTitle;
+
+  /// Notification wording lastTen.tonight (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept for tonight’s reading.'**
+  String get wLastTenTonightBody;
+
+  /// Notification wording lastTen.here (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight: the last ten nights'**
+  String get wLastTenHereTitle;
+
+  /// Notification wording lastTen.here (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Rafiq is here whenever you want to read.'**
+  String get wLastTenHereBody;
+
+  /// Notification wording run.place (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day of reading} other{{count} days of reading}}'**
+  String wRunPlaceTitle(int count);
+
+  /// Notification wording run.place (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept: {surah}, page {page}.'**
+  String wRunPlaceBody(String surah, int page);
+
+  /// Notification wording run.with (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day with the Quran} other{{count} days with the Quran}}'**
+  String wRunWithTitle(int count);
+
+  /// Notification wording run.with (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'A page tonight, whenever suits you.'**
+  String get wRunWithBody;
+
+  /// Notification wording back.kept (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept'**
+  String get wBackKeptTitle;
+
+  /// Notification wording back.kept (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, page {page}, whenever you are ready.'**
+  String wBackKeptBody(String surah, int page);
+
+  /// Notification wording back.pick (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off'**
+  String get wBackPickTitle;
+
+  /// Notification wording back.pick (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, page {page}. One page is a fine start.'**
+  String wBackPickBody(String surah, int page);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
