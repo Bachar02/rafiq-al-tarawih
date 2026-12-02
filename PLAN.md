@@ -1712,3 +1712,19 @@ The owner asked for a reminder and notification system for the whole app with th
 **For the owner's approval before anything ships (D9):** the drafted catalog, 16 new wordings beside today's (reading reminder 8 in all, 3 each for Al-Kahf, Ramadan is near, the last ten nights, the run and the way back), in English, French and Arabic, on the review page https://claude.ai/artifact/Lv8TLu85DYWs2hP5etyFNW. No ayah, hadith or dua; nothing about loss, risk, guilt or urgency. Once approved: the strings join the ARB files, the catalogs in `Wordings` and the notes' choice through the same picker.
 
 **Tests:** 1114 pass (1105 before); analyze and format clean. New (9): the prior and the penalty, eligibility, turns between equals, the better followed, not twice in a row, today's reading catalog, the wording from plan to entry and back, an unreadable wording set aside; the back-off's reminders carry their wording ids.
+
+### 44.8 P5: the approved wordings, and P3–P5 on the emulator (2026-12-02)
+
+**The owner's choices:** every reading wording but "No rush"; Al-Kahf without "Al-Kahf, this Friday"; all of Ramadan's, the last ten nights', the run's and the way back's, taking turns; "days with the Quran" less often.
+
+**Built (618a354):** the 14 new wordings in English, French and Arabic; `wording_text.dart` turns an id into words. Reading, Al-Kahf, the run and the way back are picked by `WordingPicker`; "days with the Quran" rests 14 days between uses (`Wording.rest`). Ramadan and the last ten nights come once a year, longer ago than the log's 90 days, so they take turns by the Hijri year; with a khatm planned, Ramadan's keeps its plain wording.
+
+**On the emulator (Android 16, release x86_64):**
+- The reading reminder alarms backed off (days 1, 2, 3, 5, 7, 9); Al-Kahf stood on both Fridays at 09:00.
+- Delivered: "Your daily reading" on one evening, "A few minutes with the Quran" the next, Al-Kahf on Friday morning.
+- **Found and fixed (2f3842b):** "Welcome back" was shown behind the reading review sheet and passed unseen; it now waits until nothing is on top. Confirmed on the device.
+- The learned time: offered after evenings of simulated reading ("158 min after Isha… 140 min after Isha instead"), accepted, the alarms followed Isha day by day; Forget emptied the record and the reminder went back to 8:05 PM.
+- Not run on the device: the daily ayah's question, a run with a rest day (both covered by tests and goldens).
+- **To decide:** a long offset after a prayer ("158 min after Isha") reads oddly; the clock time may be better beyond about 90 minutes.
+
+**Tests:** 1120 pass; analyze and format clean; goldens in Docker 64 pass, none changed.
