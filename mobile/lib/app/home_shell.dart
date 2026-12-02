@@ -85,20 +85,29 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final now = ref.read(clockProvider)();
     final last = ref.read(notifyLogProvider.notifier).shown();
     if (last == null || now.difference(last) < welcomeBackAfter) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final l = context.l10n;
-      final quran = ref.read(quranProvider);
-      final resume = ref.read(resumeVerseProvider);
-      final surah = ref.read(surahNamesProvider).of(quran.verse(resume).surah);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l.welcomeBack(surah, quran.pageOf(resume))),
-        action: SnackBarAction(
-          label: l.welcomeBackContinue,
-          onPressed: () => ref.read(readerRequestsProvider.notifier).open(resume, mark: true),
-        ),
-      ));
-    });
+    _greeting = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _greet());
+  }
+
+  /// The word waiting to be said.
+  bool _greeting = false;
+
+  /// Said only with nothing on top: behind a sheet (the reading review) it
+  /// would pass unseen, so the review says it when it closes.
+  void _greet() {
+    if (!mounted || !_greeting || _reviewing || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _greeting = false;
+    final l = context.l10n;
+    final quran = ref.read(quranProvider);
+    final resume = ref.read(resumeVerseProvider);
+    final surah = ref.read(surahNamesProvider).of(quran.verse(resume).surah);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l.welcomeBack(surah, quran.pageOf(resume))),
+      action: SnackBarAction(
+        label: l.welcomeBackContinue,
+        onPressed: () => ref.read(readerRequestsProvider.notifier).open(resume, mark: true),
+      ),
+    ));
   }
 
   /// Back from the shade over the open app, where a button may have been
@@ -234,6 +243,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _reviewing = true;
     await showReadingReview(context, ref);
     _reviewing = false;
+    // The greeting held back while the sheet was up.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _greet())
+      ..scheduleFrame();
     _askTaraweehKhatmSoon();
   }
 

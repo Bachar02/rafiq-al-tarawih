@@ -161,6 +161,18 @@ void main() {
       expect(container.read(notifyLogProvider).lastShown, DateTime(2026, 11, 4, 20));
     });
 
+    testWidgets('with pages waiting for review: the word comes after that sheet, not behind it', (tester) async {
+      await launch(tester, {
+        PrefsReadingStore.notifyLogKey: logShown(DateTime(2026, 10, 30, 19)),
+        PrefsReadingStore.pendingKey: '{"v":1,"days":{"2026-10-30":[5]}}',
+      });
+      expect(find.text('Count this reading?'), findsOneWidget);
+      expect(find.textContaining('Welcome back'), findsNothing, reason: 'it would go unseen behind the sheet');
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Welcome back'), findsOneWidget);
+    });
+
     testWidgets('back after two days, or the first time: no word', (tester) async {
       await launch(tester, {PrefsReadingStore.notifyLogKey: logShown(DateTime(2026, 11, 2, 21))});
       expect(find.textContaining('Welcome back'), findsNothing);
