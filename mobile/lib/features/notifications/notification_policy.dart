@@ -3,7 +3,7 @@
 /// budget, and the policy for nudges.
 library;
 
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 
 import '../../core/prayer/prayer_times.dart';
 import '../../data/khatm.dart' show dateOnly;
@@ -41,13 +41,20 @@ sealed class SourceOutput {
 
 /// Notifications at given times, scheduled ahead by the plugin.
 final class ScheduledOutput extends SourceOutput {
-  const ScheduledOutput(this.kind, this.reminders, {required this.channelName});
+  const ScheduledOutput(this.kind, this.reminders, {required this.channelName, this.buttons = const []});
 
   final ReminderKind kind;
   final List<Reminder> reminders;
 
   /// The channel's name in Android's settings, in the interface language.
   final String channelName;
+
+  /// The buttons on each (PLAN.md §44, P2), in the interface language.
+  final List<NotifyButton> buttons;
+
+  /// The same, with [reminders] instead.
+  ScheduledOutput withReminders(List<Reminder> reminders) =>
+      ScheduledOutput(kind, reminders, channelName: channelName, buttons: buttons);
 
   @override
   bool get isEmpty => reminders.isEmpty;
@@ -60,6 +67,7 @@ final class ScheduledOutput extends SourceOutput {
       other is ScheduledOutput &&
       other.kind == kind &&
       other.channelName == channelName &&
+      listEquals(other.buttons, buttons) &&
       sameReminders(other.reminders, reminders);
 
   @override
@@ -128,26 +136,28 @@ abstract final class AlarmBudget {
     NotificationSourceId.dhikr: 1,
     // 31 days of 5 prayers and the last day's "open Rafiq" notice.
     NotificationSourceId.adhan: 31 * 5 + 1,
-    // A fortnight of notes, two a day at most (the ids reserve 48).
-    NotificationSourceId.notes: 28,
+    // A fortnight of notes, two a day at most, and Al-Kahf's two Fridays
+    // outside the daily budget (the ids reserve 48).
+    NotificationSourceId.notes: 30,
     // One alarm at a time, like the dhikr.
     NotificationSourceId.ayah: 1,
     // My Day: the soonest task reminders of the week (the ids reserve 64).
     NotificationSourceId.tasks: 64,
   };
 
+  /// "Later" (PLAN.md §44, P2): scheduled by the buttons' handler, not by
+  /// a source, at most this many at a time ([laterIdCount]).
+  static const later = 8;
+
   /// What is left for sources still to come.
-  static int get unassigned => total - shares.values.fold(0, (a, b) => a + b);
+  static int get unassigned => total - later - shares.values.fold(0, (a, b) => a + b);
 
   /// [output] within [source]'s share: its soonest [shares] reminders.
   static SourceOutput fit(NotificationSourceId source, SourceOutput output) {
     final share = shares[source]!;
     return switch (output) {
-      ScheduledOutput(:final reminders) when reminders.length > share => ScheduledOutput(
-          output.kind,
-          ([...reminders]..sort((a, b) => a.at.compareTo(b.at))).take(share).toList(),
-          channelName: output.channelName,
-        ),
+      ScheduledOutput(:final reminders) when reminders.length > share =>
+        output.withReminders(([...reminders]..sort((a, b) => a.at.compareTo(b.at))).take(share).toList()),
       _ => output,
     };
   }
@@ -179,6 +189,22 @@ abstract final class PrayerWindows {
   /// [at] falls in one of [windows].
   static bool inAny(DateTime at, List<TimeSpan> windows) =>
       windows.any((w) => !at.isBefore(w.start) && at.isBefore(w.end));
+
+  /// [at], or the end of the window it falls in (and of the next, should
+  /// that end fall in another).
+  static DateTime clear(DateTime at, List<TimeSpan> windows) {
+    var t = at;
+    for (var moved = true; moved;) {
+      moved = false;
+      for (final w in windows) {
+        if (!t.isBefore(w.start) && t.isBefore(w.end)) {
+          t = w.end;
+          moved = true;
+        }
+      }
+    }
+    return t;
+  }
 }
 
 /// A note the app would like to show (Phase C: encouragement, the day's

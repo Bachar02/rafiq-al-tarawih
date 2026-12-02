@@ -11,8 +11,10 @@ import '../../l10n/l10n.dart';
 import '../adhkar/dhikr_reminders.dart';
 import '../prayer/prayer_controller.dart' show formatClock;
 import '../progress/progress_screen.dart' show ReminderSettings;
+import 'learned_screen.dart';
 import 'note_settings.dart';
 import 'notification_planner.dart';
+import 'notify_journal.dart' show notifyLogProvider;
 
 /// Settings → Notifications (PLAN.md §44, P1): every reminder in one place,
 /// simple by default. How much the app may add on its own (D1), a pause for
@@ -101,6 +103,8 @@ class NotificationsScreen extends ConsumerWidget {
     await ref
         .read(settingsProvider.notifier)
         .update((s) => s.copyWith(pausedUntilMs: until, pauseKeepsAdhan: keepAdhan));
+    // Kept, so a run passes over the paused days (PLAN.md §44, D4).
+    await ref.read(notifyLogProvider.notifier).paused(DateTime.fromMillisecondsSinceEpoch(until));
     await ref.read(notificationPlannerProvider).sync(force: true);
     messenger
       ..hideCurrentSnackBar()
@@ -111,6 +115,7 @@ class NotificationsScreen extends ConsumerWidget {
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     await ref.read(settingsProvider.notifier).update((s) => s.copyWith(pausedUntilMs: 0));
+    await ref.read(notifyLogProvider.notifier).resumed();
     await ref.read(notificationPlannerProvider).sync(force: true);
     messenger
       ..hideCurrentSnackBar()
@@ -189,6 +194,13 @@ class NotificationsScreen extends ConsumerWidget {
           const NoteSettings(),
           RubricGroup(
             children: [
+              // What Rafiq has learned, and Forget (PLAN.md §44, D13).
+              RubricRow(
+                label: l.learnedTitle,
+                detail: l.learnedRowDetail,
+                trailing: chevron,
+                onTap: () => LearnedScreen.open(context),
+              ),
               RubricRow(
                 label: l.phoneNotificationSettings,
                 detail: l.phoneNotificationSettingsDetail,

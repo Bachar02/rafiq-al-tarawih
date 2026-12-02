@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../data/khatm.dart' show dateOnly;
+import '../../data/notify_inbox.dart' show InboxEntry, NotifyAction;
 import '../../data/notify_log.dart';
 import '../../data/reading_store.dart' show ReadingLog;
 import '../../data/reading_times.dart';
@@ -44,7 +45,7 @@ class NotifyLogController extends Notifier<NotifyLog> {
     if (logged == null) return Future.value();
     // Every reminder, in the order the phone gives them ids (reading, notes
     // and tasks all set a topic; one without would keep its place empty).
-    final planned = [for (final r in reminders) PlannedNote(r.topic ?? '', _minute(r.at))];
+    final planned = [for (final r in reminders) PlannedNote(r.topic ?? '', _minute(r.at), r.wording)];
     return _step((log) async => log.sending(logged, planned, _now));
   }
 
@@ -84,6 +85,28 @@ class NotifyLogController extends Notifier<NotifyLog> {
         return log;
       });
 
+  /// The user paused reminders until [until] (P3: a run passes over it).
+  Future<void> paused(DateTime until) => _step((log) async => log.pausedFrom(_now, until));
+
+  /// The user resumed before the pause's end.
+  Future<void> resumed() => _step((log) async => log.resumedAt(_now));
+
+  /// The app came on screen: when it last was before, or null.
+  DateTime? shown() {
+    final before = state.lastShown;
+    unawaited(_step((log) async => log.shownAt(_now)));
+    return before;
+  }
+
+  /// Forget (PLAN.md §44, D13): the log emptied, saved.
+  Future<void> forget() => _step((log) async => NotifyLog.empty);
+
+  /// The daily ayah's question was asked now (D14).
+  Future<void> ayahAsked() => _step((log) async => log.ayahAsked(_now));
+
+  /// A button pressed on a notification (P2), as the inbox gave it.
+  Future<void> acted(InboxEntry e) => _step((log) async => log.acted(e.key, e.action, e.at));
+
   /// Whether what [e] was for happened within [NotifyLog.window] (PLAN.md
   /// §44, D10): the act, not the tap.
   bool followed(NotifyEntry e) {
@@ -93,7 +116,7 @@ class NotifyLogController extends Notifier<NotifyLog> {
     final topic = e.topic;
     if (topic.startsWith(NotifyTopic.taskPrefix)) {
       final id = topic.substring(NotifyTopic.taskPrefix.length);
-      return e.action == 'done' || ref.read(dayTasksProvider).isDone(id, dateOnly(e.at));
+      return e.action == NotifyAction.done || ref.read(dayTasksProvider).isDone(id, dateOnly(e.at));
     }
     return switch (topic) {
       NotifyTopic.reading || NotifyTopic.run || NotifyTopic.back || NotifyTopic.lastTen => read(),
@@ -192,6 +215,15 @@ class ReadingTimesController extends Notifier<ReadingTimes> {
     unawaited(ref.read(readingStoreProvider).saveReadingTimes(state).then((ok) {
       if (!ok) debugPrint('reading times: not saved (saved again with the next session)');
     }));
+  }
+
+  /// Forget (PLAN.md §44, D13): no session remembered, saved.
+  Future<void> forget() async {
+    _lastPage = null;
+    state = ReadingTimes.empty;
+    if (!await ref.read(readingStoreProvider).saveReadingTimes(state)) {
+      debugPrint('reading times: not saved (saved again with the next session)');
+    }
   }
 
   /// The session start at [now]: to the minute, after which prayer.

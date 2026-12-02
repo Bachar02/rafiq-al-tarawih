@@ -2088,17 +2088,17 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count يوم متتالٍ',
-      many: '$count يومًا متتاليًا',
-      few: '$count أيام متتالية',
-      two: 'يومان متتاليان',
-      one: 'يوم واحد متتالٍ',
+      other: '$count يوم من القراءة',
+      many: '$count يومًا من القراءة',
+      few: '$count أيام من القراءة',
+      two: 'يومان من القراءة',
+      one: 'يوم واحد من القراءة',
     );
     return '$_temp0';
   }
 
   @override
-  String get noteRunBody => 'صفحة الليلة تحفظ سلسلتك.';
+  String get noteRunBody => 'إن وجدت لحظة هذا المساء، فصفحة واحدة تكفي.';
 
   @override
   String get noteBackTitle => 'قراءتك بانتظارك';
@@ -2115,16 +2115,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noteKahfSetting => 'الكهف يوم الجمعة';
 
   @override
-  String get noteKahfDetail => 'تنبيه صباح الجمعة، إلا إن كنت قد فتحتها';
+  String get noteKahfDetail => 'كل جمعة في التاسعة صباحًا، مهما كانت التنبيهات الأخرى';
 
   @override
   String get noteEncouragementSetting => 'تشجيع';
 
   @override
-  String get noteEncouragementDetail => 'حين تكون سلسلة أيامك على المحك، أو بعد أيام بلا قراءة';
+  String get noteEncouragementDetail => 'أحيانًا عن أيام قراءتك، وكلمة للعودة بعد بضعة أيام';
 
   @override
-  String get notesLimit => 'ضمن القدر المختار أعلاه، لا ليلًا ولا قرب الصلاة.';
+  String get notesLimit => 'الكهف كل جمعة، والباقي ضمن القدر المختار أعلاه، لا ليلًا ولا قرب الصلاة.';
 
   @override
   String get hijriDate => 'التاريخ الهجري';
@@ -2480,7 +2480,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifyLevelMine => 'ما اخترته فقط';
 
   @override
-  String get notifyLevelMineDetail => 'الأذان ومهامك والتذكيرات التي فعّلتها. لا تنبيهات من رفيق.';
+  String get notifyLevelMineDetail =>
+      'الأذان ومهامك والكهف يوم الجمعة والتذكيرات التي فعّلتها. لا تنبيهات أخرى من رفيق.';
 
   @override
   String get notifyLevelBalanced => 'متوازن';
@@ -2570,4 +2571,308 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneNotificationSettingsDetail => 'الأصوات وقناة كل نوع، في إعدادات أندرويد';
+
+  @override
+  String get notifyActionDone => 'تمّ';
+
+  @override
+  String get notifyActionLater => 'لاحقًا';
+
+  @override
+  String get notifyActionNotToday => 'ليس اليوم';
+
+  @override
+  String get myDayWeek => 'هذا الأسبوع';
+
+  @override
+  String myDayWeekDone(String day) {
+    return '$day: تمّ';
+  }
+
+  @override
+  String myDayWeekPlanned(String day) {
+    return '$day: مقرّر';
+  }
+
+  @override
+  String get myDayWeekLegend => 'النقطة الممتلئة: تمّ. الفارغة: مقرّر.';
+
+  @override
+  String readingRunRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مع $count يوم راحة',
+      many: 'مع $count يومًا للراحة',
+      few: 'مع $count أيام راحة',
+      two: 'مع يومَي راحة',
+      one: 'مع يوم راحة واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderLastTitle => 'متى شئت';
+
+  @override
+  String reminderLastBody(String surah, int page) {
+    return 'موضعك محفوظ: $surah، الصفحة $page. لن يذكّرك رفيق مرة أخرى حتى تفتحه.';
+  }
+
+  @override
+  String welcomeBack(String surah, int page) {
+    return 'أهلًا بعودتك. موضعك محفوظ: $surah، الصفحة $page.';
+  }
+
+  @override
+  String get welcomeBackContinue => 'متابعة';
+
+  @override
+  String get ayahAskTitle => 'هل تُبقي آية اليوم؟';
+
+  @override
+  String get ayahAskBody =>
+      'لم تُفتح منذ أسبوعين، ولا بأس في ذلك. أبقِها إن كنت تحب رؤيتها، أو أوقفها. يمكنك تغيير ذلك لاحقًا من الإعدادات ← الإشعارات.';
+
+  @override
+  String get ayahAskKeep => 'إبقاؤها';
+
+  @override
+  String get ayahAskOff => 'إيقافها';
+
+  @override
+  String get ayahAskOffDone => 'أُوقفت آية اليوم.';
+
+  @override
+  String get learnedOfferTitle => 'هل نذكّرك في وقتك المعتاد؟';
+
+  @override
+  String learnedOfferClock(String usual, String time) {
+    return 'كثيرًا ما تبدأ القراءة نحو $usual. يمكن لرفيق أن يذكّرك قبلها بقليل، في $time، في الأيام التي لم تقرأ فيها بعد.';
+  }
+
+  @override
+  String learnedOfferPrayer(String usual, String time) {
+    return 'كثيرًا ما تبدأ القراءة $usual. يمكن لرفيق أن يذكّرك بدلًا من ذلك $time، في الأيام التي لم تقرأ فيها بعد.';
+  }
+
+  @override
+  String get learnedOfferYes => 'استعمل هذا الوقت';
+
+  @override
+  String learnedOfferNo(String time) {
+    return 'أبقِ $time';
+  }
+
+  @override
+  String get learnedSet => 'سيذكّرك رفيق في وقتك المعتاد.';
+
+  @override
+  String reminderLearnedDetail(String time) {
+    return 'في وقتك المعتاد، $time، في الأيام التي لم تقرأ فيها بعد';
+  }
+
+  @override
+  String get learnedTitle => 'ما تعلّمه رفيق';
+
+  @override
+  String get learnedRowDetail => 'وقت قراءتك المعتاد. محفوظ على هذا الهاتف فقط';
+
+  @override
+  String get learnedIntro => 'لا يتعلّم رفيق إلا من الوقت الذي تبدأ فيه القراءة، على هذا الهاتف. لا يخرج منه شيء.';
+
+  @override
+  String get learnedReading => 'وقت قراءتك';
+
+  @override
+  String get learnedNotYet => 'ليس بعد: يتعلّم رفيق من نحو أسبوعين من القراءة.';
+
+  @override
+  String get learnedUnsteady => 'لا وقت معتاد: أوقات قراءتك تتنوّع، ولا بأس في ذلك.';
+
+  @override
+  String learnedHabit(String time) {
+    return 'غالبًا نحو $time';
+  }
+
+  @override
+  String learnedSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count جلسة قراءة',
+      many: 'من $count جلسة قراءة',
+      few: 'من $count جلسات قراءة',
+      two: 'من جلستَي قراءة',
+      one: 'من جلسة قراءة واحدة',
+      zero: 'لا جلسة قراءة محفوظة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedInUse => 'يستعمله تذكيرك';
+
+  @override
+  String get learnedRamadan => 'رمضان على حدة';
+
+  @override
+  String learnedRamadanCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جلسة من رمضان، لا تُخلط بغيرها',
+      many: '$count جلسة من رمضان، لا تُخلط بغيرها',
+      few: '$count جلسات من رمضان، لا تُخلط بغيرها',
+      two: 'جلستان من رمضان، لا تُخلطان بغيرهما',
+      one: 'جلسة واحدة من رمضان، لا تُخلط بغيرها',
+      zero: 'أمسياته ليست كالمعتاد: لا يُتعلّم منها شيء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedForget => 'انسَ ما تعلّمه رفيق';
+
+  @override
+  String get learnedForgetBody => 'تُحذف أوقات قراءتك وما آل إليه كل تذكير. تبقى قراءتك ومهامك وإعداداتك.';
+
+  @override
+  String get learnedForgetConfirm => 'انسَ';
+
+  @override
+  String get learnedForgotten => 'نُسي ذلك. يبدأ رفيق التعلّم من جديد.';
+
+  @override
+  String get wReadingKeptTitle => 'دقائق مع القرآن';
+
+  @override
+  String wReadingKeptBody(String surah, int page) {
+    return 'موضعك محفوظ: $surah، الصفحة $page.';
+  }
+
+  @override
+  String get wReadingFewTitle => 'صفحة أو صفحتان';
+
+  @override
+  String wReadingFewBody(String surah, int page) {
+    return 'تابع من $surah، الصفحة $page. وبضعة أسطر بداية طيبة أيضًا.';
+  }
+
+  @override
+  String get wReadingEveningTitle => 'قبل أن ينقضي اليوم';
+
+  @override
+  String wReadingEveningBody(String surah, int page) {
+    return 'صفحة واحدة تكفي: $surah، الصفحة $page.';
+  }
+
+  @override
+  String get wReadingMorningTitle => 'لبداية اليوم';
+
+  @override
+  String wReadingMorningBody(String surah, int page) {
+    return '$surah، الصفحة $page، متى وجدت لحظة.';
+  }
+
+  @override
+  String get wReadingKhatmTitle => 'ختمتك';
+
+  @override
+  String wReadingKhatmBody(String surah, String pages, int page) {
+    return '$pages اليوم، من $surah، الصفحة $page.';
+  }
+
+  @override
+  String get wKahfFridayTitle => 'إنه يوم الجمعة';
+
+  @override
+  String get wKahfFridayBody => 'سورة الكهف على بُعد لمسة.';
+
+  @override
+  String wRamadanPlanTitle(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return 'رمضان بعد $_temp0';
+  }
+
+  @override
+  String get wRamadanPlanBody => 'وقت مناسب لتخطيط قراءة الشهر.';
+
+  @override
+  String get wRamadanPaceTitle => 'رمضان قادم';
+
+  @override
+  String get wRamadanPaceBody => 'خطّط لختمة في الشهر، على مهلك.';
+
+  @override
+  String get wLastTenTonightTitle => 'تبدأ العشر الأواخر الليلة';
+
+  @override
+  String get wLastTenTonightBody => 'موضعك محفوظ لقراءة الليلة.';
+
+  @override
+  String get wLastTenHereTitle => 'الليلة: العشر الأواخر';
+
+  @override
+  String get wLastTenHereBody => 'رفيق معك متى أردت القراءة.';
+
+  @override
+  String wRunPlaceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم من القراءة',
+      many: '$count يومًا من القراءة',
+      few: '$count أيام من القراءة',
+      two: 'يومان من القراءة',
+      one: 'يوم واحد من القراءة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wRunPlaceBody(String surah, int page) {
+    return 'موضعك محفوظ: $surah، الصفحة $page.';
+  }
+
+  @override
+  String wRunWithTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم مع القرآن',
+      many: '$count يومًا مع القرآن',
+      few: '$count أيام مع القرآن',
+      two: 'يومان مع القرآن',
+      one: 'يوم واحد مع القرآن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wRunWithBody => 'صفحة هذا المساء، متى ناسبك.';
+
+  @override
+  String get wBackKeptTitle => 'موضعك محفوظ';
+
+  @override
+  String wBackKeptBody(String surah, int page) {
+    return '$surah، الصفحة $page، متى شئت.';
+  }
+
+  @override
+  String get wBackPickTitle => 'تابع من حيث توقفت';
+
+  @override
+  String wBackPickBody(String surah, int page) {
+    return '$surah، الصفحة $page. صفحة واحدة بداية حسنة.';
+  }
 }

@@ -16,6 +16,7 @@ import '../prayer/adhan_sync.dart' show AdhanStatus;
 import '../prayer/prayer_screen.dart' show clockLabel;
 import '../notifications/notification_planner.dart' show NotificationSourceId;
 import 'my_day_labels.dart';
+import 'my_day_week.dart';
 import 'task_edit_screen.dart';
 
 /// Today's tasks for a screen: by time, each with its time on this day
@@ -172,6 +173,8 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
                 onAction: _allowAlarms,
               ),
             ],
+            // The last seven days (PLAN.md §44, D12).
+            MyDayWeek(book: book, today: now),
             RubricGroup(
               label: DateFormat.MMMMEEEEd(l.localeName).format(now),
               children: [

@@ -4,26 +4,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/components/sheet.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
-import '../../data/khatm.dart' show dateOnly;
+import '../../core/prayer/prayer_times.dart' show Prayer;
+import '../../data/khatm.dart' show dateOnly, daysBetween;
+import '../../data/learned_time.dart';
+import '../../data/wordings.dart';
 import '../../data/notify_log.dart' show NotifyTopic;
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
+import '../../services/notify_actions.dart' show buttonsFor;
 import '../../services/reminders.dart';
-import '../notifications/notes_source.dart' show NotesSource;
 import '../notifications/notification_planner.dart';
+import '../notifications/wording_text.dart';
+import '../notifications/notify_journal.dart' show notifyLogProvider;
 
-/// The days ahead that get a reminder: at most this many, so someone away
-/// from the app for a week is not nagged.
+/// The back-off (PLAN.md §44, D3): planning happens only while the app is
+/// open, so these are days after the app was last opened. The reading
+/// reminder comes on each of [reminderOffsets] (today only if not read yet
+/// and its time is ahead), then a last gentle word on [lastWordDay], then
+/// nothing until the app is opened again, which starts it over.
+const reminderOffsets = [0, 1, 2, 3, 5, 7];
+const lastWordDay = 9;
+
+/// At most this many reading reminders are scheduled at once.
 const reminderDays = 7;
 
-/// When the next reminders fire: at [minutes] after midnight on each of the
-/// next [reminderDays] days, from today if today is not read yet and the
-/// time is still ahead, else from tomorrow.
-List<DateTime> reminderTimes({required DateTime now, required int minutes, required bool readToday}) {
+/// When the next reminders fire, at [minutes] after midnight: the days of
+/// [reminderOffsets] from today's date, then [lastWordDay]'s (the last).
+List<DateTime> reminderTimes({required DateTime now, required int minutes, required bool readToday}) => reminderDates(
+      now: now,
+      readToday: readToday,
+      timeOn: (day) => DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60),
+    );
+
+/// The same, the time of each day given by [timeOn] (a learned time moves
+/// with the prayers, PLAN.md §44, P4).
+List<DateTime> reminderDates({
+  required DateTime now,
+  required bool readToday,
+  required DateTime Function(DateTime day) timeOn,
+}) {
   final today = dateOnly(now);
-  DateTime at(DateTime day) => DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60);
-  final first = !readToday && at(today).isAfter(now) ? today : nextDay(today);
-  return [for (var i = 0; i < reminderDays; i++) at(DateTime(first.year, first.month, first.day + i))];
+  DateTime at(int days) => timeOn(DateTime(today.year, today.month, today.day + days));
+  return [
+    for (final d in [...reminderOffsets, lastWordDay])
+      if (d > 0 || (!readToday && at(0).isAfter(now))) at(d),
+  ];
 }
 
 String formatMinutes(BuildContext context, int minutes) =>
@@ -47,7 +72,12 @@ class ReadingReminderSource implements NotificationSource {
   @override
   SourceOutput plan(PlanContext context) {
     final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
-    return ScheduledOutput(ReminderKind.reading, reminders(context.now), channelName: l.reminderChannel);
+    return ScheduledOutput(
+      ReminderKind.reading,
+      reminders(context.now),
+      channelName: l.reminderChannel,
+      buttons: buttonsFor(ReminderKind.reading, l),
+    );
   }
 
   /// The reminders that should be scheduled at [now].
@@ -59,6 +89,8 @@ class ReadingReminderSource implements NotificationSource {
       _ref.read(readingSessionProvider).pending,
       now,
     );
+    // "Not today" pressed (PLAN.md §44, P2): as if read, from tomorrow.
+    final quietToday = stats.readToday || _ref.read(notifyLogProvider).saidNotToday(dateOnly(now));
     final l = lookupAppLocalizations(_ref.read(appLocaleProvider));
     final quran = _ref.read(quranProvider);
     final names = _ref.read(surahNamesProvider);
@@ -67,31 +99,72 @@ class ReadingReminderSource implements NotificationSource {
     final resume = _ref.read(resumeVerseProvider);
     final page = quran.pageOf(resume);
     final surah = names.of(quran.verse(resume).surah);
+    final learned = LearnedReminder.parse(settings.reminderLearned);
     final dayOf = _ref.read(dayContextProvider);
-    return [
-      for (final at in reminderTimes(now: now, minutes: settings.reminderMinutes, readToday: stats.readToday))
-        // Friday before Maghrib: Al-Kahf, one message instead of two (PLAN.md §44).
-        if (NotesSource.kahfInReadingReminder(_ref, dayOf(dateOnly(at))))
-          Reminder(
+    final wallClock = _ref.read(wallClockProvider);
+    // The user's time; a learned time they accepted instead, except in
+    // Ramadan (kept apart), never inside a prayer window (D2).
+    DateTime timeOn(DateTime day) {
+      final m = settings.reminderMinutes;
+      final plain = DateTime(day.year, day.month, day.day, m ~/ 60, m % 60);
+      final context = dayOf(day);
+      if (learned == null || context.isRamadan) return plain;
+      final times = context.prayer;
+      final at = switch (learned) {
+        ClockReminder(:final minutes) => DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60),
+        PrayerReminder(:final prayer, :final minutes) when times != null =>
+          wallClock(times.at(Prayer.values.byName(prayer))).add(Duration(minutes: minutes)),
+        PrayerReminder() => plain,
+      };
+      if (times == null) return at;
+      return PrayerWindows.clear(at, PrayerWindows.of(times, friday: context.isJumuah, convert: wallClock));
+    }
+
+    final today = dateOnly(now);
+    final times = reminderDates(now: now, readToday: quietToday, timeOn: timeOn);
+    int target(DateTime at) => khatm?.todayTarget(dateOnly(at)) ?? settings.dailyGoalPages;
+    // The wording of each (PLAN.md §44, P5): the last word is never varied.
+    final varied = [
+      for (final at in times)
+        if (daysBetween(today, dateOnly(at)) != lastWordDay) at
+    ];
+    final words = WordingPicker.pick(
+      Wordings.reading,
+      [
+        for (final at in varied)
+          WordingContext(
             at: at,
-            topic: NotifyTopic.kahf,
-            title: l.noteKahfTitle,
-            body: l.noteKahfBody,
-            payload: kahfPayload,
+            hasTarget: target(at) > 0,
+            khatm: khatm != null,
+            backoffDay: daysBetween(today, dateOnly(at)),
+          ),
+      ],
+      _ref.read(notifyLogProvider).wordingRecords(now),
+    );
+    final wordingOf = {for (final (i, at) in varied.indexed) at: words[i]};
+    return [
+      for (final at in times)
+        if (wordingOf[at] case final id?)
+          _worded(
+            at,
+            id,
+            readingWords(l, id, surah: surah, page: page, pages: target(at) > 0 ? l.pagesCount(target(at)) : ''),
           )
         else
+          // The last word before quiet: no target, no nudge.
           Reminder(
             at: at,
             topic: NotifyTopic.reading,
-            title: l.reminderTitle,
-            body: switch (khatm?.todayTarget(dateOnly(at)) ?? settings.dailyGoalPages) {
-              > 0 && final target => l.reminderBodyTarget(l.pagesCount(target), surah, page),
-              _ => l.reminderBody(surah, page),
-            },
+            wording: 'reading.last',
+            title: l.reminderLastTitle,
+            body: l.reminderLastBody(surah, page),
           ),
     ];
   }
 }
+
+Reminder _worded(DateTime at, String id, WordingText words) =>
+    Reminder(at: at, topic: NotifyTopic.reading, wording: id, title: words.title, body: words.body);
 
 /// The reading reminders sent again now (a setting changed).
 Future<void> syncReadingReminder(WidgetRef ref, {bool force = false}) =>
@@ -141,7 +214,8 @@ Future<int?> pickReminderTime(BuildContext context, int current) async {
 Future<void> chooseReminderTime(BuildContext context, WidgetRef ref) async {
   final minutes = await pickReminderTime(context, ref.read(settingsProvider).reminderMinutes);
   if (minutes == null) return;
-  await ref.read(settingsProvider.notifier).update((s) => s.copyWith(reminderMinutes: minutes));
+  // A time picked by hand replaces a learned one (PLAN.md §44, P4).
+  await ref.read(settingsProvider.notifier).update((s) => s.copyWith(reminderMinutes: minutes, reminderLearned: ''));
   await syncReadingReminder(ref);
 }
 

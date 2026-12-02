@@ -2040,14 +2040,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days in a row',
-      one: '1 day in a row',
+      other: '$count days of reading',
+      one: '1 day of reading',
     );
     return '$_temp0';
   }
 
   @override
-  String get noteRunBody => 'A page tonight keeps it going.';
+  String get noteRunBody => 'If you have a moment tonight, one page is enough.';
 
   @override
   String get noteBackTitle => 'Your reading is waiting';
@@ -2064,16 +2064,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteKahfSetting => 'Al-Kahf on Fridays';
 
   @override
-  String get noteKahfDetail => 'A note on Friday morning, unless you have opened it already';
+  String get noteKahfDetail => 'Every Friday at 9:00, whatever else is sent';
 
   @override
   String get noteEncouragementSetting => 'Encouragement';
 
   @override
-  String get noteEncouragementDetail => 'When a run of days is at stake, or reading has stopped for a few days';
+  String get noteEncouragementDetail =>
+      'Now and then about your days of reading, and a word to come back after a few days';
 
   @override
-  String get notesLimit => 'Within the amount chosen above; never at night or near a prayer.';
+  String get notesLimit =>
+      'Al-Kahf comes every Friday; the others within the amount chosen above, never at night or near a prayer.';
 
   @override
   String get hijriDate => 'Hijri date';
@@ -2427,7 +2429,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifyLevelMine => 'Only what I set';
 
   @override
-  String get notifyLevelMineDetail => 'The adhan, your tasks and the reminders you turned on. No notes from Rafiq.';
+  String get notifyLevelMineDetail =>
+      'The adhan, your tasks, Al-Kahf on Fridays and the reminders you turned on. No other notes from Rafiq.';
 
   @override
   String get notifyLevelBalanced => 'Balanced';
@@ -2515,4 +2518,291 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneNotificationSettingsDetail => 'Sounds, and each kind\'s channel, in Android\'s own settings';
+
+  @override
+  String get notifyActionDone => 'Done';
+
+  @override
+  String get notifyActionLater => 'Later';
+
+  @override
+  String get notifyActionNotToday => 'Not today';
+
+  @override
+  String get myDayWeek => 'This week';
+
+  @override
+  String myDayWeekDone(String day) {
+    return '$day: done';
+  }
+
+  @override
+  String myDayWeekPlanned(String day) {
+    return '$day: planned';
+  }
+
+  @override
+  String get myDayWeekLegend => 'A filled dot: done. An empty one: planned.';
+
+  @override
+  String readingRunRest(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'with $count days of rest',
+      one: 'with 1 day of rest',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderLastTitle => 'Whenever you are ready';
+
+  @override
+  String reminderLastBody(String surah, int page) {
+    return 'Your place is kept: $surah, page $page. Rafiq will not remind you again until you open it.';
+  }
+
+  @override
+  String welcomeBack(String surah, int page) {
+    return 'Welcome back. Your place is kept: $surah, page $page.';
+  }
+
+  @override
+  String get welcomeBackContinue => 'Continue';
+
+  @override
+  String get ayahAskTitle => 'Keep the daily ayah?';
+
+  @override
+  String get ayahAskBody =>
+      'It has not been opened for two weeks, and that is fine. Keep it if you like seeing it, or turn it off. You can change this later in Settings → Notifications.';
+
+  @override
+  String get ayahAskKeep => 'Keep it';
+
+  @override
+  String get ayahAskOff => 'Turn it off';
+
+  @override
+  String get ayahAskOffDone => 'The daily ayah is off.';
+
+  @override
+  String get learnedOfferTitle => 'Remind you at your usual time?';
+
+  @override
+  String learnedOfferClock(String usual, String time) {
+    return 'You often begin reading around $usual. Rafiq could remind you a little before, at $time, on days you haven’t read yet.';
+  }
+
+  @override
+  String learnedOfferPrayer(String usual, String time) {
+    return 'You often begin reading $usual. Rafiq could remind you $time instead, on days you haven’t read yet.';
+  }
+
+  @override
+  String get learnedOfferYes => 'Use this time';
+
+  @override
+  String learnedOfferNo(String time) {
+    return 'Keep $time';
+  }
+
+  @override
+  String get learnedSet => 'Rafiq will remind you at your usual time.';
+
+  @override
+  String reminderLearnedDetail(String time) {
+    return 'At your usual time, $time, on days you haven’t read yet';
+  }
+
+  @override
+  String get learnedTitle => 'What Rafiq has learned';
+
+  @override
+  String get learnedRowDetail => 'Your usual reading time. Kept on this phone only';
+
+  @override
+  String get learnedIntro => 'Rafiq learns only from when you begin reading, on this phone. Nothing leaves it.';
+
+  @override
+  String get learnedReading => 'Your reading time';
+
+  @override
+  String get learnedNotYet => 'Not enough yet: Rafiq learns from about two weeks of reading.';
+
+  @override
+  String get learnedUnsteady => 'No usual time: your reading times vary, and that is fine.';
+
+  @override
+  String learnedHabit(String time) {
+    return 'Usually around $time';
+  }
+
+  @override
+  String learnedSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'From $count reading sessions',
+      one: 'From 1 reading session',
+      zero: 'No reading session remembered',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedInUse => 'Your reminder uses it';
+
+  @override
+  String get learnedRamadan => 'Ramadan is kept apart';
+
+  @override
+  String learnedRamadanCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions of Ramadan, not mixed with the others',
+      one: '1 session of Ramadan, not mixed with the others',
+      zero: 'Its evenings are not your usual ones: nothing learned from them',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learnedForget => 'Forget what Rafiq has learned';
+
+  @override
+  String get learnedForgetBody =>
+      'Your reading times and what became of each reminder are deleted. Your reading, tasks and settings are kept.';
+
+  @override
+  String get learnedForgetConfirm => 'Forget';
+
+  @override
+  String get learnedForgotten => 'Forgotten. Rafiq starts learning again.';
+
+  @override
+  String get wReadingKeptTitle => 'A few minutes with the Quran';
+
+  @override
+  String wReadingKeptBody(String surah, int page) {
+    return 'Your place is kept: $surah, page $page.';
+  }
+
+  @override
+  String get wReadingFewTitle => 'A page or two';
+
+  @override
+  String wReadingFewBody(String surah, int page) {
+    return 'Pick up at $surah, page $page. A few lines are a good start too.';
+  }
+
+  @override
+  String get wReadingEveningTitle => 'Before the day ends';
+
+  @override
+  String wReadingEveningBody(String surah, int page) {
+    return 'One page is enough: $surah, page $page.';
+  }
+
+  @override
+  String get wReadingMorningTitle => 'To begin the day';
+
+  @override
+  String wReadingMorningBody(String surah, int page) {
+    return '$surah, page $page, whenever you have a moment.';
+  }
+
+  @override
+  String get wReadingKhatmTitle => 'Your khatm';
+
+  @override
+  String wReadingKhatmBody(String surah, String pages, int page) {
+    return '$pages today, from $surah, page $page.';
+  }
+
+  @override
+  String get wKahfFridayTitle => 'It is Friday';
+
+  @override
+  String get wKahfFridayBody => 'Surat Al-Kahf is one tap away.';
+
+  @override
+  String wRamadanPlanTitle(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Ramadan in $_temp0';
+  }
+
+  @override
+  String get wRamadanPlanBody => 'A good time to plan the month’s reading.';
+
+  @override
+  String get wRamadanPaceTitle => 'Ramadan is coming';
+
+  @override
+  String get wRamadanPaceBody => 'Plan a khatm for the month, at your own pace.';
+
+  @override
+  String get wLastTenTonightTitle => 'The last ten nights begin tonight';
+
+  @override
+  String get wLastTenTonightBody => 'Your place is kept for tonight’s reading.';
+
+  @override
+  String get wLastTenHereTitle => 'Tonight: the last ten nights';
+
+  @override
+  String get wLastTenHereBody => 'Rafiq is here whenever you want to read.';
+
+  @override
+  String wRunPlaceTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days of reading',
+      one: '1 day of reading',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wRunPlaceBody(String surah, int page) {
+    return 'Your place is kept: $surah, page $page.';
+  }
+
+  @override
+  String wRunWithTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with the Quran',
+      one: '1 day with the Quran',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wRunWithBody => 'A page tonight, whenever suits you.';
+
+  @override
+  String get wBackKeptTitle => 'Your place is kept';
+
+  @override
+  String wBackKeptBody(String surah, int page) {
+    return '$surah, page $page, whenever you are ready.';
+  }
+
+  @override
+  String get wBackPickTitle => 'Pick up where you left off';
+
+  @override
+  String wBackPickBody(String surah, int page) {
+    return '$surah, page $page. One page is a fine start.';
+  }
 }

@@ -54,6 +54,14 @@ class DayTasksController extends Notifier<DayTasks> {
     return _commit((t) => t.withDone(id, _today, done, today: _today), reminders: task.remind);
   }
 
+  /// [id] done on [day]: Done pressed on its notification (PLAN.md §44,
+  /// P2). Done stays done: the same press twice changes nothing.
+  Future<bool> markDone(String id, DateTime day) {
+    final task = state.byId(id);
+    if (task == null || state.isDone(id, day)) return Future.value(true);
+    return _commit((t) => t.withDone(id, dateOnly(day), true, today: _today), reminders: task.remind);
+  }
+
   Future<bool> _commit(DayTasks Function(DayTasks) change, {required bool reminders}) {
     final result = _saving.then((_) async {
       final next = change(state);

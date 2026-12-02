@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/notifications/gentle_prompts.dart';
+import '../features/notifications/learned_screen.dart' show maybeOfferLearnedTime;
 import '../features/bookmarks/bookmarks_screen.dart';
 import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/more/more_screen.dart';
@@ -73,7 +75,47 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void _shown({bool force = false}) {
     _syncReminders(force: force);
     ref.read(prayerSettingsProvider.notifier).followLocation();
+    _welcomeBack();
     _askTaraweehKhatmSoon();
+  }
+
+  /// Back after [welcomeBackAfter] or more (PLAN.md §44, P3): a warm word
+  /// and where to continue, never how long it was.
+  void _welcomeBack() {
+    final now = ref.read(clockProvider)();
+    final last = ref.read(notifyLogProvider.notifier).shown();
+    if (last == null || now.difference(last) < welcomeBackAfter) return;
+    _greeting = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _greet());
+  }
+
+  /// The word waiting to be said.
+  bool _greeting = false;
+
+  /// Said only with nothing on top: behind a sheet (the reading review) it
+  /// would pass unseen, so the review says it when it closes.
+  void _greet() {
+    if (!mounted || !_greeting || _reviewing || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _greeting = false;
+    final l = context.l10n;
+    final quran = ref.read(quranProvider);
+    final resume = ref.read(resumeVerseProvider);
+    final surah = ref.read(surahNamesProvider).of(quran.verse(resume).surah);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l.welcomeBack(surah, quran.pageOf(resume))),
+      action: SnackBarAction(
+        label: l.welcomeBackContinue,
+        onPressed: () => ref.read(readerRequestsProvider.notifier).open(resume, mark: true),
+      ),
+    ));
+  }
+
+  /// Back from the shade over the open app, where a button may have been
+  /// pressed (PLAN.md §44, P2): what it said is applied now (a task ticked
+  /// shows ticked), not only when the app is next shown.
+  void _takeActions() {
+    final planner = ref.read(notificationPlannerProvider);
+    unawaited(planner.takeActions().then((any) => any ? planner.sync() : null));
   }
 
   bool _asking = false;
@@ -95,6 +137,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _asking = true;
     try {
       await askTaraweehKhatm(Navigator.of(context), ProviderScope.containerOf(context, listen: false));
+      // Then, with nothing else on top, the daily ayah's question (D14).
+      if (mounted && !_reviewing && (ModalRoute.of(context)?.isCurrent ?? true)) await maybeAskAboutAyah(context, ref);
+      // And, once, the learned reading time (D8).
+      if (mounted && !_reviewing && (ModalRoute.of(context)?.isCurrent ?? true)) {
+        await maybeOfferLearnedTime(context, ref);
+      }
     } finally {
       _asking = false;
     }
@@ -166,7 +214,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onShow: _shown, onHide: _syncReminders);
+    _lifecycle = AppLifecycleListener(onShow: _shown, onHide: _syncReminders, onResume: _takeActions);
     // First, before any reading is counted: what was reached before this
     // version (or before a restored backup) is not celebrated.
     ref.read(celebrationsProvider).start();
@@ -195,6 +243,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     _reviewing = true;
     await showReadingReview(context, ref);
     _reviewing = false;
+    // The greeting held back while the sheet was up.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => _greet())
+      ..scheduleFrame();
     _askTaraweehKhatmSoon();
   }
 

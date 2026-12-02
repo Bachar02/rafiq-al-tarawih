@@ -57,6 +57,8 @@ class AppSettings {
     this.reminderOn = false,
     this.reminderMinutes = defaultReminderMinutes,
     this.reminderOffered = false,
+    this.reminderLearned = '',
+    this.reminderLearnedOffered = false,
     this.dhikrRemindersOn = false,
     this.dhikrEveryHours = defaultDhikrEveryHours,
     this.noteKahf = true,
@@ -145,6 +147,13 @@ class AppSettings {
   /// The reminder was offered once (after the first counted reading).
   final bool reminderOffered;
 
+  /// A learned time the user accepted for the reminder (PLAN.md §44, P4):
+  /// `LearnedReminder.stored`, empty for none ([reminderMinutes] then).
+  final String reminderLearned;
+
+  /// The learned time was offered (once: never switched on silently).
+  final bool reminderLearnedOffered;
+
   /// 20:00: after the day's work, before sleep.
   static const defaultReminderMinutes = 20 * 60;
 
@@ -213,6 +222,8 @@ class AppSettings {
     bool? reminderOn,
     int? reminderMinutes,
     bool? reminderOffered,
+    String? reminderLearned,
+    bool? reminderLearnedOffered,
     bool? dhikrRemindersOn,
     int? dhikrEveryHours,
     bool? noteKahf,
@@ -245,6 +256,8 @@ class AppSettings {
         reminderOn: reminderOn ?? this.reminderOn,
         reminderMinutes: reminderMinutes ?? this.reminderMinutes,
         reminderOffered: reminderOffered ?? this.reminderOffered,
+        reminderLearned: reminderLearned ?? this.reminderLearned,
+        reminderLearnedOffered: reminderLearnedOffered ?? this.reminderLearnedOffered,
         dhikrRemindersOn: dhikrRemindersOn ?? this.dhikrRemindersOn,
         dhikrEveryHours: dhikrEveryHours ?? this.dhikrEveryHours,
         noteKahf: noteKahf ?? this.noteKahf,
@@ -284,6 +297,8 @@ class SettingsStore {
   static const _reminder = 'reminder_on';
   static const _reminderAt = 'reminder_minutes';
   static const _reminderOffered = 'reminder_offered';
+  static const _reminderLearned = 'reminder_learned';
+  static const _reminderLearnedOffered = 'reminder_learned_offered';
   static const _dhikr = 'dhikr_reminders_on';
   static const _dhikrEvery = 'dhikr_every_hours';
   static const _noteKahf = 'note_kahf';
@@ -321,6 +336,8 @@ class SettingsStore {
       reminderOn: _prefs.getBool(_reminder) ?? d.reminderOn,
       reminderMinutes: _validMinutes(_prefs.getInt(_reminderAt)) ?? d.reminderMinutes,
       reminderOffered: _prefs.getBool(_reminderOffered) ?? d.reminderOffered,
+      reminderLearned: _prefs.getString(_reminderLearned) ?? d.reminderLearned,
+      reminderLearnedOffered: _prefs.getBool(_reminderLearnedOffered) ?? d.reminderLearnedOffered,
       dhikrRemindersOn: _prefs.getBool(_dhikr) ?? d.dhikrRemindersOn,
       dhikrEveryHours: _knownInterval(_prefs.getInt(_dhikrEvery)) ?? d.dhikrEveryHours,
       noteKahf: _prefs.getBool(_noteKahf) ?? d.noteKahf,
@@ -355,6 +372,8 @@ class SettingsStore {
     await _prefs.setBool(_reminder, s.reminderOn);
     await _prefs.setInt(_reminderAt, s.reminderMinutes);
     await _prefs.setBool(_reminderOffered, s.reminderOffered);
+    await _prefs.setString(_reminderLearned, s.reminderLearned);
+    await _prefs.setBool(_reminderLearnedOffered, s.reminderLearnedOffered);
     await _prefs.setBool(_dhikr, s.dhikrRemindersOn);
     await _prefs.setInt(_dhikrEvery, s.dhikrEveryHours);
     await _prefs.setBool(_noteKahf, s.noteKahf);

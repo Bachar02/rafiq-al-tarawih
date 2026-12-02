@@ -54,6 +54,9 @@
         <!-- flutter_local_notifications: show scheduled reminders, and
              schedule them again after a restart or an app update. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <!-- The buttons on notifications (Done, Later, Not today; PLAN.md §44, P2): handled in the
+             background by lib/services/notify_actions.dart. Without it Android drops the press. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

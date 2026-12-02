@@ -3,6 +3,7 @@
 /// text contrast. Large system text is covered by the small-phone tests.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -15,7 +16,10 @@ import 'package:rafiq/core/recognition/models.dart';
 import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/prayer_settings.dart';
+import 'package:rafiq/data/notify_log.dart';
 import 'package:rafiq/data/reading_store.dart';
+import 'package:rafiq/data/reading_times.dart';
+import 'package:rafiq/features/notifications/learned_screen.dart';
 import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/features/adhkar/adhkar_screen.dart';
 import 'package:rafiq/features/progress/progress_screen.dart';
@@ -260,6 +264,42 @@ void main() {
         await meetsGuidelines(tester); // paused, with Resume
       });
 
+      testWidgets('the learned reading time: the offer, and What Rafiq has learned (PLAN.md §44, P4)', (tester) async {
+        await launch(tester, {
+          'theme_mode': theme,
+          'reminder_on': true,
+          PrefsReadingStore.readingTimesKey: jsonEncode(ReadingTimes([
+            for (var d = 20; d >= 1; d--) ReadingStart(at: DateTime(2026, 11, 4 - d, 21, 30)),
+          ]).toJson()),
+        });
+        await settle(tester);
+        expect(find.text('Remind you at your usual time?'), findsOneWidget);
+        await meetsGuidelines(tester); // the offer
+        await tester.ensureVisible(find.text('Use this time'));
+        await settle(tester);
+        await tester.tap(find.text('Use this time'));
+        await settle(tester);
+        unawaited(LearnedScreen.open(tester.element(find.byType(NavigationBar))));
+        await settle(tester);
+        expect(find.text('Usually around 9:30 PM'), findsOneWidget);
+        await meetsGuidelines(tester); // the screen
+      });
+
+      testWidgets('the daily ayah unopened two weeks: the question (PLAN.md §44, P3)', (tester) async {
+        var log = NotifyLog.empty;
+        for (var d = 20; d >= 1; d--) {
+          log = log.delivered(NotifyTopic.ayah, DateTime(2026, 11, 4 - d, 14));
+        }
+        await launch(tester, {
+          'theme_mode': theme,
+          'ayah_reminders_on': true,
+          PrefsReadingStore.notifyLogKey: jsonEncode(log.toJson()),
+        });
+        await settle(tester);
+        expect(find.text('Keep the daily ayah?'), findsOneWidget);
+        await meetsGuidelines(tester);
+      });
+
       testWidgets('adhkar: the collections, and counting', (tester) async {
         await launch(tester, {
           'theme_mode': theme,
@@ -347,8 +387,13 @@ void main() {
         await tester.tap(find.text('My Day'));
         await settle(tester);
         expect(find.text('Reminders may come late'), findsOneWidget);
-        await meetsGuidelines(tester); // a task done, one reminded, another day's
-        await tester.tap(find.text('Read two pages'));
+        expect(find.text('THIS WEEK'), findsOneWidget);
+        await meetsGuidelines(tester); // the week, a task done, one reminded, another day's
+        // Today's row (the week above has the title too).
+        final row = find.descendant(of: find.byKey(const ValueKey('task-b')), matching: find.text('Read two pages'));
+        await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+        await settle(tester);
+        await tester.tap(row);
         await settle(tester);
         await meetsGuidelines(tester); // the editor, at a set time
         await tester.tap(find.byKey(const ValueKey('task-around-prayer')));
@@ -436,6 +481,25 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'its last row');
   });
 
+  testWidgets('200% system text: What Rafiq has learned, nothing overflows', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await launch(tester, {
+      PrefsReadingStore.readingTimesKey: jsonEncode(ReadingTimes([
+        for (var d = 20; d >= 1; d--) ReadingStart(at: DateTime(2026, 11, 4 - d, 21, 30)),
+      ]).toJson()),
+    });
+    await openNotifications(tester);
+    await tester.scrollUntilVisible(find.text('What Rafiq has learned'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('What Rafiq has learned'));
+    await settle(tester);
+    await tester.tap(find.text('What Rafiq has learned'));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Usually around 9:30 PM'), findsOneWidget);
+  });
+
   testWidgets('200% system text: My Day and its editor, nothing overflows', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -446,7 +510,11 @@ void main() {
     await tester.tap(find.text('My Day'));
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'My Day');
-    await tester.tap(find.text('Read two pages'));
+    // Today's row (the week above has the title too).
+    final row = find.descendant(of: find.byKey(const ValueKey('task-b')), matching: find.text('Read two pages'));
+    await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+    await settle(tester);
+    await tester.tap(row);
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'the editor');
     await tester.ensureVisible(find.text('Every day'));

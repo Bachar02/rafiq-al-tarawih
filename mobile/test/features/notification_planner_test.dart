@@ -55,10 +55,12 @@ class GatedReminders extends FakeReminders {
 
   @override
   Future<void> replace(List<Reminder> reminders,
-      {required String channelName, ReminderKind kind = ReminderKind.reading}) async {
+      {required String channelName,
+      ReminderKind kind = ReminderKind.reading,
+      List<NotifyButton> buttons = const []}) async {
     if (kind == ReminderKind.adhan && adhanGate != null) await adhanGate!.future;
     order.add('${kind.name}:${reminders.length}');
-    return super.replace(reminders, channelName: channelName, kind: kind);
+    return super.replace(reminders, channelName: channelName, kind: kind, buttons: buttons);
   }
 }
 

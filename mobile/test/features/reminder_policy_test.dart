@@ -14,7 +14,7 @@ import 'package:rafiq/services/reminders.dart';
 import '../support/fakes.dart';
 
 /// The rules of PLAN.md §44, P1, through the real planner and sources: the
-/// pause (D5), the prayer windows of the dhikr (D2), one message on Friday,
+/// pause (D5), the prayer windows of the dhikr (D2), Al-Kahf on Friday,
 /// reading in the open app (D11), and the adhan that none of it touches.
 /// The harness's day: Wednesday 4 November 2026, 20:00; Friday is the 6th.
 void main() {
@@ -62,7 +62,7 @@ void main() {
       await update((s) => s.copyWith(pausedUntilMs: until.millisecondsSinceEpoch));
       await sync(force: true);
       expect(h.reminders.scheduled.map((r) => r.at).every((t) => t.isAfter(until)), isTrue);
-      expect(h.reminders.scheduled.first.at, DateTime(2026, 11, 8, 20));
+      expect(h.reminders.scheduled.first.at, DateTime(2026, 11, 9, 20), reason: 'day 5 of the back-off (D3)');
       expect(h.reminders.tasks.first.at, DateTime(2026, 11, 7, 21));
       expect(h.reminders.notes.every((r) => r.at.isAfter(until)), isTrue);
       expect(h.reminders.dhikr.quietUntil, until);
@@ -90,7 +90,7 @@ void main() {
       expect(h.reminders.dhikr.quietUntil!.year, 9999);
       await update((s) => s.copyWith(pausedUntilMs: 0));
       await sync(force: true);
-      expect(h.reminders.scheduled, hasLength(7));
+      expect(h.reminders.scheduled, hasLength(6), reason: 'days 1, 2, 3, 5, 7 and 9 (D3)');
       expect(h.reminders.tasks, isNotEmpty);
       expect(h.reminders.dhikr.quietUntil, isNull);
     });
@@ -145,46 +145,34 @@ void main() {
     });
   });
 
-  group('one message on Friday', () {
-    test('the reading reminder before Maghrib says Al-Kahf; no separate note that day', () async {
+  group('Al-Kahf, simple and constant (the owner, after P1)', () {
+    test('the reading reminder at 9:00 on Friday stays itself; Al-Kahf comes as its own note', () async {
       await start({...tunis, 'reminder_on': true, 'reminder_minutes': 9 * 60, 'note_encouragement': false},
           now: DateTime(2026, 11, 5, 21));
       await sync();
-      final friday = h.reminders.scheduled.firstWhere((r) => r.at.day == 6);
-      expect(friday.title, 'Friday: Surat Al-Kahf');
-      expect(friday.payload, kahfPayload);
+      expect(h.reminders.scheduled.every((r) => r.topic == 'reading' && r.payload == null), isTrue);
+      expect([for (final n in h.reminders.notes) n.at], [DateTime(2026, 11, 6, 9), DateTime(2026, 11, 13, 9)]);
+      final friday = h.reminders.notes.first;
       expect(friday.topic, 'kahf');
-      expect(
-          h.reminders.scheduled.where((r) => r.at.day == 5 || r.at.day == 7).every((r) => r.payload == null), isTrue);
-      expect(h.reminders.notes.where((n) => n.at.day == 6), isEmpty);
-      expect(h.reminders.notes.where((n) => n.at.day == 13), isEmpty, reason: 'the next Friday too');
-    });
-
-    test('a reading reminder after Maghrib: Al-Kahf keeps its own morning note', () async {
-      await start({...tunis, 'reminder_on': true, 'reminder_minutes': 20 * 60 + 30, 'note_encouragement': false},
-          now: DateTime(2026, 11, 5, 21));
-      await sync();
-      expect(h.reminders.scheduled.firstWhere((r) => r.at.day == 6).title, 'Your daily reading');
-      expect(h.reminders.notes.first.at, DateTime(2026, 11, 6, 9));
-    });
-
-    test('without a place: before 17:00 is taken as before Maghrib', () async {
-      await start({'reminder_on': true, 'reminder_minutes': 16 * 60 + 59, 'note_encouragement': false},
-          now: DateTime(2026, 11, 5, 21));
-      await sync();
-      expect(h.reminders.scheduled.firstWhere((r) => r.at.day == 6).payload, kahfPayload);
-      await start({'reminder_on': true, 'reminder_minutes': 17 * 60, 'note_encouragement': false},
-          now: DateTime(2026, 11, 5, 21));
-      await sync();
-      expect(h.reminders.scheduled.firstWhere((r) => r.at.day == 6).payload, isNull);
-    });
-
-    test('the Friday reminder tapped opens Al-Kahf: its payload is carried to the phone', () async {
-      await start({'reminder_on': true, 'reminder_minutes': 9 * 60, 'note_encouragement': false},
-          now: DateTime(2026, 11, 5, 21));
-      await sync();
-      final friday = h.reminders.scheduled.firstWhere((r) => r.at.day == 6);
       expect(payloadRoute(taggedPayload(friday.payload!, friday.tag)), kahfPayload);
+    });
+
+    test('every note at its busiest and the level at "more": Al-Kahf still at 9:00', () async {
+      await start({...tunis, 'reminder_on': true, 'notify_level': 'more'}, now: DateTime(2026, 11, 5, 21));
+      await sync();
+      expect(h.reminders.notes.where((n) => n.at == DateTime(2026, 11, 6, 9)).single.payload, kahfPayload);
+    });
+
+    test('an explicit pause holds it back; the Friday after the pause keeps it', () async {
+      await start({'notify_paused_until': DateTime(2026, 11, 7).millisecondsSinceEpoch, 'note_encouragement': false});
+      await sync();
+      expect([for (final n in h.reminders.notes) n.at], [DateTime(2026, 11, 13, 9)]);
+    });
+
+    test('its own switch off: none', () async {
+      await start({'note_kahf': false, 'note_encouragement': false, 'reminder_on': true});
+      await sync();
+      expect(h.reminders.notes, isEmpty);
     });
 
     test('the way back after a break is left to the reading reminder when it is on', () async {

@@ -20,6 +20,7 @@ import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/duas.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/note.dart';
+import 'package:rafiq/data/notify_inbox.dart';
 import 'package:rafiq/data/notify_log.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/quran.dart';
@@ -214,12 +215,42 @@ class FakeReminders implements Reminders {
     return allow;
   }
 
+  /// The buttons each kind was last scheduled with (PLAN.md §44, P2).
+  final buttons = <ReminderKind, List<NotifyButton>>{};
+
+  /// Buttons pressed, waiting in the inbox for the app.
+  final pressed = <InboxEntry>[];
+
+  /// The Later notifications, scheduled or shown: id → payload.
+  final later = <int, String?>{};
+
+  /// The Later notifications the app withdrew.
+  final laterCancelled = <int>[];
+
+  @override
+  Future<List<InboxEntry>> takeActions() async {
+    final taken = List.of(pressed);
+    pressed.clear();
+    return taken;
+  }
+
+  @override
+  Future<Map<int, String?>> laterNotes() async => Map.of(later);
+
+  @override
+  Future<void> cancelLater(int id) async {
+    later.remove(id);
+    laterCancelled.add(id);
+  }
+
   @override
   Future<void> replace(
     List<Reminder> reminders, {
     required String channelName,
     ReminderKind kind = ReminderKind.reading,
+    List<NotifyButton> buttons = const [],
   }) async {
+    this.buttons[kind] = buttons;
     switch (kind) {
       case ReminderKind.reading:
         replaced++;

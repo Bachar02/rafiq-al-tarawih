@@ -284,20 +284,19 @@ void main() {
     testWidgets('turned off: every one cancelled, the reading reminder kept', (tester) async {
       await launch(tester, {'dhikr_reminders_on': true, 'reminder_on': true});
       expect(h.reminders.dhikr.isOff, isFalse);
-      expect(h.reminders.scheduled, hasLength(7));
+      expect(h.reminders.scheduled, hasLength(6), reason: 'days 1, 2, 3, 5, 7 and 9 (D3)');
       await openAdhkar(tester);
       await tester.tap(find.text('Dhikr reminders').last);
       await settle(tester);
       expect(h.prefs.getBool('dhikr_reminders_on'), isFalse);
       expect(h.reminders.dhikr.isOff, isTrue);
-      expect(h.reminders.scheduled, hasLength(7));
+      expect(h.reminders.scheduled, hasLength(6), reason: 'days 1, 2, 3, 5, 7 and 9 (D3)');
     });
 
     testWidgets('in Settings → Notifications too', (tester) async {
       await launch(tester);
       await openNotifications(tester);
-      await tester.scrollUntilVisible(find.text('Dhikr reminders').last, 200,
-          scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Dhikr reminders'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('DHIKR REMINDERS'), findsOneWidget, reason: 'its own group');
     });
 

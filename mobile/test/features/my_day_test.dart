@@ -9,6 +9,7 @@ import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/features/myday/my_day_screen.dart';
+import 'package:rafiq/features/myday/my_day_week.dart';
 import 'package:rafiq/features/myday/task_edit_screen.dart';
 import 'package:rafiq/features/prayer/prayer_screen.dart';
 import 'package:rafiq/services/reminders.dart';
@@ -40,6 +41,10 @@ void main() {
   );
 
   DayTasks stored() => PrefsReadingStore(h.prefs).dayTasks();
+
+  /// A task's title in today's list or the other days' (the week, above
+  /// them, has it too).
+  Finder listed(String title) => find.descendant(of: find.byType(ListView), matching: find.text(title)).last;
 
   Future<void> launch(WidgetTester tester, Map<String, Object> prefs) async {
     h = await Harness.create(prefs: {'taraweeh_intro_seen': true, ...prefs});
@@ -118,8 +123,10 @@ void main() {
     await openMyDay(tester);
     // Today: Isha + 15 and 21:30, by time; Friday's apart.
     expect(find.text('OTHER DAYS'), findsOneWidget);
-    expect(find.text('Friday sadaqa'), findsOneWidget);
-    expect(tester.getTopLeft(find.text('Read Al-Mulk')).dy, lessThan(tester.getTopLeft(find.text('Evening walk')).dy));
+    expect(find.descendant(of: find.byType(MyDayWeek), matching: find.text('Friday sadaqa')), findsOneWidget,
+        reason: 'planned last Friday: in the week too');
+    expect(listed('Friday sadaqa'), findsOneWidget);
+    expect(tester.getTopLeft(listed('Read Al-Mulk')).dy, lessThan(tester.getTopLeft(listed('Evening walk')).dy));
 
     await tester.tap(find.bySemanticsLabel('Read Al-Mulk').first);
     await tester.pumpAndSettle();
@@ -141,7 +148,7 @@ void main() {
       PrefsReadingStore.dayTasksKey: tasks([walk])
     });
     await openMyDay(tester);
-    await tester.tap(find.text('Evening walk'));
+    await tester.tap(listed('Evening walk'));
     await tester.pumpAndSettle();
     expect(find.text('Edit task'), findsOneWidget);
 
@@ -170,7 +177,7 @@ void main() {
       PrefsReadingStore.dayTasksKey: tasks([walk])
     });
     await openMyDay(tester);
-    await tester.tap(find.text('Evening walk'));
+    await tester.tap(listed('Evening walk'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Every day'));
     await tester.pumpAndSettle();
@@ -197,7 +204,7 @@ void main() {
       PrefsReadingStore.dayTasksKey: tasks([walk, mulk])
     });
     await openMyDay(tester);
-    await tester.tap(find.text('Evening walk'));
+    await tester.tap(listed('Evening walk'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Delete task'), 100, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Delete task'));
@@ -207,7 +214,7 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(stored().byId('w'), walk);
-    expect(find.text('Evening walk'), findsOneWidget);
+    expect(listed('Evening walk'), findsOneWidget);
   });
 
   testWidgets('a failed save is said, and the editor stays open with what was typed', (tester) async {

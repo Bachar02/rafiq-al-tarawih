@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/components/settings_group.dart';
 import '../../app/providers.dart';
+import '../../data/notify_inbox.dart' show NotifyAction;
 import '../../data/notify_log.dart';
 import '../../l10n/l10n.dart';
 import '../prayer/prayer_controller.dart' show formatClock;
@@ -79,9 +80,22 @@ class _NotifyLogScreenState extends ConsumerState<NotifyLogScreen> {
   }
 
   static String _outcome(AppLocalizations l, NotifyEntry e) {
-    if (e.followed == true) return l.notifyOutcomeFollowed;
-    if (e.openedAt != null) return l.notifyOutcomeOpened;
-    if (e.dismissed) return l.notifyOutcomeDismissed;
-    return e.resolved ? l.notifyOutcomeNone : l.notifyOutcomeWaiting;
+    // The button pressed, if any (PLAN.md §44, P2), in its own words.
+    final button = switch (e.action) {
+      NotifyAction.done => l.notifyActionDone,
+      NotifyAction.later => l.notifyActionLater,
+      NotifyAction.notToday => l.notifyActionNotToday,
+      _ => null,
+    };
+    final outcome = e.followed == true
+        ? l.notifyOutcomeFollowed
+        : e.openedAt != null
+            ? l.notifyOutcomeOpened
+            : e.dismissed
+                ? l.notifyOutcomeDismissed
+                : e.resolved
+                    ? l.notifyOutcomeNone
+                    : l.notifyOutcomeWaiting;
+    return button == null ? outcome : '$outcome · $button';
   }
 }

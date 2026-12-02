@@ -199,6 +199,17 @@ class DayTask {
   /// Tied to a prayer: needs the prayer times.
   bool get needsPlace => timing is PrayerTiming;
 
+  /// The day it was added, read from its id (`t` and the clock's
+  /// microseconds in base 36, as My Day makes them); null for any other id.
+  /// My Day's week shows nothing planned before it.
+  DateTime? get addedOn {
+    if (!RegExp(r'^t[0-9a-z]{8,14}$').hasMatch(id)) return null;
+    final micros = int.tryParse(id.substring(1), radix: 36);
+    if (micros == null) return null;
+    final at = DateTime.fromMicrosecondsSinceEpoch(micros);
+    return at.year < 2020 || at.year > 2200 ? null : dateOnly(at);
+  }
+
   /// When it comes on [day] (local time), from that day's [prayers] (null
   /// without a place), turned to the phone's clock by [wallClock]. Null when
   /// it does not come that day, or comes after a prayer and no times are

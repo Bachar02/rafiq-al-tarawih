@@ -3348,13 +3348,13 @@ abstract class AppLocalizations {
   /// No description provided for @noteRunTitle.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 day in a row} other{{count} days in a row}}'**
+  /// **'{count, plural, =1{1 day of reading} other{{count} days of reading}}'**
   String noteRunTitle(int count);
 
   /// No description provided for @noteRunBody.
   ///
   /// In en, this message translates to:
-  /// **'A page tonight keeps it going.'**
+  /// **'If you have a moment tonight, one page is enough.'**
   String get noteRunBody;
 
   /// No description provided for @noteBackTitle.
@@ -3384,7 +3384,7 @@ abstract class AppLocalizations {
   /// No description provided for @noteKahfDetail.
   ///
   /// In en, this message translates to:
-  /// **'A note on Friday morning, unless you have opened it already'**
+  /// **'Every Friday at 9:00, whatever else is sent'**
   String get noteKahfDetail;
 
   /// No description provided for @noteEncouragementSetting.
@@ -3396,13 +3396,13 @@ abstract class AppLocalizations {
   /// No description provided for @noteEncouragementDetail.
   ///
   /// In en, this message translates to:
-  /// **'When a run of days is at stake, or reading has stopped for a few days'**
+  /// **'Now and then about your days of reading, and a word to come back after a few days'**
   String get noteEncouragementDetail;
 
   /// No description provided for @notesLimit.
   ///
   /// In en, this message translates to:
-  /// **'Within the amount chosen above; never at night or near a prayer.'**
+  /// **'Al-Kahf comes every Friday; the others within the amount chosen above, never at night or near a prayer.'**
   String get notesLimit;
 
   /// No description provided for @hijriDate.
@@ -4020,7 +4020,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifyLevelMineDetail.
   ///
   /// In en, this message translates to:
-  /// **'The adhan, your tasks and the reminders you turned on. No notes from Rafiq.'**
+  /// **'The adhan, your tasks, Al-Kahf on Fridays and the reminders you turned on. No other notes from Rafiq.'**
   String get notifyLevelMineDetail;
 
   /// No description provided for @notifyLevelBalanced.
@@ -4172,6 +4172,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sounds, and each kind\'s channel, in Android\'s own settings'**
   String get phoneNotificationSettingsDetail;
+
+  /// A button on a task's notification (PLAN.md §44, P2): ticks the task.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get notifyActionDone;
+
+  /// A button on a task (half an hour) or on the reading reminder (an hour): the same notification again then.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get notifyActionLater;
+
+  /// A button on the reading reminder: nothing more about reading today. Gentle, no guilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get notifyActionNotToday;
+
+  /// My Day: the last seven days, one row of dots per task (PLAN.md §44, D12). No counts, no word for what was not done.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get myDayWeek;
+
+  /// What a screen reader says for a filled dot; day is the weekday's full name.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: done'**
+  String myDayWeekDone(String day);
+
+  /// An empty dot: the task was planned that day and not ticked. Neutral, never "missed".
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: planned'**
+  String myDayWeekPlanned(String day);
+
+  /// Under the week: what the dots mean.
+  ///
+  /// In en, this message translates to:
+  /// **'A filled dot: done. An empty one: planned.'**
+  String get myDayWeekLegend;
+
+  /// After the run (PLAN.md §44, D4): one day without reading in any seven keeps a run, and is said as rest, never as missed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{with 1 day of rest} other{with {count} days of rest}}'**
+  String readingRunRest(int count);
+
+  /// The reading reminder's last word, nine days after the app was last opened (D3); after it, nothing until the app is opened. No guilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Whenever you are ready'**
+  String get reminderLastTitle;
+
+  /// No description provided for @reminderLastBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept: {surah}, page {page}. Rafiq will not remind you again until you open it.'**
+  String reminderLastBody(String surah, int page);
+
+  /// Said when the app is opened after three days or more away (PLAN.md §44, P3). Warm, no mention of the gap.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back. Your place is kept: {surah}, page {page}.'**
+  String welcomeBack(String surah, int page);
+
+  /// No description provided for @welcomeBackContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get welcomeBackContinue;
+
+  /// Asked once in 60 days at most, when 'An ayah for you today' has not been opened for two weeks (D14). Either answer is fine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the daily ayah?'**
+  String get ayahAskTitle;
+
+  /// No description provided for @ayahAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It has not been opened for two weeks, and that is fine. Keep it if you like seeing it, or turn it off. You can change this later in Settings → Notifications.'**
+  String get ayahAskBody;
+
+  /// No description provided for @ayahAskKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get ayahAskKeep;
+
+  /// No description provided for @ayahAskOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it off'**
+  String get ayahAskOff;
+
+  /// No description provided for @ayahAskOffDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The daily ayah is off.'**
+  String get ayahAskOffDone;
+
+  /// Offered once, after about two weeks of reading (PLAN.md §44, P4, D8). Never switched on without asking.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind you at your usual time?'**
+  String get learnedOfferTitle;
+
+  /// No description provided for @learnedOfferClock.
+  ///
+  /// In en, this message translates to:
+  /// **'You often begin reading around {usual}. Rafiq could remind you a little before, at {time}, on days you haven’t read yet.'**
+  String learnedOfferClock(String usual, String time);
+
+  /// usual and time read like "40 min after Isha".
+  ///
+  /// In en, this message translates to:
+  /// **'You often begin reading {usual}. Rafiq could remind you {time} instead, on days you haven’t read yet.'**
+  String learnedOfferPrayer(String usual, String time);
+
+  /// No description provided for @learnedOfferYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this time'**
+  String get learnedOfferYes;
+
+  /// No description provided for @learnedOfferNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {time}'**
+  String learnedOfferNo(String time);
+
+  /// No description provided for @learnedSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Rafiq will remind you at your usual time.'**
+  String get learnedSet;
+
+  /// No description provided for @reminderLearnedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'At your usual time, {time}, on days you haven’t read yet'**
+  String reminderLearnedDetail(String time);
+
+  /// D13: what the reminders learned, visible, with Forget.
+  ///
+  /// In en, this message translates to:
+  /// **'What Rafiq has learned'**
+  String get learnedTitle;
+
+  /// No description provided for @learnedRowDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your usual reading time. Kept on this phone only'**
+  String get learnedRowDetail;
+
+  /// No description provided for @learnedIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Rafiq learns only from when you begin reading, on this phone. Nothing leaves it.'**
+  String get learnedIntro;
+
+  /// No description provided for @learnedReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reading time'**
+  String get learnedReading;
+
+  /// No description provided for @learnedNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough yet: Rafiq learns from about two weeks of reading.'**
+  String get learnedNotYet;
+
+  /// No description provided for @learnedUnsteady.
+  ///
+  /// In en, this message translates to:
+  /// **'No usual time: your reading times vary, and that is fine.'**
+  String get learnedUnsteady;
+
+  /// No description provided for @learnedHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually around {time}'**
+  String learnedHabit(String time);
+
+  /// No description provided for @learnedSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No reading session remembered} =1{From 1 reading session} other{From {count} reading sessions}}'**
+  String learnedSessions(int count);
+
+  /// No description provided for @learnedInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminder uses it'**
+  String get learnedInUse;
+
+  /// No description provided for @learnedRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is kept apart'**
+  String get learnedRamadan;
+
+  /// No description provided for @learnedRamadanCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Its evenings are not your usual ones: nothing learned from them} =1{1 session of Ramadan, not mixed with the others} other{{count} sessions of Ramadan, not mixed with the others}}'**
+  String learnedRamadanCount(int count);
+
+  /// No description provided for @learnedForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget what Rafiq has learned'**
+  String get learnedForget;
+
+  /// No description provided for @learnedForgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reading times and what became of each reminder are deleted. Your reading, tasks and settings are kept.'**
+  String get learnedForgetBody;
+
+  /// No description provided for @learnedForgetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get learnedForgetConfirm;
+
+  /// No description provided for @learnedForgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgotten. Rafiq starts learning again.'**
+  String get learnedForgotten;
+
+  /// Notification wording reading.kept (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'A few minutes with the Quran'**
+  String get wReadingKeptTitle;
+
+  /// Notification wording reading.kept (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept: {surah}, page {page}.'**
+  String wReadingKeptBody(String surah, int page);
+
+  /// Notification wording reading.few (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'A page or two'**
+  String get wReadingFewTitle;
+
+  /// Notification wording reading.few (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up at {surah}, page {page}. A few lines are a good start too.'**
+  String wReadingFewBody(String surah, int page);
+
+  /// Notification wording reading.evening (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the day ends'**
+  String get wReadingEveningTitle;
+
+  /// Notification wording reading.evening (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'One page is enough: {surah}, page {page}.'**
+  String wReadingEveningBody(String surah, int page);
+
+  /// Notification wording reading.morning (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'To begin the day'**
+  String get wReadingMorningTitle;
+
+  /// Notification wording reading.morning (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, page {page}, whenever you have a moment.'**
+  String wReadingMorningBody(String surah, int page);
+
+  /// Notification wording reading.khatm (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your khatm'**
+  String get wReadingKhatmTitle;
+
+  /// Notification wording reading.khatm (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{pages} today, from {surah}, page {page}.'**
+  String wReadingKhatmBody(String surah, String pages, int page);
+
+  /// Notification wording kahf.friday (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'It is Friday'**
+  String get wKahfFridayTitle;
+
+  /// Notification wording kahf.friday (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Surat Al-Kahf is one tap away.'**
+  String get wKahfFridayBody;
+
+  /// Notification wording ramadan.plan (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan in {days, plural, =1{1 day} other{{days} days}}'**
+  String wRamadanPlanTitle(int days);
+
+  /// Notification wording ramadan.plan (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'A good time to plan the month’s reading.'**
+  String get wRamadanPlanBody;
+
+  /// Notification wording ramadan.pace (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is coming'**
+  String get wRamadanPaceTitle;
+
+  /// Notification wording ramadan.pace (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a khatm for the month, at your own pace.'**
+  String get wRamadanPaceBody;
+
+  /// Notification wording lastTen.tonight (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'The last ten nights begin tonight'**
+  String get wLastTenTonightTitle;
+
+  /// Notification wording lastTen.tonight (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept for tonight’s reading.'**
+  String get wLastTenTonightBody;
+
+  /// Notification wording lastTen.here (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight: the last ten nights'**
+  String get wLastTenHereTitle;
+
+  /// Notification wording lastTen.here (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Rafiq is here whenever you want to read.'**
+  String get wLastTenHereBody;
+
+  /// Notification wording run.place (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day of reading} other{{count} days of reading}}'**
+  String wRunPlaceTitle(int count);
+
+  /// Notification wording run.place (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept: {surah}, page {page}.'**
+  String wRunPlaceBody(String surah, int page);
+
+  /// Notification wording run.with (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day with the Quran} other{{count} days with the Quran}}'**
+  String wRunWithTitle(int count);
+
+  /// Notification wording run.with (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'A page tonight, whenever suits you.'**
+  String get wRunWithBody;
+
+  /// Notification wording back.kept (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place is kept'**
+  String get wBackKeptTitle;
+
+  /// Notification wording back.kept (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, page {page}, whenever you are ready.'**
+  String wBackKeptBody(String surah, int page);
+
+  /// Notification wording back.pick (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off'**
+  String get wBackPickTitle;
+
+  /// Notification wording back.pick (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.
+  ///
+  /// In en, this message translates to:
+  /// **'{surah}, page {page}. One page is a fine start.'**
+  String wBackPickBody(String surah, int page);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -673,7 +673,11 @@ void main() {
       await launch(tester,
           prefs: {'theme_mode': 'dark', ...prayerPrefs(tunis), ...myDay()}, taraweeh: false, now: morning);
       await openPrayer(tester, 'More', 'My Day');
-      await tester.tap(find.text('Read two pages'));
+      // Today's row: the week above has the title too.
+      final row = find.descendant(of: find.byKey(ValueKey('task-b')), matching: find.text('Read two pages'));
+      await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+      await settle(tester);
+      await tester.tap(row);
       await settle(tester);
       await expectGolden(tester, 'my_day_edit');
     });

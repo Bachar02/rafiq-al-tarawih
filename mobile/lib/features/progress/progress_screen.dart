@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import '../../data/learned_time.dart' show LearnedReminder;
+import '../notifications/learned_screen.dart' show learnedReminderLabel;
 import '../../app/components/settings_group.dart';
 import '../../app/providers.dart';
 import '../../app/routes.dart';
@@ -18,8 +20,12 @@ String dayPagesLabel(BuildContext context, DateTime day, int pages) {
 }
 
 /// The run of days, or how to start one.
-String runLabel(AppLocalizations l, ReadingStats stats) =>
-    stats.currentRun > 0 ? l.readingRun(stats.currentRun) : l.readingRunNone;
+/// Rest days in it are said as such (PLAN.md §44, D4).
+String runLabel(AppLocalizations l, ReadingStats stats) => switch ((stats.currentRun, stats.currentRest)) {
+      (0, _) => l.readingRunNone,
+      (final run, 0) => l.readingRun(run),
+      (final run, final rest) => '${l.readingRun(run)} · ${l.readingRunRest(rest)}',
+    };
 
 /// The Reading screen: a year of days, the last week against the goal, the
 /// run and the totals, and the daily reminder. Consistency, not pressure:
@@ -298,21 +304,24 @@ class ReminderSettings extends ConsumerWidget {
     final l = context.l10n;
     final on = ref.watch(settingsProvider.select((s) => s.reminderOn));
     final minutes = ref.watch(settingsProvider.select((s) => s.reminderMinutes));
-    final time = formatMinutes(context, minutes);
+    final learned = LearnedReminder.parse(ref.watch(settingsProvider.select((s) => s.reminderLearned)));
+    // A learned time the user accepted (PLAN.md §44, P4) says so.
+    final time = learned == null ? formatMinutes(context, minutes) : learnedReminderLabel(context, learned);
     Future<void> toggle(bool value) => value ? turnOnReminder(context, ref) : turnOffReminder(ref);
     return RubricGroup(
       label: label ? l.dailyReminder : null,
       children: [
         RubricRow(
           label: l.dailyReminder,
-          detail: on ? l.dailyReminderDetail(time) : l.dailyReminderOff,
+          detail:
+              on ? (learned == null ? l.dailyReminderDetail(time) : l.reminderLearnedDetail(time)) : l.dailyReminderOff,
           onTap: () => toggle(!on),
           trailing: Switch(value: on, onChanged: toggle),
         ),
         if (on)
           RubricRow(
             label: l.reminderTime,
-            value: time,
+            value: learned == null ? time : formatMinutes(context, minutes),
             onTap: () => chooseReminderTime(context, ref),
           ),
       ],
