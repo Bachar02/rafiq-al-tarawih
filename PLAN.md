@@ -1728,3 +1728,14 @@ The owner asked for a reminder and notification system for the whole app with th
 - **To decide:** a long offset after a prayer ("158 min after Isha") reads oddly; the clock time may be better beyond about 90 minutes.
 
 **Tests:** 1120 pass; analyze and format clean; goldens in Docker 64 pass, none changed.
+
+### 44.9 The learned time long after a prayer: on the clock (2026-12-03)
+
+**The owner's decision (after §44.8):** beyond about 90 minutes after a prayer, the usual time is said and kept on the clock ("around 9:30 PM"), not as "158 min after Isha". The French "le verset du jour" stays as it is.
+
+**Built:**
+- **The rule** (`LearnedTime.maxAfterPrayer` = 90): a prayer habit is used only when the usual start is at most 90 minutes after the prayer (it was 3 hours); beyond, the clock habit is the one offered, if steady (spread under an hour), else there is no usual time. A prayer habit at 90 minutes is still said after the prayer (reminder 75 minutes after it).
+- **A time already accepted that way** (`prayer:<name>:<min>` whose reading begins more than 90 minutes after the prayer, i.e. a reminder more than 75 minutes after it): moved to the clock when the app is next shown (`settleLearnedReminder`, before the offer): the clock time it has today (prayer time + offset, rounded down to 5 minutes) when the place is known; else the usual time on the clock if one is learned; else kept until one of them is known (without a place the reminder is at the user's own time anyway). The reminder is then rescheduled. Shorter offsets are untouched. It is a setting, so a restored backup is settled the same way.
+- No new strings: the clock wordings already exist.
+
+**Tests:** 1129 pass (1120 before); analyze and format clean; goldens in Docker 64 pass, none changed. New: the rule (90 minutes still after the prayer; beyond, the clock even when the prayer is steadier; beyond with an unsteady clock, none; `tooLong` at 75/80; `onClock` rounding and past midnight), the app (offered on the clock; an accepted long offset moved to today's clock time with a place, to the usual time without one; a short offset, or nothing to go by, kept).
