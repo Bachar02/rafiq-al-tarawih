@@ -12,6 +12,7 @@ import '../data/adhkar.dart';
 import '../data/day_tasks.dart';
 import '../features/adhkar/adhkar_screen.dart';
 import '../features/duas/duas_screen.dart';
+import '../features/glance/glance_sync.dart' show glanceSyncProvider;
 import '../features/khatm/khatm_screen.dart';
 import '../features/listen/listen_screen.dart';
 import '../features/myday/my_day_screen.dart';
@@ -61,6 +62,8 @@ abstract final class AppRoutes {
     final container = ProviderScope.containerOf(context, listen: false);
     final notifications = container.read(notificationPlannerProvider);
     unawaited(notifications.taraweeh(on: true));
+    // Nor is the home-screen widget redrawn under the imam (PLAN.md §45).
+    final glance = container.read(glanceSyncProvider)..taraweeh(on: true);
     try {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -70,6 +73,7 @@ abstract final class AppRoutes {
       );
     } finally {
       unawaited(notifications.taraweeh(on: false));
+      glance.taraweeh(on: false);
     }
   }
 

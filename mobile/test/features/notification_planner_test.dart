@@ -109,6 +109,9 @@ void main() {
       expect(adhanDays * 5 + 1, lessThanOrEqualTo(AlarmBudget.shares[NotificationSourceId.adhan]!));
       expect(AlarmBudget.shares[NotificationSourceId.dhikr], 1);
       expect(AlarmBudget.shares[NotificationSourceId.ayah], 1, reason: 'one alarm at a time, like the dhikr');
+      // The home-screen widget's redraw (PLAN.md §45): one alarm, never more.
+      expect(AlarmBudget.shares[NotificationSourceId.glance], 1);
+      expect(AlarmBudget.total - AlarmBudget.unassigned, 277);
       expect(14 * 2, lessThanOrEqualTo(AlarmBudget.shares[NotificationSourceId.notes]!), reason: 'two notes a day');
       expect(AlarmBudget.shares[NotificationSourceId.notes], lessThanOrEqualTo(noteIdCount));
     });

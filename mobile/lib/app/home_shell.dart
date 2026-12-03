@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/notifications/gentle_prompts.dart';
 import '../features/notifications/learned_screen.dart' show maybeOfferLearnedTime;
 import '../features/bookmarks/bookmarks_screen.dart';
+import '../features/glance/glance_bridge.dart';
+import '../features/glance/glance_inputs.dart';
+import '../features/glance/glance_sync.dart';
 import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/more/more_screen.dart';
 import '../features/navigate/navigate_screen.dart';
@@ -70,10 +73,19 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     unawaited(ref.read(notificationPlannerProvider).sync(force: force));
   }
 
+  /// Hidden: the home-screen widget gets today as it now stands (PLAN.md §45).
+  void _hidden() {
+    _syncReminders();
+    unawaited(ref.read(glanceSyncProvider).push());
+  }
+
   /// On screen again, perhaps in another town: a place that came from the
   /// phone's location follows it (which schedules the adhans again).
   void _shown({bool force = false}) {
     _syncReminders(force: force);
+    // The widget, if one is placed, as the app now stands; after a restore
+    // from the restored data, at once.
+    unawaited(ref.read(glanceSyncProvider).push(force: force));
     ref.read(prayerSettingsProvider.notifier).followLocation();
     _welcomeBack();
     _askTaraweehKhatmSoon();
@@ -203,18 +215,44 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     }
   }
 
+  /// A tap on the home-screen widget (PLAN.md §45): its own way in, never
+  /// logged as a notification's (the wordings and the back-off learn only
+  /// from notifications). With Taraweeh mode open it only brings the app
+  /// forward. `glance:read`: the reader at the place to continue, as the
+  /// reading reminder; `glance:chart`: the Reading screen; `glance:prayer`:
+  /// the prayer times.
+  void _glanceTapped(String tapped) {
+    if (!mounted || ref.read(glanceSyncProvider).taraweehOpen) return;
+    switch (tapped) {
+      case glanceReadPayload:
+        Navigator.of(context).popUntil((route) => route.isFirst || route is PopupRoute);
+        ref.read(readerRequestsProvider.notifier).open(ref.read(resumeVerseProvider), mark: true);
+      case glanceChartPayload:
+        Navigator.of(context).popUntil((route) => route.settings.name != AppRoutes.readingName);
+        AppRoutes.reading(context);
+      case glancePrayerPayload:
+        Navigator.of(context).popUntil((route) => route.settings.name != AppRoutes.prayerName);
+        AppRoutes.prayer(context);
+    }
+  }
+
   Future<void> _listenForTaps() async {
     try {
       await ref.read(remindersProvider).onOpen(_opened);
     } catch (e, stack) {
       FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'reminders'));
     }
+    try {
+      await ref.read(glanceBridgeProvider).onTap(_glanceTapped);
+    } catch (e, stack) {
+      FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'home-screen widget'));
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onShow: _shown, onHide: _syncReminders, onResume: _takeActions);
+    _lifecycle = AppLifecycleListener(onShow: _shown, onHide: _hidden, onResume: _takeActions);
     // First, before any reading is counted: what was reached before this
     // version (or before a restored backup) is not celebrated.
     ref.read(celebrationsProvider).start();
@@ -228,6 +266,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     });
     // Pages left from last time: ask once the app is on screen.
     if (ref.read(readingSessionProvider).ask > 0) WidgetsBinding.instance.addPostFrameCallback((_) => _review());
+  }
+
+  /// The widget writes as the phone does: its language, 12 or 24 hours.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    ref.read(glanceSyncProvider).format = glanceFormatOf(context);
   }
 
   @override
@@ -253,6 +298,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   Widget build(BuildContext context) {
     ref.listen(readingSessionProvider.select((s) => s.ask), (_, __) => _review());
+    // What the home-screen widget shows changed: a new snapshot once it settles.
+    ref.listen(glanceInputsProvider, (_, __) => ref.read(glanceSyncProvider).soon());
     final l = context.l10n;
     final tab = ref.watch(homeTabProvider);
     final tabs = ref.read(homeTabProvider.notifier);
