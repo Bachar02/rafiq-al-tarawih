@@ -7,4 +7,19 @@
     <color name="rafiq_rubric">#B33E24</color>
     <!-- The app icon is drawn dark in both themes (handoff app-icon-dark.svg). -->
     <color name="rafiq_icon_ground">#100E0C</color>
+
+    <!-- The home-screen widget (PLAN.md §45): the same tokens as the app's
+         charts (lib/app/components/charts/chart_tokens.dart; a Dart test
+         compares the two). Levels are ink at rising strength over the
+         surface; level 0 is the hairline: a day without reading is an
+         empty cell, never a mark. -->
+    <color name="glance_surface">#F8F4EC</color>
+    <color name="glance_ink">#1C1915</color>
+    <color name="glance_ink_secondary">#655E53</color>
+    <color name="glance_hairline">#D9D0C0</color>
+    <color name="glance_level_0">#D9D0C0</color>
+    <color name="glance_level_1">#6B1C1915</color>
+    <color name="glance_level_2">#9E1C1915</color>
+    <color name="glance_level_3">#D11C1915</color>
+    <color name="glance_level_4">#FF1C1915</color>
 </resources>

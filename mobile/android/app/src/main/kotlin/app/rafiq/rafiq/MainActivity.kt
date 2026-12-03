@@ -5,6 +5,9 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import app.rafiq.rafiq.glance.GlanceClock
+import app.rafiq.rafiq.glance.GlanceStore
+import app.rafiq.rafiq.glance.GlanceWidgets
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -14,6 +17,12 @@ class MainActivity : FlutterActivity() {
 
     /** What a tapped dhikr notification opened, until Dart asks. */
     private var launchOpen: String? = null
+
+    /** The home-screen widget's channel (PLAN.md §45). */
+    private var glance: MethodChannel? = null
+
+    /** What a widget tap opened (`glance:chart`…), until Dart asks. Never a notification's. */
+    private var launchGlance: String? = null
 
     /** Waiting for the user to come back from the "Appear on top" setting. */
     private var onScreenResult: MethodChannel.Result? = null
@@ -27,6 +36,31 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(backupFiles)
         // The speech model from Google Play (the `play` build; nothing in `sideload`).
         ModelPackChannel.register(flutterEngine, this)
+        launchGlance = intent?.getStringExtra(GlanceWidgets.EXTRA_TAP)?.let { "glance:$it" }
+        glance = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/glance").apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    // A new snapshot: kept, drawn, and the next redraw set. Off the main thread:
+                    // drawing the charts takes a few milliseconds per widget.
+                    "update" -> {
+                        val json = call.arguments as? String
+                        val app = applicationContext
+                        Thread {
+                            if (json != null) GlanceStore.save(app, json)
+                            GlanceWidgets.drawAll(app)
+                            GlanceClock.arm(app)
+                            Handler(Looper.getMainLooper()).post { result.success(null) }
+                        }.start()
+                    }
+                    "placed" -> result.success(GlanceWidgets.placed(applicationContext))
+                    "takeLaunchTap" -> {
+                        result.success(launchGlance)
+                        launchGlance = null
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
         launchOpen = intent?.getStringExtra(DhikrNotification.EXTRA_OPEN)
         // The dhikr's notification tapped: it was seen, its card goes too.
         if (launchOpen == DHIKR_OPEN) DhikrCard.hide(applicationContext)
@@ -105,6 +139,11 @@ class MainActivity : FlutterActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // A widget tap: its own way in, never the notifications' "open".
+        intent.getStringExtra(GlanceWidgets.EXTRA_TAP)?.let {
+            glance?.invokeMethod("tap", "glance:$it")
+            return
+        }
         val open = intent.getStringExtra(DhikrNotification.EXTRA_OPEN) ?: return
         if (open == DHIKR_OPEN) DhikrCard.hide(applicationContext)
         channel?.invokeMethod("open", open)

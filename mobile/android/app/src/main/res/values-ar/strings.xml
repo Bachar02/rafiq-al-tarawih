@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glance_name">قراءتك</string>
+    <string name="glance_description">صفحات اليوم وأسبوعك ومواقيت الصلاة</string>
+    <string name="glance_open">افتح رفيق</string>
+</resources>

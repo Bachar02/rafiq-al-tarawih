@@ -43,6 +43,15 @@ android {
         main.java.srcDirs += 'src/main/kotlin'
         play.java.srcDirs += 'src/play/kotlin'
         sideload.java.srcDirs += 'src/sideload/kotlin'
+        test.java.srcDirs += 'src/test/kotlin'
+    }
+
+    // The widget's parser reads the JSON fixtures the Dart test writes
+    // (PLAN.md §45.1): a schema change breaks a test on both sides.
+    testOptions {
+        unitTests.all {
+            systemProperty 'glance.fixtures', file('../../test/golden/glance').absolutePath
+        }
     }
 
     // Where the speech model comes from (PLAN.md §43). `sideload` is the
@@ -93,4 +102,7 @@ dependencies {
     // Play Asset Delivery: the `play` build asks Play for the model's pack.
     // Not in the `sideload` build, which has no Google Play code at all.
     playImplementation 'com.google.android.play:asset-delivery:2.3.0'
+    // The widget's parser test (src/test/). Android's own org.json is a stub on the JVM.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The home-screen widget's kill switch (PLAN.md §45): false takes it out
+         of the widget picker (the receiver is disabled); nothing else changes. -->
+    <bool name="glance_enabled">true</bool>
+</resources>
