@@ -118,6 +118,19 @@ final class PrayerReminder extends LearnedReminder {
   @override
   String get stored => 'prayer:$prayer:$minutes';
 
+  /// Accepted before long offsets were said on the clock: the reading it
+  /// stands for begins more than [LearnedTime.maxAfterPrayer] after the
+  /// prayer ("140 min after Isha" reads oddly).
+  bool get tooLong => minutes + LearnedTime.lead.inMinutes > LearnedTime.maxAfterPrayer;
+
+  /// The same reminder on the clock, on the day [prayerAt] (local) is the
+  /// prayer's time: rounded down to five minutes.
+  ClockReminder onClock(DateTime prayerAt) {
+    final at = prayerAt.add(Duration(minutes: minutes));
+    final m = at.hour * 60 + at.minute;
+    return ClockReminder(m - m % 5);
+  }
+
   @override
   bool operator ==(Object other) => other is PrayerReminder && other.prayer == prayer && other.minutes == minutes;
 
@@ -141,6 +154,10 @@ abstract final class LearnedTime {
 
   /// A prayer habit needs this share of the days after the same prayer.
   static const prayerShare = 0.6;
+
+  /// A usual start later than this after the prayer (minutes) is said on
+  /// the clock instead: "9:40 PM", not "140 min after Isha".
+  static const maxAfterPrayer = 90;
 
   /// The prayers a time can follow (`Prayer.name`).
   static const prayers = {'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'};
@@ -184,8 +201,9 @@ abstract final class LearnedTime {
             if (s.prayer == top.key && s.afterPrayer != null) s.afterPrayer!
         ];
         final prayerHabit = PrayerHabit(top.key, _median(after), days: after.length, spread: _spread(after));
-        // Said as "N min after <prayer>": within what a task can say.
-        final sayable = prayerHabit.minutes <= PrayerTiming.maxMinutes;
+        // Said as "N min after <prayer>" only when close to it; later, the
+        // clock reads better.
+        final sayable = prayerHabit.minutes <= maxAfterPrayer;
         if (sayable && prayerHabit.spread < clockHabit.spread) best = prayerHabit;
       }
     }
