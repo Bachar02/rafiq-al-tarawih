@@ -1780,7 +1780,7 @@ GlanceSnapshot.build(...)  ── JSON schema v1 ──►  GlanceBridge (Method
 - Taps: payloads `glance:read` (resume place, as the reading reminder), `glance:chart` (Reading screen), `glance:prayer` (Prayer times). Handled in `HomeShell._opened` **before** the notify log: a widget tap is never logged as a notification tap (the wording picker and the back-off stay true). With Taraweeh mode open, a tap only brings the app forward.
 
 **Android (`mobile/android/app/src/main/`):**
-- `kotlin/app/rafiq/rafiq/glance/`: `RafiqGlance.kt` (provider: onUpdate, onAppWidgetOptionsChanged, onDisabled cancels the alarm), `GlanceSnapshot.kt` (parse; pick the entry for today's local date; next prayer by the current time), `GlanceRenderer.kt` (Canvas: ring, bars, grid, khatm bar into one bitmap per size; numbers only, no rules), `GlanceClock.kt` (**one non-waking inexact alarm** at the next boundary = min(next prayer, next midnight); re-armed on each update; re-armed at boot by the existing boot path).
+- `kotlin/app/rafiq/rafiq/glance/`: `RafiqGlance.kt` (provider: onUpdate, onAppWidgetOptionsChanged, onDisabled cancels the alarm), `GlanceSnapshot.kt` (parse; pick the entry for today's local date; next prayer by the current time), `GlanceRenderer.kt` (Canvas: ring, bars, grid, khatm bar into one bitmap per size; numbers only, no rules), `GlanceClock.kt` (**one non-waking alarm** with a 10-minute window, at the next boundary = min(next prayer, next midnight); re-armed on each update; re-armed at boot by the existing boot path).
 - `res/layout/glance_small.xml` (2×2: ring, "3 / 5", run), `glance_medium.xml` (4×2: ring, week bars, run, next prayer, "Continue · Al-Baqarah, p. 42"), `glance_large.xml` (4×3+: adds the grid, the khatm bar, the 5 prayer times with the next marked and the place, Taraweeh in Ramadan). Android 12+: responsive `RemoteViews(Map<SizeF, RemoteViews>)` and `previewLayout`; Android 7–11: size buckets from the options and `previewImage`.
 - `res/xml/rafiq_glance_info.xml`; colours in `values/` and `values-night/` (the same tokens as `chart_tokens.dart`); the widget's **name and description in the picker in `values/`, `values-fr/`, `values-ar/`** (the picker uses Android resources, not the ARB files).
 - **Kill switch:** `res/values/bools.xml` `glance_enabled`, used as the receiver's `android:enabled`: false removes the widget from the picker, nothing else changes.
@@ -1836,3 +1836,34 @@ The lead (the main conversation) owns the contract, integration, every build and
 
 **Not yet done:** the emulator pass of §45.3 day 3 (Docker must be quit), the arm64 APK for the A16, Android 7–11 preview image (on the cut line: the idle layout is the preview). The Android sub-agent's launch was refused by the session's permission check; the lead wrote the Android side.
 
+### 45.6 Results, day 2: the emulator pass (2026-12-03)
+
+**Where:** Android 16 (Pixel_XL_API_36, Pixel launcher, 12-hour clock, then the app in Arabic) for the full pass; Android 11 (Pixel_4_XL_API_30, 32-bit x86: an `android-arm` build through its ARM translation) for the size buckets. A sideload release build each time.
+
+| Check | Result |
+|---|---|
+| Picker | "Your reading · 4 × 2 · Today's pages, your week and the prayer times", the idle face as preview (Android 16); "Your reading 2 × 2" (Android 11) |
+| Small 2×2, medium 4×2, large 4×4 | As the mocks: the ring (or, with no goal, the count alone), the run, the week with today at the inline end, the next prayer, Continue; the large adds the title, the place, the 16 weeks, the khatm with its time line, the five prayers with the next one bold, "Set your place in Rafiq" without a place |
+| Dark (phone in dark mode, app closed) | Follows at once (the tinted masks and the launcher-resolved colours) |
+| Arabic | Right to left: title on the right and place on the left, the week from the right with today at the inline (left) end, the grid mirrored, the prayers from the right, "ص/م" times |
+| Sync | The first snapshot when the app shows; after a page is read the widget says "1 page today", the run and the grid follow; a khatm started appears at once |
+| Prayer turnover | Clock to 14:43:50: redrawn 4 min after Asr, Maghrib marked, the next alarm at Maghrib + 30 s |
+| Midnight | Clock to 23:59:40: at 00:03 Friday's entry (an empty ring, "Today · 21 pages", the week moved by a day, "29 days left", Fajr 5:44 marked) |
+| Past the last day | Clock to 11 Dec: the idle face "Open Rafiq · Continue · Al-Baqarah, p. 2", an alarm for the next midnight |
+| Reboot | A cold boot (the emulator crashes on `adb reboot`, its own fault): the alarm back at Asr + 30 s, the widget drawn as before |
+| Taps, warm | ring, bars, grid, title → Reading; Continue → the reader at the place; prayers → Prayer times |
+| Taps, cold (`am kill`) | idle → reader; chart → Reading; prayers → Prayer times (after the fix below) |
+| Taraweeh open | chart and prayer taps only bring the app forward; Taraweeh stays |
+| Kill switch | `glance_enabled` false: the placed widget is removed, the picker finds nothing for "Rafiq"; true again: back in the picker |
+| Android 11 | Small and large size buckets drawn correctly |
+
+**Fixed (found on the emulator):**
+1. **A cold tap was lost** (chart → the reader instead of Reading): when Android brings back a task whose process had ended, the widget's intent arrives through `onNewIntent` before Dart listens, and the tap went to no one. Until Dart has taken the launch tap, `MainActivity` now keeps a tap as the launch tap.
+2. **The redraw could be an hour late:** `AlarmManager.set()` is inexact with a 1-hour window on Android 16 (shown by `dumpsys alarm`), so "Next: Asr" could stay an hour after Asr and yesterday's ring until 1 a.m. Now `setWindow(RTC, boundary + 30 s, 10 min)`: still one alarm, never waking the phone, no exact-alarm permission.
+3. **12-hour times did not fit** the large widget's prayer columns ("5:43 AM12:09", Dhuhr's "PM" cut). The name and time cells now fill their column and shrink to fit (13 → 9 sp, 11 → 8 sp); the Flutter mock's time is in a `FittedBox` likewise (no pixel change at 24 hours).
+
+**Looked at and left as is:** with a khatm on a short 4×4 (292 × 384 dp on this launcher) the weeks grid is drawn smaller and centred, as the approved khatm mock does; showing fewer weeks would not widen it (the height limits the cells). A `force-stop` cancels the widget's taps until its next redraw (Android's rule, not a user's path; `am kill` is the test for "app closed"). The review sheet labels pending pages dated in the future (only after the clock is moved back) "Today", one header each: outside §45, noted for later.
+
+**Checks:** `dart format` clean, `flutter analyze` clean, 1188 tests pass, Kotlin `GlanceSnapshotTest` 7/7, goldens 72/72 in Docker.
+
+**Not yet done:** the arm64 APK for the A16 (C: had under 1 GB free after the goldens); the cut line (the Taraweeh bar on a device, preview images for Android 7–11).
