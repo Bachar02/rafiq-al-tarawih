@@ -1823,3 +1823,16 @@ The lead (the main conversation) owns the contract, integration, every build and
 **Not regressed (each checked by an existing test or the emulator):** the adhan, the planner and the alarm budget, reading review and counting, runs and milestones, Welcome back, the learned time, backup/restore, Taraweeh mode and its khatm question, "Back to bookmarks/notes".
 
 **Also noted for the release prep:** the manifest does not set `android:allowBackup`, so Android's automatic Google Drive backup is on by default and includes the app's data: decide it consciously for Data safety.
+
+### 45.5 Results, day 1 (2026-12-03)
+
+**Approved by the owner from the goldens** (`test/golden/screens/glance_*.png`, `more_today.png`, `ar_more_today.png`, `bookmarks.png`, `reader_goal_small_phone.png`): the look as rendered, the reader bar's "Today" as its own button at the end of the second line. Levels stay ink at rising strength (cinnabar is the imam's position only); the next prayer is ink and bold; the Arabic fraction is `6/5` without spaces (left to right like the reader bar, no direction marks).
+
+**Committed:** 0cafc20 (the charts to More, the foundation: tokens, primitives, snapshot v1, inputs provider, mocks, fixtures, strings), c9b1736 (the Android widget: parser, renderer as alpha masks tinted by the layouts so dark mode follows the phone, three sizes, idle face, taps, one non-waking alarm, kill switch, picker strings fr/ar, Kotlin test, colours drift test), 5085a0e (bridge, sync, taps apart from the notify log, `glance: 1` in the alarm budget: 277 of 400 assigned).
+
+**Checks:** `dart format` clean, `flutter analyze` clean; 1187 tests pass (+58), 69 goldens skipped on Windows, one timing test (`ondevice_engine_test`: a slow phone falls behind) failed under the full load and passes alone; Kotlin `GlanceSnapshotTest` 7/7; goldens 72/72 in Docker.
+
+**Decisions taken while building:** the widget picks no rule; after the last prayer the medium widget says tomorrow's Fajr and the large row marks none; the meters fill from the inline start (right in Arabic); a provider nobody watches is paused in Riverpod 3, so the app's frame tells `GlanceSync` of changes; the snapshot is sent on show and hide too (not only on change), as of that moment.
+
+**Not yet done:** the emulator pass of §45.3 day 3 (Docker must be quit), the arm64 APK for the A16, Android 7–11 preview image (on the cut line: the idle layout is the preview). The Android sub-agent's launch was refused by the session's permission check; the lead wrote the Android side.
+
