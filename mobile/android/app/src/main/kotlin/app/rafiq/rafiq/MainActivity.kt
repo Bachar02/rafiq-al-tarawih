@@ -24,6 +24,9 @@ class MainActivity : FlutterActivity() {
     /** What a widget tap opened (`glance:chart`…), until Dart asks. Never a notification's. */
     private var launchGlance: String? = null
 
+    /** Dart listens for widget taps (it took the launch tap); before that, a tap waits as the launch tap. */
+    private var glanceListening = false
+
     /** Waiting for the user to come back from the "Appear on top" setting. */
     private var onScreenResult: MethodChannel.Result? = null
 
@@ -56,6 +59,7 @@ class MainActivity : FlutterActivity() {
                     "takeLaunchTap" -> {
                         result.success(launchGlance)
                         launchGlance = null
+                        glanceListening = true
                     }
                     else -> result.notImplemented()
                 }
@@ -141,7 +145,9 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         // A widget tap: its own way in, never the notifications' "open".
         intent.getStringExtra(GlanceWidgets.EXTRA_TAP)?.let {
-            glance?.invokeMethod("tap", "glance:$it")
+            // The app was starting (a task brought back after its process
+            // ended): Dart is not listening yet, so the tap waits for it.
+            if (glanceListening) glance?.invokeMethod("tap", "glance:$it") else launchGlance = "glance:$it"
             return
         }
         val open = intent.getStringExtra(DhikrNotification.EXTRA_OPEN) ?: return
