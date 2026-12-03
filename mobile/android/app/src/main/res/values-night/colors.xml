@@ -4,4 +4,15 @@
     <color name="rafiq_ground">#100E0C</color>
     <color name="rafiq_ink">#E8E1D2</color>
     <color name="rafiq_rubric">#D9603F</color>
+
+    <!-- The home-screen widget, night (see values/colors.xml). -->
+    <color name="glance_surface">#17140F</color>
+    <color name="glance_ink">#E8E1D2</color>
+    <color name="glance_ink_secondary">#9C9384</color>
+    <color name="glance_hairline">#2C2721</color>
+    <color name="glance_level_0">#2C2721</color>
+    <color name="glance_level_1">#6BE8E1D2</color>
+    <color name="glance_level_2">#9EE8E1D2</color>
+    <color name="glance_level_3">#D1E8E1D2</color>
+    <color name="glance_level_4">#FFE8E1D2</color>
 </resources>

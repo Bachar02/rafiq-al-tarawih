@@ -244,7 +244,8 @@ void main() {
 
     testWidgets('scrolling fast through pages counts nothing; staying on a page does', (tester) async {
       final container = await launch(tester, prefs: {'daily_goal_pages': 20});
-      expect(find.text('Juz 1 · Page 1 · Today 0/20'), findsOneWidget);
+      expect(find.text('Juz 1 · Page 1'), findsOneWidget);
+      expect(find.text('Today 0/20'), findsOneWidget);
       for (var i = 0; i < 8; i++) {
         await tester.fling(find.byType(QuranView), const Offset(0, -1500), 4000);
         await tester.pumpAndSettle();

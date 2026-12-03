@@ -88,6 +88,26 @@ void main() {
       expect(LearnedTime.of(times, now), isA<ClockHabit>());
     });
 
+    test('up to 90 min after it: still said after the prayer', () {
+      final times = daily(20, (d) => 18 * 60 + 40 + (d * 7) % 120, prayer: 'isha', after: (_) => 90);
+      final habit = LearnedTime.of(times, now) as PrayerHabit;
+      expect((habit.prayer, habit.minutes), ('isha', 90));
+      expect(habit.reminder, const PrayerReminder('isha', 75));
+    });
+
+    test('more than 90 min after it: on the clock, even if the prayer is steadier (§44.9)', () {
+      // 140 min after Isha every day; the clock moves by up to 40 min.
+      final times = daily(20, (d) => 21 * 60 + 20 + (d * 7) % 40, prayer: 'isha', after: (_) => 140);
+      final habit = LearnedTime.of(times, now);
+      expect(habit, isA<ClockHabit>());
+      expect(habit!.reminder, isA<ClockReminder>());
+    });
+
+    test('more than 90 min after it and the clock unsteady: no usual time', () {
+      final times = daily(20, (d) => 18 * 60 + (d * 53) % 300, prayer: 'isha', after: (_) => 140);
+      expect(LearnedTime.of(times, now), isNull);
+    });
+
     test('more than three hours after it is not said that way', () {
       final times = daily(20, (d) => 18 * 60 + (d * 7) % 120, prayer: 'dhuhr', after: (_) => 200);
       expect(LearnedTime.of(times, now), isNot(isA<PrayerHabit>()));
@@ -111,6 +131,20 @@ void main() {
       ]) {
         expect(LearnedReminder.parse(r.stored), r);
       }
+    });
+
+    test('after a prayer, too long to say that way: 75 min is the last kept', () {
+      expect(const PrayerReminder('isha', 75).tooLong, isFalse);
+      expect(const PrayerReminder('isha', 80).tooLong, isTrue);
+      expect(const PrayerReminder('isha', 125).tooLong, isTrue);
+      expect(const PrayerReminder('fajr', -10).tooLong, isFalse);
+    });
+
+    test('moved to the clock: the prayer time plus the offset, rounded down to five minutes', () {
+      expect(
+          const PrayerReminder('isha', 125).onClock(DateTime(2026, 11, 4, 18, 37)), const ClockReminder(20 * 60 + 40));
+      expect(const PrayerReminder('isha', 125).onClock(DateTime(2026, 11, 4, 22, 50)), const ClockReminder(55),
+          reason: 'past midnight: the clock time it falls at');
     });
 
     test('anything else: none', () {

@@ -746,5 +746,12 @@
   "wBackKeptTitle": "Votre page vous attend",
   "wBackKeptBody": "{surah}, page {page}, quand vous le souhaitez.",
   "wBackPickTitle": "Reprenez où vous en étiez",
-  "wBackPickBody": "{surah}, page {page}. Une page, c’est un bon début."
+  "wBackPickBody": "{surah}, page {page}. Une page, c’est un bon début.",
+  "glanceToday": "Aujourd’hui",
+  "glancePagesToday": "{count, plural, one{page aujourd’hui} other{pages aujourd’hui}}",
+  "glanceFraction": "{read} / {total}",
+  "glanceContinue": "Continuer · {surah}, p. {page}",
+  "glanceOpen": "Ouvrir Rafiq",
+  "glanceSetPlace": "Choisissez votre lieu dans Rafiq",
+  "glanceTaraweeh": "Tarawih · juz {juz} sur 30"
 }

@@ -1728,3 +1728,111 @@ The owner asked for a reminder and notification system for the whole app with th
 - **To decide:** a long offset after a prayer ("158 min after Isha") reads oddly; the clock time may be better beyond about 90 minutes.
 
 **Tests:** 1120 pass; analyze and format clean; goldens in Docker 64 pass, none changed.
+
+### 44.9 The learned time long after a prayer: on the clock (2026-12-03)
+
+**The owner's decision (after §44.8):** beyond about 90 minutes after a prayer, the usual time is said and kept on the clock ("around 9:30 PM"), not as "158 min after Isha". The French "le verset du jour" stays as it is.
+
+**Built:**
+- **The rule** (`LearnedTime.maxAfterPrayer` = 90): a prayer habit is used only when the usual start is at most 90 minutes after the prayer (it was 3 hours); beyond, the clock habit is the one offered, if steady (spread under an hour), else there is no usual time. A prayer habit at 90 minutes is still said after the prayer (reminder 75 minutes after it).
+- **A time already accepted that way** (`prayer:<name>:<min>` whose reading begins more than 90 minutes after the prayer, i.e. a reminder more than 75 minutes after it): moved to the clock when the app is next shown (`settleLearnedReminder`, before the offer): the clock time it has today (prayer time + offset, rounded down to 5 minutes) when the place is known; else the usual time on the clock if one is learned; else kept until one of them is known (without a place the reminder is at the user's own time anyway). The reminder is then rescheduled. Shorter offsets are untouched. It is a setting, so a restored backup is settled the same way.
+- No new strings: the clock wordings already exist.
+
+**Tests:** 1129 pass (1120 before); analyze and format clean; goldens in Docker 64 pass, none changed. New: the rule (90 minutes still after the prayer; beyond, the clock even when the prayer is steadier; beyond with an unsteady clock, none; `tooLong` at 75/80; `onClock` rounding and past midnight), the app (offered on the clock; an accepted long offset moved to today's clock time with a place, to the usual time without one; a short offset, or nothing to go by, kept).
+
+## 45. Your reading at a glance: the charts moved, a home-screen widget (planned 2026-12-03)
+
+**Goal:** a reason to come back every day that the user sees without opening a notification: the reading charts where they are found (top of More, the reader bar's "Today"), and a home-screen widget with today's ring, the week, the weeks grid, the khatm, the day's prayer times and, in Ramadan, Taraweeh. Gentle as always: no flames, no red, no loss; nothing is counted from the widget.
+
+**The owner's decisions (2026-12-03):**
+1. The charts go to the **top of More**; tapping "Today 2/5" in the reader bar opens the Reading screen (option A).
+2. Bookmarks keeps **Continue reading** and **Where Taraweeh ended** (saved places), the bookmarks and the notes; the **khatm moves into More's "Khatm planner" row** (its detail becomes today's progress · the time line).
+3. **All three widget sizes at once**, with the **day's prayer times and the place** when a place is known.
+4. Ship it in the Ramadan RC **behind a kill switch** if the A16 check passes (the recommendation).
+5. **In Ramadan, Taraweeh progress** (juz reached) on the large widget.
+6. Delivery in **3 days**. Commits as the owner (Bachar02) only, **no AI trace anywhere**.
+
+### 45.1 Architecture
+
+**One rule above the others: every decision is made in Dart; Android only draws.** The run with rest days, pending pages, khatm targets, Ramadan apart, prayer times (the adhan's own function) live in Dart and are tested there. The widget receives a snapshot and never computes a rule, so the app and the widget can never disagree.
+
+```
+ReadingStats / settings / khatm / resume place / prayer timetable / Taraweeh ledger / day context
+        │  (pure)
+        ▼
+GlanceSnapshot.build(...)  ── JSON schema v1 ──►  GlanceBridge (MethodChannel app.rafiq.rafiq/glance)
+        ▲                                                │
+ GlanceSync (listens, debounces,                         ▼
+ skips during Taraweeh mode,               RafiqGlance.kt (AppWidgetProvider): picks today's entry,
+ only when a widget is placed,             GlanceRenderer.kt draws ring/bars/grid into a bitmap,
+ writes only on change)                    RemoteViews for small/medium/large, one boundary alarm
+```
+
+**Dart (`mobile/lib/`):**
+- `app/components/charts/`: the visual foundation, shared by the app and (as a spec) the widget:
+  - `chart_tokens.dart`: the level thresholds (none, 1–4, 5–9, 10–19, 20+: moved from the grid, one source), the level colours light/dark, the ring stroke, radii, spacing.
+  - `progress_ring.dart` (today against the target; animated fill, 300 ms; complete = closed ring + check, no confetti), `week_bars.dart` (extracted from the Reading screen's `_WeekBars`), `reading_grid.dart` (moved from `features/progress/`), `khatm_bar.dart`.
+- `features/progress/today_card.dart`: the new card at the top of More: ring + run + week bars + khatm bar; tap → the Reading screen. It replaces `ReadingCard` (removed from Bookmarks). Same composition as the medium widget: one visual language.
+- `features/glance/`:
+  - `glance_snapshot.dart`: pure, versioned (`v: 1`): `made`, `locale`, `dir` (ltr/rtl), `place` (name or null), and `days`: today and the **next 7 days as if nothing more is read**, each with `date`, `ring {read, target}` (target 0 = no goal: pages only), `run` text, `bars` (7 levels + labels), `grid` (16 weeks of levels), `khatm {read, total}` or null, `taraweeh {juz, of: 30}` only on Ramadan days, `prayers` (5 × `{name, at}` epoch ms, from `prayerTimetable`) or null, every text already in the app's language, and the spoken description. Past the last day the widget shows a neutral "Open Rafiq · your place".
+  - `glance_bridge.dart`: interface + MethodChannel implementation (`update(json)`, `placed() → bool`) + a fake for tests.
+  - `glance_sync.dart`: a provider listening to the inputs; writes on app hide, after pages are counted, on goal/khatm/place/language change and after a restore; debounced; skipped while Taraweeh mode is open; skipped when no widget is placed; skipped when the JSON is unchanged.
+- Taps: payloads `glance:read` (resume place, as the reading reminder), `glance:chart` (Reading screen), `glance:prayer` (Prayer times). Handled in `HomeShell._opened` **before** the notify log: a widget tap is never logged as a notification tap (the wording picker and the back-off stay true). With Taraweeh mode open, a tap only brings the app forward.
+
+**Android (`mobile/android/app/src/main/`):**
+- `kotlin/app/rafiq/rafiq/glance/`: `RafiqGlance.kt` (provider: onUpdate, onAppWidgetOptionsChanged, onDisabled cancels the alarm), `GlanceSnapshot.kt` (parse; pick the entry for today's local date; next prayer by the current time), `GlanceRenderer.kt` (Canvas: ring, bars, grid, khatm bar into one bitmap per size; numbers only, no rules), `GlanceClock.kt` (**one non-waking inexact alarm** at the next boundary = min(next prayer, next midnight); re-armed on each update; re-armed at boot by the existing boot path).
+- `res/layout/glance_small.xml` (2×2: ring, "3 / 5", run), `glance_medium.xml` (4×2: ring, week bars, run, next prayer, "Continue · Al-Baqarah, p. 42"), `glance_large.xml` (4×3+: adds the grid, the khatm bar, the 5 prayer times with the next marked and the place, Taraweeh in Ramadan). Android 12+: responsive `RemoteViews(Map<SizeF, RemoteViews>)` and `previewLayout`; Android 7–11: size buckets from the options and `previewImage`.
+- `res/xml/rafiq_glance_info.xml`; colours in `values/` and `values-night/` (the same tokens as `chart_tokens.dart`); the widget's **name and description in the picker in `values/`, `values-fr/`, `values-ar/`** (the picker uses Android resources, not the ARB files).
+- **Kill switch:** `res/values/bools.xml` `glance_enabled`, used as the receiver's `android:enabled`: false removes the widget from the picker, nothing else changes.
+- Manifest: the receiver (exported for `APPWIDGET_UPDATE` only), no new permission.
+
+**Drift guards (tests):** a Dart test reads `values/colors.xml` and `values-night/colors.xml` and compares them with `chart_tokens.dart`; JSON fixtures written by the Dart builder (`test/golden/glance/*.json`) are read by a Kotlin JVM unit test (`src/test/`, `GlanceSnapshotTest`: parse, entry for a date, next prayer, past the last day), so schema changes break a test on both sides.
+
+**Budget and rules:** `AlarmBudget.shares` gains `glance: 1` (277 of 400, 124 left); the adhan, its alarms and channels are untouched (the widget only shows times computed by the same function); no sound, no notification; nothing during Taraweeh; no ayah or dua text in the widget; the snapshot is derived (own native prefs file `rafiq_glance`, not in the user's backup, rebuilt after a restore); every string in en/fr/ar.
+
+### 45.2 The look (the foundation the owner asked for)
+
+- Calm, the app's Rubric palette; the accent's 5 levels for days; never red, never a cross for a missed day (an empty cell).
+- **Today's ring** is the hero: thick rounded stroke, "3 / 5" large in the middle, "pages today" under it; with no goal: "3 pages today" and no ring track; at zero: an empty ring and "Today" (neutral).
+- **The week:** 7 bars, today on the inline end, the goal as a faint line; the run under it ("7 days in a row · with 1 day of rest", the app's own words).
+- **The weeks grid:** 16 weeks (large widget) / 53 (Reading screen), same cells, same levels.
+- **Khatm bar:** "312 / 604", the time line under it.
+- **Prayer row:** five names and times, the next one in the accent; the place in small text; without a place: "Set your place in Rafiq" (tap → Prayer times).
+- **Ramadan:** "Taraweeh · juz 12 of 30" bar on the large widget.
+- First, the look is fixed **in Flutter** (TodayCard and three widget mocks at the widget sizes, light/dark/Arabic, as goldens) for the owner's approval; the native renderer then reproduces the approved mocks.
+
+### 45.3 Work split (3 days)
+
+The lead (the main conversation) owns the contract, integration, every build and test run, PLAN.md and **all commits** (as Bachar02, no attribution). Sub-agents write code only; they do not commit, push, run `flutter build`, or start the emulator. One build/test at a time (a `flutter test` during a release build breaks the plugin registrant). C: has ~13 GB free: check before every build.
+
+| Day | Lead | Sub-agent A (Dart UI) | Sub-agent B (Android) |
+|---|---|---|---|
+| 1 a.m. | Schema v1 + fixtures + `chart_tokens.dart`; `glance_snapshot.dart` with its tests | Chart primitives, TodayCard, the move (More top, khatm row, reader bar tap, Bookmarks trimmed), tests updated | Native skeleton against the fixtures: provider, parser, Kotlin unit test, layouts, kill switch |
+| 1 p.m. | **Owner checkpoint:** golden PNGs of TodayCard + widget mocks (light/dark/ar). Commit the move and the foundation | Widget mocks as goldens | Renderer (ring, bars, grid, khatm) from tokens |
+| 2 | Bridge + sync + taps (`glance:*`), alarm share, restore, Taraweeh guard; tests; integrate B | Accessibility (200% text, both themes), Arabic layout | Prayer row, Taraweeh bar, boundary alarm, responsive sizes, previews, picker strings fr/ar |
+| 3 | Emulator (owner quits Docker): add each size, light/dark/Arabic, midnight and prayer turnover (`cmd alarm set-time`), reboot, taps cold/warm, Taraweeh open, kill switch; goldens in Docker; PLAN.md §45 results; arm64 APK for the A16 | Fixes from the emulator | Fixes from the emulator |
+
+**Cut line if late (in this order):** the Taraweeh bar, the large widget's grid polish, Android 7–11 preview images. The kill switch lets the RC ship without the widget; the move to More ships regardless.
+
+### 45.4 Checks before each commit
+
+`dart format -l 120 --output=none --set-exit-if-changed lib test`, `flutter analyze`, all tests (1129 before this section), the Kotlin unit test (`gradlew testPlayDebugUnitTest`), goldens in Docker (`mobile/tool/goldens.sh check`, then `update` only for the screens this section changes: `bookmarks.png`, `more.png`, `reading_card.png`, the Reading screen if extracted bars change pixels, plus the new ones).
+
+**Tests to add:** snapshot (rest day, no goal, khatm target, Ramadan with Taraweeh, no place, the days ahead, past the last day, Arabic/RTL, unchanged JSON not rewritten); sync (only with a widget placed, not during Taraweeh, after a restore, debounced); taps (not logged in the notify log; each opens its place; Taraweeh open); the move (card in More, khatm row detail, reader bar opens Reading, Bookmarks without the card and khatm, Continue reading and Where Taraweeh ended still there); tokens ↔ colors.xml; Kotlin parser; accessibility of TodayCard (both themes, 200%).
+
+**Not regressed (each checked by an existing test or the emulator):** the adhan, the planner and the alarm budget, reading review and counting, runs and milestones, Welcome back, the learned time, backup/restore, Taraweeh mode and its khatm question, "Back to bookmarks/notes".
+
+**Also noted for the release prep:** the manifest does not set `android:allowBackup`, so Android's automatic Google Drive backup is on by default and includes the app's data: decide it consciously for Data safety.
+
+### 45.5 Results, day 1 (2026-12-03)
+
+**Approved by the owner from the goldens** (`test/golden/screens/glance_*.png`, `more_today.png`, `ar_more_today.png`, `bookmarks.png`, `reader_goal_small_phone.png`): the look as rendered, the reader bar's "Today" as its own button at the end of the second line. Levels stay ink at rising strength (cinnabar is the imam's position only); the next prayer is ink and bold; the Arabic fraction is `6/5` without spaces (left to right like the reader bar, no direction marks).
+
+**Committed:** 0cafc20 (the charts to More, the foundation: tokens, primitives, snapshot v1, inputs provider, mocks, fixtures, strings), c9b1736 (the Android widget: parser, renderer as alpha masks tinted by the layouts so dark mode follows the phone, three sizes, idle face, taps, one non-waking alarm, kill switch, picker strings fr/ar, Kotlin test, colours drift test), 5085a0e (bridge, sync, taps apart from the notify log, `glance: 1` in the alarm budget: 277 of 400 assigned).
+
+**Checks:** `dart format` clean, `flutter analyze` clean; 1187 tests pass (+58), 69 goldens skipped on Windows, one timing test (`ondevice_engine_test`: a slow phone falls behind) failed under the full load and passes alone; Kotlin `GlanceSnapshotTest` 7/7; goldens 72/72 in Docker.
+
+**Decisions taken while building:** the widget picks no rule; after the last prayer the medium widget says tomorrow's Fajr and the large row marks none; the meters fill from the inline start (right in Arabic); a provider nobody watches is paused in Riverpod 3, so the app's frame tells `GlanceSync` of changes; the snapshot is sent on show and hide too (not only on change), as of that moment.
+
+**Not yet done:** the emulator pass of §45.3 day 3 (Docker must be quit), the arm64 APK for the A16, Android 7–11 preview image (on the cut line: the idle layout is the preview). The Android sub-agent's launch was refused by the session's permission check; the lead wrote the Android side.
+

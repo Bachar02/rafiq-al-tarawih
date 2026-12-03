@@ -24,6 +24,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.rafiq.rafiq.glance.GlanceClock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
@@ -408,6 +409,8 @@ class DhikrReceiver : BroadcastReceiver() {
             "com.htc.intent.action.QUICKBOOT_POWERON" -> {
                 DhikrSchedule.restore(app)
                 AyahSchedule.restore(app)
+                // The home-screen widget's one redraw alarm (PLAN.md §45).
+                GlanceClock.rearm(app)
             }
         }
     }

@@ -5,22 +5,18 @@ import '../../app/components/place_tile.dart';
 import '../../app/components/quran_text.dart' show noteIcon;
 import '../../app/navigation.dart';
 import '../../app/providers.dart';
-import '../../app/routes.dart';
 import '../../app/theme.dart';
-import '../../data/khatm.dart';
 import '../../data/note.dart';
 import '../../data/reading_store.dart';
 import '../../l10n/l10n.dart';
-import '../khatm/khatm_screen.dart';
 import '../notes/note_sheet.dart';
-import '../progress/progress_screen.dart';
-import '../reader/reading_session.dart';
 
 /// Every saved place, in two views.
 ///
-/// **Bookmarks:** the reading chart, the khatm in progress, where the user stopped reading,
-/// where Taraweeh ended, then the bookmarks (newest first, or in Quran
-/// order). **Notes:** the user's notes, newest edit first.
+/// **Bookmarks:** where the user stopped reading, where Taraweeh ended, then
+/// the bookmarks (newest first, or in Quran order). **Notes:** the user's
+/// notes, newest edit first. The reading chart and the khatm are at the top
+/// of More (PLAN.md §45).
 ///
 /// Tap to read there; swipe (or the remove button) to delete, with Undo. A
 /// removal that cannot be saved does not disappear. The tab opens on the
@@ -104,8 +100,6 @@ class _BookmarksList extends ConsumerWidget {
     final bookmarks = [...ref.watch(bookmarksProvider)];
     if (quranOrder) bookmarks.sort((a, b) => a.verseId.compareTo(b.verseId));
     final now = ref.read(clockProvider)();
-    final plan = ref.watch(khatmProvider.select((b) => b.active));
-    final pending = ref.watch(readingSessionProvider.select((s) => s.pending));
 
     void open(int verseId, {bool mark = true}) => ref
         .read(readerRequestsProvider.notifier)
@@ -133,21 +127,6 @@ class _BookmarksList extends ConsumerWidget {
       key: const PageStorageKey('bookmarks'),
       padding: const EdgeInsets.only(bottom: RubricSpace.s6),
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(RubricSpace.gutter, RubricSpace.s3, RubricSpace.gutter, 0),
-          child: ReadingCard(),
-        ),
-        if (plan != null) ...[
-          _Section(l.khatmSection),
-          PlaceTile(
-            leading: Icon(Icons.flag_outlined, color: c.inkSecondary),
-            title: l.khatmCard(plan.read),
-            subtitle: '${l.todayProgress(planPagesReadOn(plan, pending, now), plan.todayTarget(dateOnly(now)))} · '
-                '${khatmTimeLine(l, plan, dateOnly(now))}',
-            trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
-            onTap: () => AppRoutes.khatm(context),
-          ),
-        ],
         _Section(l.continueReading),
         PlaceTile(
           leading: Icon(Icons.menu_book_outlined, color: c.inkSecondary),

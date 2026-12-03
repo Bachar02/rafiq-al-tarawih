@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PLAN.md §45: drawn by glance/RafiqGlance.kt from the app's snapshot. The charts are alpha
+     masks tinted here by the glance_* colours, so they follow the phone's dark mode at once. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/glance_background"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="16dp">
+        <TextView
+            android:id="@+id/idle_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/glance_ink"
+            android:textSize="15sp"
+            android:gravity="center"
+            android:text="@string/glance_open" />
+        <TextView
+            android:id="@+id/idle_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/glance_ink_secondary"
+            android:textSize="12sp"
+            android:layout_marginTop="4dp"
+            android:gravity="center" />
+</LinearLayout>

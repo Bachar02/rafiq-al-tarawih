@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The home-screen widget in the widget picker (PLAN.md §45). The picker
+         reads Android's resources, not the app's ARB files: keep the three
+         languages in step with values-fr/ and values-ar/. -->
+    <string name="glance_name">Your reading</string>
+    <string name="glance_description">Today\'s pages, your week and the prayer times</string>
+    <!-- On the widget before the app has given it anything to show. -->
+    <string name="glance_open">Open Rafiq</string>
+</resources>

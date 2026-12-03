@@ -8,7 +8,8 @@ import 'package:rafiq/app/components/settings_group.dart';
 import 'package:rafiq/app/providers.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/features/progress/progress_screen.dart';
-import 'package:rafiq/features/progress/reading_grid.dart';
+import 'package:rafiq/features/progress/today_card.dart';
+import 'package:rafiq/app/components/charts/reading_grid.dart';
 
 import '../support/app_nav.dart';
 import '../support/fakes.dart';
@@ -35,24 +36,26 @@ void main() {
     await settle(tester);
   }
 
+  /// More → the TodayCard (PLAN.md §45).
   Future<void> openReading(WidgetTester tester) async {
-    await tapNav(tester, 'Bookmarks');
-    await tester.tap(find.byType(ReadingCard));
+    await tapNav(tester, 'More');
+    await tester.ensureVisible(find.byType(TodayCard)); // back from a row below it, More stays scrolled
+    await settle(tester);
+    await tester.tap(find.byType(TodayCard));
     await settle(tester);
   }
 
   ProviderContainer container(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(RafiqApp)));
 
   group('the chart', () {
-    testWidgets('the Bookmarks card shows the run and the year, and opens the Reading screen', (tester) async {
+    testWidgets('the TodayCard in More shows the run, and opens the Reading screen', (tester) async {
       await launch(tester, history);
-      await tapNav(tester, 'Bookmarks');
+      await tapNav(tester, 'More');
       expect(find.text('Your reading'), findsOneWidget);
       expect(find.text('2 days in a row'), findsOneWidget, reason: 'today not read yet does not end it');
-      expect(find.text('2 days read this year'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('^Your reading. 2 days in a row')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Your reading\. 2 days in a row')), findsOneWidget);
 
-      await tester.tap(find.byType(ReadingCard));
+      await tester.tap(find.byType(TodayCard));
       await settle(tester);
       expect(find.byType(ProgressScreen), findsOneWidget);
       expect(find.text('2 days in a row'), findsOneWidget);
@@ -78,9 +81,10 @@ void main() {
 
     testWidgets('nothing read yet: an invitation, not a zero', (tester) async {
       await launch(tester);
-      await tapNav(tester, 'Bookmarks');
+      await tapNav(tester, 'More');
       expect(find.text('Read a page today to start.'), findsOneWidget);
-      expect(find.text('No days read yet this year'), findsOneWidget);
+      expect(find.descendant(of: find.byType(TodayCard), matching: find.text('Today')), findsOneWidget);
+      expect(find.descendant(of: find.byType(TodayCard), matching: find.text('0')), findsNothing);
     });
 
     testWidgets('no khatm yet: no count, not a zero', (tester) async {
@@ -162,7 +166,7 @@ void main() {
       await launch(tester, {...history, 'reading_pending.v1': '{"v":1,"days":{"2026-11-04":[10,11]}}'});
       await tester.tap(find.text('Not now'));
       await settle(tester);
-      await tapNav(tester, 'Bookmarks');
+      await tapNav(tester, 'More');
       expect(find.text('3 days in a row'), findsOneWidget);
     });
 
@@ -245,6 +249,8 @@ void main() {
     testWidgets('a khatm sets the day\'s target and where to continue', (tester) async {
       await launch(tester, {'reminder_on': true}, DateTime(2026, 11, 4, 9));
       await tapNav(tester, 'More');
+      await tester.ensureVisible(find.text('Khatm planner')); // under the TodayCard
+      await settle(tester);
       await tester.tap(find.text('Khatm planner'));
       await settle(tester);
       await tester.ensureVisible(find.text('Start khatm'));

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glance_name">Votre lecture</string>
+    <string name="glance_description">Les pages du jour, votre semaine et les heures de prière</string>
+    <string name="glance_open">Ouvrir Rafiq</string>
+</resources>

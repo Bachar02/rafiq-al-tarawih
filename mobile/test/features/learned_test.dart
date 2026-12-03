@@ -104,6 +104,55 @@ void main() {
       expect(h.reminders.scheduled.first.at, DateTime(2026, 11, 4, 21, 15));
     });
 
+    testWidgets('long after a prayer: offered on the clock, not as minutes after it (§44.9)', (tester) async {
+      await launch(tester, {
+        ...tunis,
+        'reminder_on': true,
+        PrefsReadingStore.readingTimesKey: sessionsAt(21 * 60 + 30, prayer: 'isha', after: 140),
+      });
+      expect(find.text('Remind you at your usual time?'), findsOneWidget);
+      expect(find.textContaining('around 9:30'), findsOneWidget);
+      expect(find.textContaining('after Isha'), findsNothing);
+      await tester.tap(find.text('Use this time'));
+      await tester.pumpAndSettle();
+      expect(h.prefs.getString('reminder_learned'), 'clock:${21 * 60 + 15}');
+    });
+
+    testWidgets('accepted before as long after a prayer: moved to the clock time it has today', (tester) async {
+      await launch(tester, {
+        ...tunis,
+        'reminder_on': true,
+        'reminder_learned': 'prayer:isha:140',
+        'reminder_learned_offered': true,
+      });
+      final isha =
+          tunisClock(h.container().read(prayerSettingsProvider).timesOn(DateTime(2026, 11, 4))!.at(Prayer.isha));
+      final at = isha.add(const Duration(minutes: 140));
+      final minutes = at.hour * 60 + at.minute - (at.hour * 60 + at.minute) % 5;
+      expect(h.prefs.getString('reminder_learned'), 'clock:$minutes');
+      expect(h.reminders.scheduled.every((r) => r.at.hour * 60 + r.at.minute == minutes), isTrue,
+          reason: 'the same clock time every day, no longer following Isha');
+      expect(find.text('Remind you at your usual time?'), findsNothing);
+    });
+
+    testWidgets('accepted before as long after a prayer, no place: the usual time on the clock', (tester) async {
+      await launch(tester, {
+        'reminder_on': true,
+        'reminder_learned': 'prayer:isha:140',
+        'reminder_learned_offered': true,
+        PrefsReadingStore.readingTimesKey: sessionsAt(21 * 60 + 30),
+      });
+      expect(h.prefs.getString('reminder_learned'), 'clock:${21 * 60 + 15}');
+      expect(h.reminders.scheduled.first.at, DateTime(2026, 11, 4, 21, 15));
+    });
+
+    testWidgets('accepted as a short time after a prayer, or nothing to go by: kept as it is', (tester) async {
+      await launch(tester, {...tunis, 'reminder_on': true, 'reminder_learned': 'prayer:isha:25'});
+      expect(h.prefs.getString('reminder_learned'), 'prayer:isha:25');
+      await launch(tester, {'reminder_on': true, 'reminder_learned': 'prayer:isha:140'});
+      expect(h.prefs.getString('reminder_learned'), 'prayer:isha:140', reason: 'no place, no habit: left for later');
+    });
+
     testWidgets('Keep: nothing changes, and it is not offered again', (tester) async {
       await launch(tester, {'reminder_on': true, PrefsReadingStore.readingTimesKey: sessionsAt(21 * 60 + 30)});
       await tester.tap(find.textContaining('Keep 8:00'));

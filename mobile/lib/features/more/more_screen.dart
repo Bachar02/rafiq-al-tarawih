@@ -5,14 +5,19 @@ import '../../app/components/settings_group.dart';
 import '../../app/providers.dart';
 import '../../app/routes.dart';
 import '../../app/theme.dart';
+import '../../data/khatm.dart';
 import '../../l10n/l10n.dart';
 import '../adhkar/adhkar_controller.dart';
+import '../khatm/khatm_screen.dart' show khatmTimeLine;
 import '../myday/my_day_screen.dart' show todaysTasks;
 import '../prayer/prayer_controller.dart';
 import '../prayer/prayer_screen.dart' show clockLabel;
+import '../progress/today_card.dart';
+import '../reader/reading_session.dart' show planPagesReadOn;
 
-/// Everything that is not the text itself: prayer times and the adhan, My
-/// Day, the adhkar, the duas, translation and tafsir, the khatm planner and settings.
+/// Everything that is not the text itself: today's reading first (the
+/// TodayCard, PLAN.md §45), then prayer times and the adhan, My Day, the
+/// adhkar, the duas, translation and tafsir, the khatm planner and settings.
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
@@ -21,6 +26,7 @@ class MoreScreen extends ConsumerWidget {
     final l = context.l10n;
     final c = context.colors;
     final plan = ref.watch(khatmProvider.select((b) => b.active));
+    final pending = ref.watch(readingSessionProvider.select((s) => s.pending));
     final clock = ref.read(clockProvider)();
     final now = adhkarNow(clock);
     // The next prayer, once a place is known.
@@ -33,6 +39,9 @@ class MoreScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(RubricSpace.gutter, 0, RubricSpace.gutter, RubricSpace.s8),
         children: [
+          const SizedBox(height: RubricSpace.s2),
+          const TodayCard(),
+          const SizedBox(height: RubricSpace.s4),
           RubricGroup(
             children: [
               RubricRow(
@@ -75,7 +84,12 @@ class MoreScreen extends ConsumerWidget {
               ),
               RubricRow(
                 label: l.khatmPlanner,
-                detail: plan == null ? l.khatmPlannerDetail : l.khatmPagesRead(plan.read),
+                // A plan running: today's part of it and how long is left
+                // (the khatm's place since it left Bookmarks, PLAN.md §45).
+                detail: plan == null
+                    ? l.khatmPlannerDetail
+                    : '${l.todayProgress(planPagesReadOn(plan, pending, clock), plan.todayTarget(dateOnly(clock)))} · '
+                        '${khatmTimeLine(l, plan, dateOnly(clock))}',
                 trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
                 onTap: () => AppRoutes.khatm(context),
               ),

@@ -746,5 +746,12 @@
   "wBackKeptTitle": "موضعك محفوظ",
   "wBackKeptBody": "{surah}، الصفحة {page}، متى شئت.",
   "wBackPickTitle": "تابع من حيث توقفت",
-  "wBackPickBody": "{surah}، الصفحة {page}. صفحة واحدة بداية حسنة."
+  "wBackPickBody": "{surah}، الصفحة {page}. صفحة واحدة بداية حسنة.",
+  "glanceToday": "اليوم",
+  "glancePagesToday": "{count, plural, =1{صفحة اليوم} =2{صفحتان اليوم} few{صفحات اليوم} other{صفحة اليوم}}",
+  "glanceFraction": "{read}/{total}",
+  "glanceContinue": "تابع · {surah}، ص {page}",
+  "glanceOpen": "افتح رفيق",
+  "glanceSetPlace": "حدّد مكانك في رفيق",
+  "glanceTaraweeh": "التراويح · الجزء {juz} من 30"
 }
