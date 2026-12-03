@@ -1729,5 +1729,19 @@
   "wBackPickTitle": "Pick up where you left off",
   "@wBackPickTitle": {"description": "Notification wording back.pick (title), approved by the owner (PLAN.md §44, P5). No guilt, no urgency."},
   "wBackPickBody": "{surah}, page {page}. One page is a fine start.",
-  "@wBackPickBody": {"description": "Notification wording back.pick (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.", "placeholders": {"surah": {"type": "String"}, "page": {"type": "int"}}}
+  "@wBackPickBody": {"description": "Notification wording back.pick (body), approved by the owner (PLAN.md §44, P5). No guilt, no urgency.", "placeholders": {"surah": {"type": "String"}, "page": {"type": "int"}}},
+  "glanceToday": "Today",
+  "@glanceToday": {"description": "Home-screen widget and TodayCard (PLAN.md §45). In today's ring when nothing is read yet: neutral, no zero."},
+  "glancePagesToday": "{count, plural, =1{page today} other{pages today}}",
+  "@glancePagesToday": {"description": "Home-screen widget and TodayCard (PLAN.md §45). Under the ring's numbers (\"3 / 5\" or \"3\"); count is the target, or the pages read without a goal.", "placeholders": {"count": {"type": "int"}}},
+  "glanceFraction": "{read} / {total}",
+  "@glanceFraction": {"description": "Home-screen widget and TodayCard (PLAN.md §45). Pages read of a target or of the Quran. Arabic writes it without spaces, as the reader bar's 3/5, so it stays left to right.", "placeholders": {"read": {"type": "int"}, "total": {"type": "int"}}},
+  "glanceContinue": "Continue · {surah}, p. {page}",
+  "@glanceContinue": {"description": "Home-screen widget and TodayCard (PLAN.md §45). Where the reader opens from the widget.", "placeholders": {"surah": {"type": "String"}, "page": {"type": "int"}}},
+  "glanceOpen": "Open Rafiq",
+  "@glanceOpen": {"description": "Home-screen widget and TodayCard (PLAN.md §45). The widget's neutral face when its days have run out."},
+  "glanceSetPlace": "Set your place in Rafiq",
+  "@glanceSetPlace": {"description": "Home-screen widget and TodayCard (PLAN.md §45). The prayer row without a place; a tap opens Prayer times."},
+  "glanceTaraweeh": "Taraweeh · juz {juz} of 30",
+  "@glanceTaraweeh": {"description": "Home-screen widget and TodayCard (PLAN.md §45). Ramadan only: the juz Taraweeh has reached.", "placeholders": {"juz": {"type": "int"}}}
 }

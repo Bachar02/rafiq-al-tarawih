@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
-import '../../app/theme.dart';
-import '../../data/reading_stats.dart';
+import 'chart_tokens.dart';
+import '../../theme.dart';
+import '../../../data/reading_stats.dart';
 
 /// The first day of the week holding [day], for weeks that start on
 /// [firstDayOfWeek] (0 = Sunday, as [MaterialLocalizations.firstDayOfWeekIndex]).
@@ -17,18 +19,6 @@ DateTime gridStart(DateTime today, int weeks, int firstDayOfWeek) {
   return DateTime(last.year, last.month, last.day - 7 * (weeks - 1));
 }
 
-/// The chart's five shades, palest to darkest: the hairline for a day
-/// without reading, then ink at rising strength, so it reads the same in
-/// both themes. The first ink step is strong enough to tell from the
-/// hairline in the dark theme too.
-List<Color> readingShades(RafiqColors c) => [
-      c.hairline,
-      c.ink.withValues(alpha: 0.42),
-      c.ink.withValues(alpha: 0.62),
-      c.ink.withValues(alpha: 0.82),
-      c.ink,
-    ];
-
 /// Days as squares, one column per week, today's week last (on the inline
 /// end: the right, or the left in right-to-left layouts), each shaded by the
 /// pages read that day ([readingLevel]). Today has a ring.
@@ -38,7 +28,7 @@ List<Color> readingShades(RafiqColors c) => [
 class ReadingGrid extends StatelessWidget {
   const ReadingGrid({
     super.key,
-    required this.stats,
+    required ReadingStats this.stats,
     required this.weeks,
     required this.semanticLabel,
     this.cell = 12,
@@ -46,9 +36,32 @@ class ReadingGrid extends StatelessWidget {
     this.months = false,
     this.selected,
     this.onDay,
-  });
+  })  : levels = null,
+        today = null;
 
-  final ReadingStats stats;
+  /// The grid from levels already decided (the glance snapshot's
+  /// `weeks × 7` cells, column by column, -1 after today): the widget's
+  /// mocks draw what the widget will, without a reading log.
+  const ReadingGrid.levels({
+    super.key,
+    required List<int> this.levels,
+    required this.weeks,
+    required int this.today,
+    required this.semanticLabel,
+    this.cell = ChartTokens.cell,
+    this.gap = ChartTokens.cellGap,
+  })  : stats = null,
+        months = false,
+        selected = null,
+        onDay = null;
+
+  final ReadingStats? stats;
+
+  /// Each cell's level (0–4), -1 for a day not drawn.
+  final List<int>? levels;
+
+  /// The outlined cell of [levels].
+  final int? today;
   final int weeks;
   final String semanticLabel;
   final double cell;
@@ -70,6 +83,28 @@ class ReadingGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (levels != null) {
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      return Semantics(
+        label: semanticLabel,
+        image: true,
+        excludeSemantics: true,
+        child: CustomPaint(
+          size: Size(weeks * (cell + gap) - gap, 7 * (cell + gap) - gap),
+          painter: _LevelsPainter(
+            levels: levels!,
+            weeks: weeks,
+            today: today!,
+            cell: cell,
+            gap: gap,
+            rtl: rtl,
+            shades: readingShades(c),
+            ring: c.ink,
+          ),
+        ),
+      );
+    }
+    final stats = this.stats!;
     final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
     final first = gridStart(stats.today, weeks, firstDay);
     final size = Size(weeks * (cell + gap) - gap, 7 * (cell + gap) - gap + (months ? _monthRow : 0));
@@ -116,6 +151,62 @@ class ReadingGrid extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [ReadingGrid.levels]: the same cells, from levels already decided.
+class _LevelsPainter extends CustomPainter {
+  _LevelsPainter({
+    required this.levels,
+    required this.weeks,
+    required this.today,
+    required this.cell,
+    required this.gap,
+    required this.rtl,
+    required this.shades,
+    required this.ring,
+  });
+
+  final List<int> levels;
+  final int weeks;
+  final int today;
+  final double cell;
+  final double gap;
+  final bool rtl;
+  final List<Color> shades;
+  final Color ring;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fill = Paint();
+    final outline = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = ChartTokens.cellRing
+      ..color = ring;
+    final radius = Radius.circular(cell / 4);
+    for (var i = 0; i < levels.length && i < weeks * 7; i++) {
+      final level = levels[i];
+      if (level < 0) continue;
+      final col = i ~/ 7, row = i % 7;
+      final x = col * (cell + gap);
+      final rect = Rect.fromLTWH(rtl ? size.width - x - cell : x, row * (cell + gap), cell, cell);
+      fill.color = shades[level.clamp(0, shades.length - 1)];
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), fill);
+      if (i == today) {
+        canvas.drawRRect(RRect.fromRectAndRadius(rect.inflate(ChartTokens.cellRing), radius), outline);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LevelsPainter old) =>
+      !listEquals(old.levels, levels) ||
+      old.weeks != weeks ||
+      old.today != today ||
+      old.cell != cell ||
+      old.gap != gap ||
+      old.rtl != rtl ||
+      !listEquals(old.shades, shades) ||
+      old.ring != ring;
 }
 
 class _GridPainter extends CustomPainter {

@@ -2875,4 +2875,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String wBackPickBody(String surah, int page) {
     return '$surah، الصفحة $page. صفحة واحدة بداية حسنة.';
   }
+
+  @override
+  String get glanceToday => 'اليوم';
+
+  @override
+  String glancePagesToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صفحة اليوم',
+      few: 'صفحات اليوم',
+      two: 'صفحتان اليوم',
+      one: 'صفحة اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String glanceFraction(int read, int total) {
+    return '$read/$total';
+  }
+
+  @override
+  String glanceContinue(String surah, int page) {
+    return 'تابع · $surah، ص $page';
+  }
+
+  @override
+  String get glanceOpen => 'افتح رفيق';
+
+  @override
+  String get glanceSetPlace => 'حدّد مكانك في رفيق';
+
+  @override
+  String glanceTaraweeh(int juz) {
+    return 'التراويح · الجزء $juz من 30';
+  }
 }

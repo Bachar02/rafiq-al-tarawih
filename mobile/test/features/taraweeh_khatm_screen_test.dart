@@ -72,8 +72,9 @@ void main() {
 
   TaraweehKhatms saved() => PrefsReadingStore(h.prefs).taraweehKhatms();
 
+  /// More → the TodayCard (PLAN.md §45).
   Future<void> openReading(WidgetTester tester) async {
-    await tapNav(tester, 'Bookmarks');
+    await tapNav(tester, 'More');
     await tester.tap(find.text('Your reading'));
     await settle(tester);
   }

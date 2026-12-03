@@ -167,6 +167,8 @@ void main() {
       PrefsReadingStore.khatmKey: jsonEncode(KhatmBook(active: plan, finished: const []).toJson()),
     });
     await tapNav(tester, 'More');
+    await tester.ensureVisible(find.text('Khatm planner')); // under the TodayCard
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Khatm planner'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Continue khatm (page 11)'));

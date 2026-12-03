@@ -215,11 +215,11 @@ void main() {
       expect(find.text('Keep the daily ayah?'), findsNothing);
     });
 
-    testWidgets('the Reading card says a rest day as such', (tester) async {
+    testWidgets('the TodayCard says a rest day as such', (tester) async {
       await launch(tester, {
         PrefsReadingStore.logKey: readOn(['2026-11-01', '2026-11-02', '2026-11-04'])
       });
-      await tapNav(tester, 'Bookmarks');
+      await tapNav(tester, 'More');
       expect(find.text('3 days in a row · with 1 day of rest'), findsOneWidget);
       expect(h.reminders.scheduled, isEmpty, reason: 'unchanged: the reminder is off');
       expect(readingPayload, 'reading');

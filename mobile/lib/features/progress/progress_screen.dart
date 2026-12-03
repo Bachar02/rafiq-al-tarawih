@@ -4,13 +4,15 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../../data/learned_time.dart' show LearnedReminder;
 import '../notifications/learned_screen.dart' show learnedReminderLabel;
+import '../../app/components/charts/chart_tokens.dart';
 import '../../app/components/settings_group.dart';
 import '../../app/providers.dart';
 import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
-import 'reading_grid.dart';
+import '../../app/components/charts/reading_grid.dart';
+import '../../app/components/charts/week_bars.dart';
 import 'reminder.dart';
 
 /// A day and its pages, as the chart and the bars say it.
@@ -197,97 +199,31 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// The last seven days as bars, today last, with the day's goal as a line.
+/// The last seven days as bars, today last, with the day's goal as a line
+/// and in words under them.
 class _WeekBars extends ConsumerWidget {
   const _WeekBars({required this.stats});
 
   final ReadingStats stats;
 
-  static const _height = 88.0;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final c = context.colors;
     final plan = ref.watch(khatmProvider.select((b) => b.active));
     final dailyGoal = ref.watch(settingsProvider.select((s) => s.dailyGoalPages));
     final int goal = plan != null ? plan.todayTarget(stats.today) : dailyGoal;
     final days = [for (var i = 6; i >= 0; i--) DateTime(stats.today.year, stats.today.month, stats.today.day - i)];
     final pages = [for (final d in days) stats.pagesOn(d)];
-    final top = [goal, ...pages].reduce((a, b) => a > b ? a : b).clamp(1, 1 << 20);
-    final caption = RubricText.caption.copyWith(color: c.inkSecondary);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: _height + 18,
-          child: Stack(
-            children: [
-              if (goal > 0)
-                PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  bottom: _height * goal / top,
-                  // Quiet, so a count printed across it stays readable.
-                  child: Divider(height: 1, thickness: 1, color: c.hairline),
-                ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final (i, day) in days.indexed)
-                    Expanded(
-                      // One node per day: read one by one, never run together.
-                      child: Semantics(
-                        container: true,
-                        label: dayPagesLabel(context, day, pages[i]),
-                        excludeSemantics: true,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text(pages[i] > 0 ? '${pages[i]}' : '', style: caption.copyWith(height: 1)),
-                            const SizedBox(height: 2),
-                            Container(
-                              width: 20,
-                              height: pages[i] == 0 ? 2 : (_height * pages[i] / top).clamp(4, _height),
-                              decoration: BoxDecoration(
-                                color: pages[i] == 0 ? c.hairline : readingShades(c)[readingLevel(pages[i])],
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: RubricSpace.s1),
-        ExcludeSemantics(
-          child: Row(
-            children: [
-              for (final day in days)
-                Expanded(
-                  child: Text(
-                    DateFormat.E(l.localeName).format(day),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.clip,
-                    style: day == stats.today ? caption.copyWith(color: c.ink) : caption,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (goal > 0) ...[
-          const SizedBox(height: RubricSpace.s2),
-          Text(
-            plan != null ? l.goalKhatmToday(l.pagesCount(goal)) : '${l.dailyGoal}: ${l.pagesCount(goal)}',
-            style: caption,
-          ),
-        ],
-      ],
+    return WeekBars(
+      pages: pages,
+      labels: [for (final d in days) DateFormat.E(l.localeName).format(d)],
+      goal: goal,
+      semanticLabels: [for (final (i, d) in days.indexed) dayPagesLabel(context, d, pages[i])],
+      caption: goal == 0
+          ? null
+          : plan != null
+              ? l.goalKhatmToday(l.pagesCount(goal))
+              : '${l.dailyGoal}: ${l.pagesCount(goal)}',
     );
   }
 }
@@ -325,66 +261,6 @@ class ReminderSettings extends ConsumerWidget {
             onTap: () => chooseReminderTime(context, ref),
           ),
       ],
-    );
-  }
-}
-
-/// The Bookmarks tab's door to the Reading screen: the weeks that fit and
-/// the run.
-class ReadingCard extends ConsumerWidget {
-  const ReadingCard({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final c = context.colors;
-    final stats = ref.watch(readingStatsProvider);
-    final caption = RubricText.caption.copyWith(color: c.inkSecondary);
-    final run = runLabel(l, stats);
-    final year = l.daysReadThisYear(stats.daysThisYear);
-    return Semantics(
-      button: true,
-      label: '${l.yourReading}. $run. $year',
-      excludeSemantics: true,
-      child: Material(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(RubricRadius.md),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => AppRoutes.reading(context),
-          highlightColor: c.surfaceRaised,
-          child: Padding(
-            padding: const EdgeInsets.all(RubricSpace.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(l.yourReading, style: RubricText.label.weighted(500).copyWith(color: c.ink)),
-                    ),
-                    Icon(Icons.chevron_right, color: c.inkSecondary),
-                  ],
-                ),
-                Text(run, style: caption),
-                const SizedBox(height: RubricSpace.s3),
-                LayoutBuilder(
-                  builder: (context, box) => Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ReadingGrid(
-                      stats: stats,
-                      weeks: ReadingGrid.weeksIn(box.maxWidth),
-                      semanticLabel: '',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: RubricSpace.s2),
-                Text(year, style: caption),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

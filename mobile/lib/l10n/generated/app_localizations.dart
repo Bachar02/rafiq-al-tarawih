@@ -4574,6 +4574,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{surah}, page {page}. One page is a fine start.'**
   String wBackPickBody(String surah, int page);
+
+  /// Home-screen widget and TodayCard (PLAN.md §45). In today's ring when nothing is read yet: neutral, no zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get glanceToday;
+
+  /// Home-screen widget and TodayCard (PLAN.md §45). Under the ring's numbers ("3 / 5" or "3"); count is the target, or the pages read without a goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{page today} other{pages today}}'**
+  String glancePagesToday(int count);
+
+  /// Home-screen widget and TodayCard (PLAN.md §45). Pages read of a target or of the Quran. Arabic writes it without spaces, as the reader bar's 3/5, so it stays left to right.
+  ///
+  /// In en, this message translates to:
+  /// **'{read} / {total}'**
+  String glanceFraction(int read, int total);
+
+  /// Home-screen widget and TodayCard (PLAN.md §45). Where the reader opens from the widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · {surah}, p. {page}'**
+  String glanceContinue(String surah, int page);
+
+  /// Home-screen widget and TodayCard (PLAN.md §45). The widget's neutral face when its days have run out.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Rafiq'**
+  String get glanceOpen;
+
+  /// Home-screen widget and TodayCard (PLAN.md §45). The prayer row without a place; a tap opens Prayer times.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your place in Rafiq'**
+  String get glanceSetPlace;
+
+  /// Home-screen widget and TodayCard (PLAN.md §45). Ramadan only: the juz Taraweeh has reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Taraweeh · juz {juz} of 30'**
+  String glanceTaraweeh(int juz);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

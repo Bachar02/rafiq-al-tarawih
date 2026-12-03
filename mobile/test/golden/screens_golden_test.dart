@@ -21,7 +21,7 @@ import 'package:rafiq/data/note.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/data/taraweeh_ledger.dart';
-import 'package:rafiq/features/progress/progress_screen.dart' show ReadingCard;
+import 'package:rafiq/features/progress/today_card.dart';
 
 import 'package:rafiq/services/location.dart';
 
@@ -230,6 +230,8 @@ void main() {
     testWidgets('khatm planner: choosing a plan, light', (tester) async {
       await launch(tester, prefs: {...readingAt(18, 1), 'theme_mode': 'light'}, taraweeh: false);
       await tapNav(tester, 'More');
+      await tester.ensureVisible(find.text('Khatm planner')); // under the TodayCard
+      await settle(tester);
       await tester.tap(find.text('Khatm planner'));
       await settle(tester);
       await expectGolden(tester, 'khatm_new');
@@ -249,6 +251,8 @@ void main() {
         taraweeh: false,
       );
       await tapNav(tester, 'More');
+      await tester.ensureVisible(find.text('Khatm planner')); // under the TodayCard
+      await settle(tester);
       await tester.tap(find.text('Khatm planner'));
       await settle(tester);
       await expectGolden(tester, 'khatm_active');
@@ -316,6 +320,8 @@ void main() {
         taraweeh: false,
       );
       await tapNav(tester, 'More');
+      await tester.ensureVisible(find.text('Khatm planner')); // under the TodayCard
+      await settle(tester);
       await tester.tap(find.text('Khatm planner'));
       await settle(tester);
       await tester.ensureVisible(find.bySemanticsLabel(RegExp(r'^Juz 3,')));
@@ -455,9 +461,12 @@ void main() {
     });
 
     /// Four months of reading before 4 November 2026: most days, a few
-    /// missed, some long, and a run of five days up to yesterday.
-    Map<String, Object> season() {
-      final days = <String, List<int>>{};
+    /// missed, some long, and a run of five days up to yesterday; [today]
+    /// pages on the day itself.
+    Map<String, Object> season({int today = 0}) {
+      final days = <String, List<int>>{
+        if (today > 0) '2026-11-04': [for (var p = 400; p < 400 + today; p++) p],
+      };
       for (var i = 1; i <= 120; i++) {
         final day = DateTime(2026, 11, 4 - i);
         final pages = i <= 5 ? 6 + i : const [0, 3, 8, 12, 0, 20, 5, 2, 15, 0, 4, 9][i % 12];
@@ -468,10 +477,11 @@ void main() {
       };
     }
 
-    Future<void> openReading(WidgetTester tester, String bookmarks) async {
+    /// More → the TodayCard (PLAN.md §45).
+    Future<void> openReading(WidgetTester tester, String more) async {
       await settle(tester);
-      await tapNav(tester, bookmarks);
-      await tester.tap(find.byType(ReadingCard));
+      await tapNav(tester, more);
+      await tester.tap(find.byType(TodayCard));
       await settle(tester);
     }
 
@@ -481,21 +491,46 @@ void main() {
         prefs: {...season(), 'theme_mode': 'light', 'daily_goal_pages': 10, 'reminder_on': true},
         taraweeh: false,
       );
-      await openReading(tester, 'Bookmarks');
+      await openReading(tester, 'More');
       await expectGolden(tester, 'reading_chart');
     });
 
     testWidgets('reading chart, Arabic interface: right to left, dark', (tester) async {
       await launch(tester, prefs: {...season(), 'theme_mode': 'dark', 'language': 'ar'}, taraweeh: false);
-      await openReading(tester, 'العلامات');
+      await openReading(tester, 'المزيد');
       await expectGolden(tester, 'ar_reading_chart');
     });
 
-    testWidgets('Bookmarks: the reading card above the khatm and places, light', (tester) async {
-      await launch(tester, prefs: {...season(), 'theme_mode': 'light'}, taraweeh: false);
+    testWidgets('More: the TodayCard at the top, 4 of 10 pages today, light', (tester) async {
+      await launch(
+        tester,
+        prefs: {...season(today: 4), 'theme_mode': 'light', 'daily_goal_pages': 10},
+        taraweeh: false,
+      );
       await settle(tester);
-      await tapNav(tester, 'Bookmarks');
-      await expectGolden(tester, 'reading_card');
+      await tapNav(tester, 'More');
+      await settle(tester);
+      await expectGolden(tester, 'more_today');
+    });
+
+    testWidgets('More, Arabic interface: the TodayCard with a khatm, right to left, dark', (tester) async {
+      final plan = KhatmPlan(startedOn: DateTime(2026, 11, 1), endsOn: DateTime(2026, 11, 30), startPage: 1)
+          .reading(DateTime(2026, 11, 1), [for (var p = 1; p <= 62; p++) p]).reading(
+              DateTime(2026, 11, 4), [for (var p = 63; p <= 72; p++) p]);
+      await launch(
+        tester,
+        prefs: {
+          ...season(today: 10),
+          PrefsReadingStore.khatmKey: jsonEncode(KhatmBook(active: plan).toJson()),
+          'theme_mode': 'dark',
+          'language': 'ar',
+        },
+        taraweeh: false,
+      );
+      await settle(tester);
+      await tapNav(tester, 'المزيد');
+      await settle(tester);
+      await expectGolden(tester, 'ar_more_today');
     });
 
     /// Today's adhkar counts, as the store writes them.

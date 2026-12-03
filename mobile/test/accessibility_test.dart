@@ -22,7 +22,9 @@ import 'package:rafiq/data/reading_times.dart';
 import 'package:rafiq/features/notifications/learned_screen.dart';
 import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/features/adhkar/adhkar_screen.dart';
+import 'package:rafiq/features/more/more_screen.dart';
 import 'package:rafiq/features/progress/progress_screen.dart';
+import 'package:rafiq/features/progress/today_card.dart';
 import 'package:rafiq/services/location.dart';
 
 import 'support/fakes.dart';
@@ -92,8 +94,28 @@ void main() {
     PrefsReadingStore.pendingKey: '{"v":1,"days":{"2026-11-04":[603,604]}}',
   };
 
+  /// A khatm under way since Nov 1: 300 pages then, 4 more today, with a
+  /// week of reading behind it (the TodayCard's ring, bars and khatm bar).
+  final khatmUnderWay = {
+    PrefsReadingStore.khatmKey: jsonEncode(KhatmBook(
+      active: KhatmPlan(startedOn: DateTime(2026, 11, 1), endsOn: DateTime(2026, 11, 30), startPage: 1)
+          .reading(DateTime(2026, 11, 1), [for (var p = 1; p <= 300; p++) p]).reading(
+              DateTime(2026, 11, 4), [for (var p = 301; p <= 304; p++) p]),
+    ).toJson()),
+    'reading_log.v1': '{"v":1,"days":{"2026-10-31":[1,2],"2026-11-02":[1,2,3],"2026-11-03":[4,5,6,7,8,9],'
+        '"2026-11-04":[301,302,303,304]}}',
+  };
+
   /// The Reading screen's own (vertical) list: the year grid scrolls too.
   final readingList = find.descendant(of: find.byType(ProgressScreen), matching: find.byType(Scrollable)).first;
+
+  /// More's list scrolled to [row] (below the TodayCard at large text).
+  Future<void> scrollMoreTo(WidgetTester tester, String row) async {
+    final list = find.descendant(of: find.byType(MoreScreen), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text(row), 200, scrollable: list);
+    await tester.ensureVisible(find.text(row));
+    await settle(tester);
+  }
 
   Future<void> meetsGuidelines(WidgetTester tester) async {
     final handle = tester.ensureSemantics();
@@ -135,6 +157,8 @@ void main() {
       testWidgets('khatm planner, before and during a plan', (tester) async {
         await launch(tester, {'theme_mode': theme});
         await tapNav(tester, 'More');
+        await tester.ensureVisible(find.text('Khatm planner')); // under the TodayCard
+        await settle(tester);
         await tester.tap(find.text('Khatm planner'));
         await settle(tester);
         await meetsGuidelines(tester);
@@ -202,12 +226,22 @@ void main() {
           'reminder_on': true,
           'reading_log.v1': '{"v":1,"days":{"2026-11-02":[1,2,3],"2026-11-03":[4,5,6,7,8,9]}}',
         });
-        await tapNav(tester, 'Bookmarks');
-        await meetsGuidelines(tester); // the card
+        await tapNav(tester, 'More');
+        await meetsGuidelines(tester); // the TodayCard (PLAN.md §45)
         await tester.tap(find.text('Your reading'));
         await settle(tester);
         await meetsGuidelines(tester);
         await tester.scrollUntilVisible(find.text('Reminder time'), 200, scrollable: readingList);
+        await settle(tester);
+        await meetsGuidelines(tester);
+      });
+
+      testWidgets('the TodayCard with a khatm, and the khatm planner row (PLAN.md §45)', (tester) async {
+        await launch(tester, {'theme_mode': theme, ...khatmUnderWay});
+        await tapNav(tester, 'More');
+        expect(find.byType(TodayCard), findsOneWidget);
+        await meetsGuidelines(tester);
+        await tester.ensureVisible(find.text('Khatm planner'));
         await settle(tester);
         await meetsGuidelines(tester);
       });
@@ -576,6 +610,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {});
     await tapNav(tester, 'More');
+    await scrollMoreTo(tester, 'Adhkar'); // under the TodayCard at 200%
     await tester.tap(find.text('Adhkar'));
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'adhkar screen');
@@ -595,6 +630,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {'dhikr_reminders_on': true});
     await tapNav(tester, 'More');
+    await scrollMoreTo(tester, 'Adhkar'); // under the TodayCard at 200%
     await tester.tap(find.text('Adhkar'));
     await settle(tester);
     await tester.scrollUntilVisible(find.text('How often'), 200, scrollable: find.byType(Scrollable).first);
@@ -686,7 +722,7 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'source sheet');
   });
 
-  testWidgets('200% system text: the reading card and screen, and the reminder offer', (tester) async {
+  testWidgets('200% system text: the TodayCard and the Reading screen, and the reminder offer', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {
@@ -699,14 +735,26 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Not now'));
     await settle(tester);
-    await tapNav(tester, 'Bookmarks');
-    expect(tester.takeException(), isNull, reason: 'reading card');
+    await tapNav(tester, 'More');
+    expect(tester.takeException(), isNull, reason: 'the TodayCard');
     await tester.tap(find.text('Your reading'));
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'reading screen');
     await tester.scrollUntilVisible(find.text('Reminder time'), 200, scrollable: readingList);
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'reading screen, reminder');
+  });
+
+  testWidgets('200% system text: the TodayCard with a khatm, nothing overflows (PLAN.md §45)', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await launch(tester, khatmUnderWay);
+    expect(tester.takeException(), isNull, reason: 'the reader bar, today apart');
+    await tapNav(tester, 'More');
+    expect(find.byType(TodayCard), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'the TodayCard');
+    await scrollMoreTo(tester, 'Khatm planner');
+    expect(tester.takeException(), isNull, reason: "the khatm planner row: today's part and the time line");
   });
 
   testWidgets('200% system text: every main screen lays out without overflow', (tester) async {

@@ -267,7 +267,7 @@ void main() {
     expect(find.text('Ya-Sin 36:1'), findsOneWidget);
     expect(find.text('Where Taraweeh ended'), findsOneWidget);
     expect(find.text("Al-Ma'idah 5:81 · yesterday"), findsOneWidget);
-    // Under the reading card: scroll the list to see both.
+    // Below the fold on a small screen: scroll the list to see both.
     await tester.dragUntilVisible(
       find.text('Al-Baqarah 2:255'),
       find.descendant(of: find.byType(BookmarksScreen), matching: find.byType(Scrollable)).first,
@@ -377,6 +377,8 @@ void main() {
     expect(find.text('Translation and tafsir'), findsOneWidget, reason: 'working now');
     expect(find.text('Khatm planner'), findsOneWidget, reason: 'working now, above Settings');
     expect(find.text('Notes'), findsNothing, reason: 'notes live in the ayah sheet and Bookmarks');
+    await tester.ensureVisible(find.text('Settings')); // under the TodayCard
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Quran text size'), findsOneWidget);

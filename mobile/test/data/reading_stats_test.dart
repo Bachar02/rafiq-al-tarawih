@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq/data/reading_stats.dart';
 import 'package:rafiq/data/reading_store.dart';
-import 'package:rafiq/features/progress/reading_grid.dart';
+import 'package:rafiq/app/components/charts/reading_grid.dart';
 import 'package:rafiq/features/progress/reminder.dart';
 
 ReadingLog log(Map<String, List<int>> days) => ReadingLog({for (final e in days.entries) e.key: e.value.toSet()});

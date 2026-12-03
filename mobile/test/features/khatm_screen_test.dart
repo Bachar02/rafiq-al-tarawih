@@ -45,6 +45,8 @@ void main() {
 
   Future<void> openPlanner(WidgetTester tester) async {
     await tapNav(tester, 'More');
+    await tester.ensureVisible(find.text('Khatm planner')); // under the TodayCard
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Khatm planner'));
     await tester.pumpAndSettle();
   }
@@ -210,7 +212,8 @@ void main() {
 
   testWidgets('the reader bar shows the khatm target instead of the daily goal', (tester) async {
     final container = await launch(tester, prefs: {'daily_goal_pages': 5, ...khatmPrefs(planWith())});
-    expect(find.text('Juz 1 · Page 1 · Today 0/23'), findsOneWidget); // ceil(604 / 27)
+    expect(find.text('Juz 1 · Page 1'), findsOneWidget);
+    expect(find.text('Today 0/23'), findsOneWidget); // ceil(604 / 27)
     expect(find.bySemanticsLabel(RegExp('Khatm: 0 of 23 pages read today')), findsOneWidget);
     // Two pages read, waiting for review: today moves already.
     await container
@@ -264,20 +267,22 @@ void main() {
     expect(saved().active!.read, 0);
   });
 
-  testWidgets('the Bookmarks card shows the khatm and opens the planner', (tester) async {
+  testWidgets("More's planner row shows today's part of the khatm and opens the planner (PLAN.md §45)", (tester) async {
     await launch(tester, prefs: khatmPrefs(planWith(read: pages(1, 30))));
-    await tapNav(tester, 'Bookmarks');
-    expect(find.text('30 of 604 pages'), findsOneWidget);
+    await tapNav(tester, 'More');
+    await tester.ensureVisible(find.text('Khatm planner'));
+    await tester.pumpAndSettle();
     expect(find.text('Today 0/22 · 27 days left · ends Nov 30, 2026'), findsOneWidget); // ceil(574 / 27)
-    await tester.tap(find.text('30 of 604 pages'));
+    await tester.tap(find.text('Today 0/22 · 27 days left · ends Nov 30, 2026'));
     await tester.pumpAndSettle();
     expect(find.byType(KhatmScreen), findsOneWidget);
   });
 
-  testWidgets('no plan: no card on Bookmarks', (tester) async {
-    await launch(tester);
+  testWidgets('the khatm is no longer on Bookmarks', (tester) async {
+    await launch(tester, prefs: khatmPrefs(planWith(read: pages(1, 30))));
     await tapNav(tester, 'Bookmarks');
     expect(find.text('KHATM'), findsNothing);
+    expect(find.text('30 of 604 pages'), findsNothing);
   });
 
   testWidgets('counting the last pages completes the khatm: celebrated once, with Fatir 35:29-30', (tester) async {
