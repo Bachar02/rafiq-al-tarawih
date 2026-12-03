@@ -314,7 +314,11 @@ class _PrayerCell extends StatelessWidget {
         children: [
           Text(prayer.name,
               maxLines: 1, overflow: TextOverflow.ellipsis, style: _text(t, 11, ink: next, weight: next ? 500 : 400)),
-          Text(prayer.time, maxLines: 1, style: _text(t, 13, ink: next, weight: next ? 500 : 400)),
+          // "12:09 PM" in a 12-hour phone: smaller, never cut (as the widget's cells).
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(prayer.time, maxLines: 1, style: _text(t, 13, ink: next, weight: next ? 500 : 400)),
+          ),
         ],
       );
 }

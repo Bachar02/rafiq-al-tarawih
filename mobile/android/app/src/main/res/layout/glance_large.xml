@@ -269,15 +269,23 @@
                 android:orientation="vertical">
                 <TextView
                     android:id="@+id/p0_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="15dp"
+                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="11sp" />
                 <TextView
                     android:id="@+id/p0_time"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="18dp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="13sp" />
@@ -291,15 +299,23 @@
                 android:orientation="vertical">
                 <TextView
                     android:id="@+id/p1_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="15dp"
+                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="11sp" />
                 <TextView
                     android:id="@+id/p1_time"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="18dp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="13sp" />
@@ -313,15 +329,23 @@
                 android:orientation="vertical">
                 <TextView
                     android:id="@+id/p2_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="15dp"
+                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="11sp" />
                 <TextView
                     android:id="@+id/p2_time"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="18dp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="13sp" />
@@ -335,15 +359,23 @@
                 android:orientation="vertical">
                 <TextView
                     android:id="@+id/p3_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="15dp"
+                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="11sp" />
                 <TextView
                     android:id="@+id/p3_time"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="18dp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="13sp" />
@@ -357,15 +389,23 @@
                 android:orientation="vertical">
                 <TextView
                     android:id="@+id/p4_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="15dp"
+                    android:autoSizeMaxTextSize="11sp"
+                    android:autoSizeMinTextSize="8sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="11sp" />
                 <TextView
                     android:id="@+id/p4_time"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="18dp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeTextType="uniform"
+                    android:gravity="center"
                     android:maxLines="1"
                     android:textColor="@color/glance_ink_secondary"
                     android:textSize="13sp" />

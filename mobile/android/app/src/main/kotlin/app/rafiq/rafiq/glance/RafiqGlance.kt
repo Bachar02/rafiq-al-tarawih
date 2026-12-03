@@ -69,13 +69,14 @@ object GlanceStore {
 }
 
 /**
- * One alarm at a time, never waking the phone (RTC, inexact): the widget is
- * drawn again at the next prayer or midnight, whichever comes first, when
- * the phone is next awake. Its whole share of the app's alarm budget is 1.
+ * One alarm at a time, never waking the phone (RTC, a 10-minute window): the
+ * widget is drawn again at the next prayer or midnight, whichever comes first,
+ * when the phone is next awake. Its whole share of the app's alarm budget is 1.
  */
 object GlanceClock {
     const val ACTION_TICK = "app.rafiq.rafiq.glance.TICK"
     private const val REQUEST = 4401
+    private const val WINDOW = 10 * 60_000L
 
     private fun intent(context: Context): PendingIntent = PendingIntent.getBroadcast(
         context,
@@ -92,8 +93,10 @@ object GlanceClock {
         val next = GlanceStore.load(app)?.nextBoundary(now, zone)
             ?: LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
         val alarms = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        // A little after the boundary, so "today" and "next" have turned.
-        alarms.set(AlarmManager.RTC, next + 30_000, intent(app))
+        // A little after the boundary, so "today" and "next" have turned; within
+        // 10 minutes of it (plain set() may wait an hour), still never waking
+        // the phone and needing no exact-alarm permission.
+        alarms.setWindow(AlarmManager.RTC, next + 30_000, WINDOW, intent(app))
     }
 
     fun cancel(context: Context) {
