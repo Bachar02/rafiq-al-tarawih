@@ -73,6 +73,8 @@ class AppSettings {
     this.useServer = false,
     this.wordHighlight = false,
     this.wordStaleSeconds = defaultWordStaleSeconds,
+    this.heartShown = true,
+    this.heartIntroSeen = false,
   });
 
   /// The daily reading goals offered, in pages; 0 is off. 20 pages is a juz
@@ -95,6 +97,13 @@ class AppSettings {
   /// [wordStaleSeconds].
   final bool wordHighlight;
   final double wordStaleSeconds;
+
+  /// The heart (PLAN.md §46) at the top of More and the prayer checks on
+  /// Prayer times. On by default; off hides both, the records stay.
+  final bool heartShown;
+
+  /// The heart's one-time introduction was shown.
+  final bool heartIntroSeen;
 
   /// The thresholds offered for developer testing, in seconds.
   static const wordStaleChoices = [0.75, 1.0, 1.5, 2.0, 3.0];
@@ -238,6 +247,8 @@ class AppSettings {
     bool? useServer,
     bool? wordHighlight,
     double? wordStaleSeconds,
+    bool? heartShown,
+    bool? heartIntroSeen,
   }) =>
       AppSettings(
         serverAddress: serverAddress ?? this.serverAddress,
@@ -272,6 +283,8 @@ class AppSettings {
         useServer: useServer ?? this.useServer,
         wordHighlight: wordHighlight ?? this.wordHighlight,
         wordStaleSeconds: wordStaleSeconds ?? this.wordStaleSeconds,
+        heartShown: heartShown ?? this.heartShown,
+        heartIntroSeen: heartIntroSeen ?? this.heartIntroSeen,
       );
 }
 
@@ -313,6 +326,8 @@ class SettingsStore {
   static const _useServer = 'recognition_server';
   static const _wordHighlight = 'word_highlight';
   static const _wordStale = 'word_stale_seconds';
+  static const _heartShown = 'heart_shown';
+  static const _heartIntroSeen = 'heart_intro_seen';
 
   AppSettings load() {
     const d = AppSettings();
@@ -352,6 +367,8 @@ class SettingsStore {
       useServer: _prefs.getBool(_useServer) ?? d.useServer,
       wordHighlight: _prefs.getBool(_wordHighlight) ?? d.wordHighlight,
       wordStaleSeconds: _knownStale(_prefs.getDouble(_wordStale)) ?? d.wordStaleSeconds,
+      heartShown: _prefs.getBool(_heartShown) ?? d.heartShown,
+      heartIntroSeen: _prefs.getBool(_heartIntroSeen) ?? d.heartIntroSeen,
     );
   }
 
@@ -388,6 +405,8 @@ class SettingsStore {
     await _prefs.setBool(_useServer, s.useServer);
     await _prefs.setBool(_wordHighlight, s.wordHighlight);
     await _prefs.setDouble(_wordStale, s.wordStaleSeconds);
+    await _prefs.setBool(_heartShown, s.heartShown);
+    await _prefs.setBool(_heartIntroSeen, s.heartIntroSeen);
   }
 
   static int? _validAdjustment(int? days) => days != null && days.abs() <= maxHijriAdjustment ? days : null;

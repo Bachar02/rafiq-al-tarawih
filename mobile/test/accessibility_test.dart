@@ -17,11 +17,14 @@ import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/notify_log.dart';
+import 'package:rafiq/data/adhkar.dart' show AdhkarStore;
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/data/reading_times.dart';
 import 'package:rafiq/features/notifications/learned_screen.dart';
 import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/features/adhkar/adhkar_screen.dart';
+import 'package:rafiq/features/heart/heart_card.dart';
+import 'package:rafiq/features/heart/heart_screen.dart';
 import 'package:rafiq/features/more/more_screen.dart';
 import 'package:rafiq/features/progress/progress_screen.dart';
 import 'package:rafiq/features/progress/today_card.dart';
@@ -104,6 +107,15 @@ void main() {
     ).toJson()),
     'reading_log.v1': '{"v":1,"days":{"2026-10-31":[1,2],"2026-11-02":[1,2,3],"2026-11-03":[4,5,6,7,8,9],'
         '"2026-11-04":[301,302,303,304]}}',
+  };
+
+  /// The heart with a week behind it: Fajr and Dhuhr noted today, the
+  /// morning adhkar said, two pages read (PLAN.md §46).
+  final heartPrefs = {
+    PrefsReadingStore.salahKey: '{"v":1,"days":{"2026-11-01":["fajr","dhuhr","asr","maghrib","isha"],'
+        '"2026-11-03":["fajr","dhuhr","asr"],"2026-11-04":["fajr","dhuhr"]}}',
+    AdhkarStore.historyKey: '{"v":1,"days":{"2026-11-04":{"m":1.0,"e":0.0,"o":false}}}',
+    'reading_log.v1': '{"v":1,"days":{"2026-11-02":[1,2],"2026-11-04":[3,4]}}',
   };
 
   /// The Reading screen's own (vertical) list: the year grid scrolls too.
@@ -242,6 +254,24 @@ void main() {
         expect(find.byType(TodayCard), findsOneWidget);
         await meetsGuidelines(tester);
         await tester.ensureVisible(find.text('Khatm planner'));
+        await settle(tester);
+        await meetsGuidelines(tester);
+      });
+
+      testWidgets('the heart: its card, its screen with prayers noted, the excused sheet (PLAN.md §46)',
+          (tester) async {
+        await launch(tester, {'theme_mode': theme, ...prayerPrefs, ...heartPrefs});
+        await tapNav(tester, 'More');
+        expect(find.byType(HeartCard), findsOneWidget);
+        await meetsGuidelines(tester);
+        await tester.tap(find.byType(HeartCard));
+        await settle(tester);
+        await meetsGuidelines(tester);
+        final list = find.descendant(of: find.byType(HeartScreen), matching: find.byType(Scrollable)).first;
+        await tester.scrollUntilVisible(find.text('Excused from prayer'), 200, scrollable: list);
+        await settle(tester);
+        await meetsGuidelines(tester);
+        await tester.tap(find.text('Excused from prayer'));
         await settle(tester);
         await meetsGuidelines(tester);
       });
@@ -538,10 +568,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {...prayerPrefs, ...myDayPrefs});
-    await tapNav(tester, 'More');
-    await tester.ensureVisible(find.text('My Day'));
-    await settle(tester);
-    await tester.tap(find.text('My Day'));
+    await openMoreRow(tester, 'My Day');
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'My Day');
     // Today's row (the week above has the title too).
@@ -645,8 +672,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {});
-    await tapNav(tester, 'More');
-    await tester.tap(find.text('Prayer times'));
+    await openMoreRow(tester, 'Prayer times');
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'the intro');
     h.location.result = const LocationResult.failed(LocationFailure.serviceOff);
@@ -755,6 +781,22 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'the TodayCard');
     await scrollMoreTo(tester, 'Khatm planner');
     expect(tester.takeException(), isNull, reason: "the khatm planner row: today's part and the time line");
+  });
+
+  testWidgets('200% system text: the heart, its card and its screen, nothing overflows (PLAN.md §46)', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await launch(tester, {...prayerPrefs, ...heartPrefs});
+    await tapNav(tester, 'More');
+    expect(find.byType(HeartCard), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'the card');
+    await tester.tap(find.byType(HeartCard));
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'the screen');
+    final list = find.descendant(of: find.byType(HeartScreen), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Excused from prayer'), 200, scrollable: list);
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'the rows, the strip, the caption');
   });
 
   testWidgets('200% system text: every main screen lays out without overflow', (tester) async {

@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rafiq/features/more/more_screen.dart';
 
 /// Tap a destination of the bottom bar by its label (Read, Surahs, ...).
 Future<void> tapNav(WidgetTester tester, String label) async {
@@ -10,13 +11,22 @@ Future<void> tapNav(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// More's [row] scrolled to (More's list is built lazily: below the heart
+/// and the reading cards, a row may not exist until scrolled to), then
+/// tapped.
+Future<void> openMoreRow(WidgetTester tester, String row, {String more = 'More'}) async {
+  await tapNav(tester, more);
+  final list = find.descendant(of: find.byType(MoreScreen), matching: find.byType(Scrollable)).first;
+  await tester.scrollUntilVisible(find.text(row), 200, scrollable: list);
+  await tester.ensureVisible(find.text(row));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(row));
+  await tester.pumpAndSettle();
+}
+
 /// More → Settings.
 Future<void> openSettings(WidgetTester tester, {String more = 'More', String settings = 'Settings'}) async {
-  await tapNav(tester, more);
-  await tester.ensureVisible(find.text(settings)); // below the fold at 200% text
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(settings));
-  await tester.pumpAndSettle();
+  await openMoreRow(tester, settings, more: more);
 }
 
 /// More → Settings → Notifications (PLAN.md §44): every reminder's setting.

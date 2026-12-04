@@ -4616,6 +4616,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Taraweeh · juz {juz} of 30'**
   String glanceTaraweeh(int juz);
+
+  /// The heart (PLAN.md §46). The heart screen's title for screen readers (it has no visible title).
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s light'**
+  String get heartTitle;
+
+  /// The heart (PLAN.md §46). State word: the light at its quietest.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting'**
+  String get heartStateResting;
+
+  /// The heart (PLAN.md §46). State word.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get heartStateGentle;
+
+  /// The heart (PLAN.md §46). State word.
+  ///
+  /// In en, this message translates to:
+  /// **'Growing'**
+  String get heartStateGrowing;
+
+  /// The heart (PLAN.md §46). State word.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright'**
+  String get heartStateBright;
+
+  /// The heart (PLAN.md §46). State word: the brightest.
+  ///
+  /// In en, this message translates to:
+  /// **'Radiant'**
+  String get heartStateRadiant;
+
+  /// The heart (PLAN.md §46). Sentence under the heart.
+  ///
+  /// In en, this message translates to:
+  /// **'The light is resting. It never goes out.'**
+  String get heartSentenceResting;
+
+  /// The heart (PLAN.md §46). Sentence under the heart.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle light is gathering.'**
+  String get heartSentenceGentle;
+
+  /// The heart (PLAN.md §46). Sentence under the heart.
+  ///
+  /// In en, this message translates to:
+  /// **'The light is growing, little by little.'**
+  String get heartSentenceGrowing;
+
+  /// The heart (PLAN.md §46). Sentence under the heart.
+  ///
+  /// In en, this message translates to:
+  /// **'The light is bright and clear today.'**
+  String get heartSentenceBright;
+
+  /// The heart (PLAN.md §46). Sentence under the heart.
+  ///
+  /// In en, this message translates to:
+  /// **'The light is radiant. May it stay with you.'**
+  String get heartSentenceRadiant;
+
+  /// The heart (PLAN.md §46). After three quiet days, until something is noted.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back. The light was only resting.'**
+  String get heartWelcome;
+
+  /// The heart (PLAN.md §46). The first day, nothing recorded before.
+  ///
+  /// In en, this message translates to:
+  /// **'Your light begins here. It grows with what you note.'**
+  String get heartFirstDay;
+
+  /// The heart (PLAN.md §46). Caption at the foot of the screen. Owner to confirm the second sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'A reflection of what you noted, nothing more. Only God knows the hearts.'**
+  String get heartClosing;
+
+  /// The heart (PLAN.md §46). Section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s prayers'**
+  String get heartTodaysPrayers;
+
+  /// The heart (PLAN.md §46). Section heading for another day: day = weekday name.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}’s prayers'**
+  String heartDayPrayers(String day);
+
+  /// The heart (PLAN.md §46). Button: show yesterday's prayers to correct them.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get heartYesterday;
+
+  /// The heart (PLAN.md §46). Button and option: today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get heartToday;
+
+  /// The heart (PLAN.md §46). Before Fajr, under the night's prayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr begins at {time}'**
+  String heartFajrBegins(String time);
+
+  /// The heart (PLAN.md §46). Row title.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get heartQuran;
+
+  /// The heart (PLAN.md §46). Quran row value.
+  ///
+  /// In en, this message translates to:
+  /// **'{read} of {target} pages'**
+  String heartPages(int read, int target);
+
+  /// The heart (PLAN.md §46). Quran row value on a Taraweeh night.
+  ///
+  /// In en, this message translates to:
+  /// **'Taraweeh'**
+  String get heartTaraweeh;
+
+  /// The heart (PLAN.md §46). Row title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembrance'**
+  String get heartRemembrance;
+
+  /// The heart (PLAN.md §46). Remembrance row: the morning adhkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get heartMorning;
+
+  /// The heart (PLAN.md §46). Remembrance row: the evening adhkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get heartEvening;
+
+  /// The heart (PLAN.md §46). Section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get heartLast30;
+
+  /// The heart (PLAN.md §46). Under the strip, at its start.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days ago'**
+  String get heart30Ago;
+
+  /// The heart (PLAN.md §46). Under the strip on the first day.
+  ///
+  /// In en, this message translates to:
+  /// **'Your days will gather here.'**
+  String get heartStripFirst;
+
+  /// The heart (PLAN.md §46). Row and sheet title.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused from prayer'**
+  String get heartExcused;
+
+  /// The heart (PLAN.md §46). Panel in place of the prayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused from prayer · today'**
+  String get heartExcusedToday;
+
+  /// The heart (PLAN.md §46). Panel in place of the prayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused from prayer · until you end it'**
+  String get heartExcusedDays;
+
+  /// The heart (PLAN.md §46). Excused panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your light is held steady.'**
+  String get heartHeld;
+
+  /// The heart (PLAN.md §46). Excused panel button.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume prayers'**
+  String get heartResume;
+
+  /// The heart (PLAN.md §46). Excused sheet body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your light stays steady while you’re excused. No reason is asked.'**
+  String get heartExcusedBody;
+
+  /// The heart (PLAN.md §46). Excused sheet option.
+  ///
+  /// In en, this message translates to:
+  /// **'Several days, until I end it'**
+  String get heartExcusedSeveral;
+
+  /// The heart (PLAN.md §46). Excused sheet button.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get heartDone;
+
+  /// The heart (PLAN.md §46). Signal row without a place.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your location to see prayer times'**
+  String get heartNoPlace;
+
+  /// The heart (PLAN.md §46). Under the prayers without a place.
+  ///
+  /// In en, this message translates to:
+  /// **'Without prayer times, any prayer can be noted.'**
+  String get heartNoPlaceCaption;
+
+  /// The heart (PLAN.md §46). One-time introduction title.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle light for your day'**
+  String get heartIntroTitle;
+
+  /// The heart (PLAN.md §46). One-time introduction body.
+  ///
+  /// In en, this message translates to:
+  /// **'This heart reflects your day of worship. It brightens as you note your prayers, your Quran and your remembrance, and rests on quieter days. It’s private, and its light never goes out.'**
+  String get heartIntroBody;
+
+  /// The heart (PLAN.md §46). Introduction button.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin'**
+  String get heartBegin;
+
+  /// The heart (PLAN.md §46). Introduction button: turns the Settings switch off.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide it'**
+  String get heartHide;
+
+  /// The heart (PLAN.md §46). Introduction caption.
+  ///
+  /// In en, this message translates to:
+  /// **'You can hide it anytime in Settings.'**
+  String get heartIntroNote;
+
+  /// The heart (PLAN.md §46). Settings switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the heart'**
+  String get heartSetting;
+
+  /// The heart (PLAN.md §46). Settings switch detail.
+  ///
+  /// In en, this message translates to:
+  /// **'In More, with prayer checks on Prayer times'**
+  String get heartSettingDetail;
+
+  /// The heart (PLAN.md §46). Screen reader: the card in More.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s light: {state}. Noted: {list}.'**
+  String semHeartCard(String state, String list);
+
+  /// The heart (PLAN.md §46). Screen reader: the card while excused.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s light: {state}.'**
+  String semHeartCardExcused(String state);
+
+  /// The heart (PLAN.md §46). Screen reader: nothing noted today.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing yet'**
+  String get semHeartNone;
+
+  /// The heart (PLAN.md §46). Screen reader: the big heart.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s light: {state}. {sentence}'**
+  String semHeart(String state, String sentence);
+
+  /// The heart (PLAN.md §46). Screen reader: a prayer check.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}, noted'**
+  String semPrayerNoted(String prayer);
+
+  /// The heart (PLAN.md §46). Screen reader: a prayer check.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}, not noted'**
+  String semPrayerNotNoted(String prayer);
+
+  /// The heart (PLAN.md §46). Screen reader: a prayer check.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayer}, not yet time'**
+  String semPrayerNotYet(String prayer);
+
+  /// The heart (PLAN.md §46). Screen reader tap hint ("double tap to …").
+  ///
+  /// In en, this message translates to:
+  /// **'note'**
+  String get semHintNote;
+
+  /// The heart (PLAN.md §46). Screen reader tap hint ("double tap to …").
+  ///
+  /// In en, this message translates to:
+  /// **'undo'**
+  String get semHintUndo;
+
+  /// The heart (PLAN.md §46). Screen reader announcement when the state changes.
+  ///
+  /// In en, this message translates to:
+  /// **'The light is now {state}.'**
+  String semHeartAnnounce(String state);
+
+  /// The heart (PLAN.md §46). Screen reader: the strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days of light. Today: {state}.'**
+  String semHeartStrip(String state);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

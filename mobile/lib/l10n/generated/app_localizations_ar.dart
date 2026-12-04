@@ -2912,4 +2912,195 @@ class AppLocalizationsAr extends AppLocalizations {
   String glanceTaraweeh(int juz) {
     return 'التراويح · الجزء $juz من 30';
   }
+
+  @override
+  String get heartTitle => 'نور اليوم';
+
+  @override
+  String get heartStateResting => 'في سكون';
+
+  @override
+  String get heartStateGentle => 'لطيف';
+
+  @override
+  String get heartStateGrowing => 'يزداد';
+
+  @override
+  String get heartStateBright => 'مشرق';
+
+  @override
+  String get heartStateRadiant => 'متلألئ';
+
+  @override
+  String get heartSentenceResting => 'النور في سكون، ولا ينطفئ أبدًا.';
+
+  @override
+  String get heartSentenceGentle => 'نورٌ لطيف يتجمّع.';
+
+  @override
+  String get heartSentenceGrowing => 'النور يزداد شيئًا فشيئًا.';
+
+  @override
+  String get heartSentenceBright => 'النور مشرقٌ صافٍ اليوم.';
+
+  @override
+  String get heartSentenceRadiant => 'النور متلألئ، أدامه الله عليك.';
+
+  @override
+  String get heartWelcome => 'أهلًا بعودتك. كان النور في سكونٍ فقط.';
+
+  @override
+  String get heartFirstDay => 'من هنا يبدأ نورك، ويزداد بما تسجّله.';
+
+  @override
+  String get heartClosing => 'هذا انعكاسٌ لما سجّلته فقط، والله أعلم بما في القلوب.';
+
+  @override
+  String get heartTodaysPrayers => 'صلوات اليوم';
+
+  @override
+  String heartDayPrayers(String day) {
+    return 'صلوات $day';
+  }
+
+  @override
+  String get heartYesterday => 'أمس';
+
+  @override
+  String get heartToday => 'اليوم';
+
+  @override
+  String heartFajrBegins(String time) {
+    return 'يبدأ الفجر عند $time';
+  }
+
+  @override
+  String get heartQuran => 'القرآن';
+
+  @override
+  String heartPages(int read, int target) {
+    return '$read من $target صفحة';
+  }
+
+  @override
+  String get heartTaraweeh => 'التراويح';
+
+  @override
+  String get heartRemembrance => 'الأذكار';
+
+  @override
+  String get heartMorning => 'الصباح';
+
+  @override
+  String get heartEvening => 'المساء';
+
+  @override
+  String get heartLast30 => 'آخر 30 يومًا';
+
+  @override
+  String get heart30Ago => 'قبل 30 يومًا';
+
+  @override
+  String get heartStripFirst => 'ستجتمع أيامك هنا.';
+
+  @override
+  String get heartExcused => 'عذرٌ عن الصلاة';
+
+  @override
+  String get heartExcusedToday => 'عذرٌ عن الصلاة · اليوم';
+
+  @override
+  String get heartExcusedDays => 'عذرٌ عن الصلاة · حتى تُنهيه';
+
+  @override
+  String get heartHeld => 'نورك ثابت.';
+
+  @override
+  String get heartResume => 'استئناف الصلوات';
+
+  @override
+  String get heartExcusedBody => 'يبقى نورك ثابتًا خلال العذر. لا يُطلب أي سبب.';
+
+  @override
+  String get heartExcusedSeveral => 'عدة أيام، حتى أُنهيه';
+
+  @override
+  String get heartDone => 'تم';
+
+  @override
+  String get heartNoPlace => 'حدّد موقعك لعرض مواقيت الصلاة';
+
+  @override
+  String get heartNoPlaceCaption => 'دون مواقيت، يمكن تسجيل أي صلاة.';
+
+  @override
+  String get heartIntroTitle => 'نورٌ لطيف ليومك';
+
+  @override
+  String get heartIntroBody =>
+      'يعكس هذا القلب يوم عبادتك. يشرق كلما سجّلت صلواتك وقراءتك للقرآن وأذكارك، ويسكن في الأيام الأهدأ. إنه خاصٌّ بك، ونوره لا ينطفئ.';
+
+  @override
+  String get heartBegin => 'ابدأ';
+
+  @override
+  String get heartHide => 'إخفاؤه';
+
+  @override
+  String get heartIntroNote => 'يمكنك إخفاؤه في أي وقت من الإعدادات.';
+
+  @override
+  String get heartSetting => 'إظهار القلب';
+
+  @override
+  String get heartSettingDetail => 'في «المزيد»، مع تسجيل الصلوات في المواقيت';
+
+  @override
+  String semHeartCard(String state, String list) {
+    return 'نور اليوم: $state. المسجّل: $list.';
+  }
+
+  @override
+  String semHeartCardExcused(String state) {
+    return 'نور اليوم: $state.';
+  }
+
+  @override
+  String get semHeartNone => 'لا شيء بعد';
+
+  @override
+  String semHeart(String state, String sentence) {
+    return 'نور اليوم: $state. $sentence';
+  }
+
+  @override
+  String semPrayerNoted(String prayer) {
+    return '$prayer، مُسجّلة';
+  }
+
+  @override
+  String semPrayerNotNoted(String prayer) {
+    return '$prayer، غير مسجّلة';
+  }
+
+  @override
+  String semPrayerNotYet(String prayer) {
+    return '$prayer، لم يحن وقتها';
+  }
+
+  @override
+  String get semHintNote => 'التسجيل';
+
+  @override
+  String get semHintUndo => 'التراجع';
+
+  @override
+  String semHeartAnnounce(String state) {
+    return 'النور الآن $state.';
+  }
+
+  @override
+  String semHeartStrip(String state) {
+    return 'نور آخر 30 يومًا. اليوم: $state.';
+  }
 }

@@ -4,6 +4,7 @@ import '../../app/providers.dart';
 import '../../data/adhkar.dart';
 import '../../data/khatm.dart' show dateOnly;
 import '../../l10n/l10n.dart';
+import '../heart/heart_controller.dart' show adhkarHistoryProvider;
 
 /// Today's counts, kept as the user taps. A count shows at once and is then
 /// saved: losing one tick to a full disk is harmless, waiting for it is not.
@@ -36,6 +37,8 @@ class AdhkarDayController extends Notifier<AdhkarDay> {
 
   Future<void> _set(AdhkarDay day) async {
     state = day;
+    // The day's summary for the heart's light (PLAN.md §46).
+    ref.read(adhkarHistoryProvider.notifier).record(day);
     await ref.read(adhkarStoreProvider).save(day);
   }
 }

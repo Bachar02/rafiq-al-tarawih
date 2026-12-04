@@ -26,6 +26,8 @@ class RafiqColors extends ThemeExtension<RafiqColors> {
     required this.signal,
     required this.scrim,
     required this.mark,
+    required this.nur,
+    required this.onNur,
   });
 
   /// The page behind the Quran and every screen.
@@ -67,6 +69,13 @@ class RafiqColors extends ThemeExtension<RafiqColors> {
   /// stays [rubric].
   final Color mark;
 
+  /// Nur, the lamp: the heart's light (PLAN.md §46) and nothing else. Noted
+  /// prayers, the heart's inner light and halo, completed marks. Never text.
+  final Color nur;
+
+  /// A glyph drawn on [nur] (the check of a noted prayer).
+  final Color onNur;
+
   /// Microphone level bars, lit. Deliberately neutral: the mic is never cinnabar.
   Color get levelOn => inkSecondary;
 
@@ -86,6 +95,8 @@ class RafiqColors extends ThemeExtension<RafiqColors> {
     signal: Color(0xFF93A9D6),
     scrim: Color(0xA0000000),
     mark: Color(0xFF26201A),
+    nur: Color(0xFFE6C07B),
+    onNur: Color(0xFF100E0C),
   );
 
   static const light = RafiqColors(
@@ -101,6 +112,8 @@ class RafiqColors extends ThemeExtension<RafiqColors> {
     signal: Color(0xFF3D5A99),
     scrim: Color(0x521C1915),
     mark: Color(0xFFE5DBC8),
+    nur: Color(0xFF94621A),
+    onNur: Color(0xFFFFFFFF),
   );
 
   @override
@@ -117,6 +130,8 @@ class RafiqColors extends ThemeExtension<RafiqColors> {
     Color? signal,
     Color? scrim,
     Color? mark,
+    Color? nur,
+    Color? onNur,
   }) =>
       RafiqColors(
         ground: ground ?? this.ground,
@@ -131,6 +146,8 @@ class RafiqColors extends ThemeExtension<RafiqColors> {
         signal: signal ?? this.signal,
         scrim: scrim ?? this.scrim,
         mark: mark ?? this.mark,
+        nur: nur ?? this.nur,
+        onNur: onNur ?? this.onNur,
       );
 
   @override
@@ -150,6 +167,8 @@ class RafiqColors extends ThemeExtension<RafiqColors> {
       signal: l(signal, other.signal),
       scrim: l(scrim, other.scrim),
       mark: l(mark, other.mark),
+      nur: l(nur, other.nur),
+      onNur: l(onNur, other.onNur),
     );
   }
 }

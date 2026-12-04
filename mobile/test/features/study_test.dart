@@ -224,8 +224,7 @@ void main() {
 
     testWidgets('More opens it at the reading position; Settings shows and changes the choice', (tester) async {
       await launch(tester);
-      await tapNav(tester, 'More');
-      await tester.tap(find.text('Translation and tafsir'));
+      await openMoreRow(tester, 'Translation and tafsir');
       await settle(tester);
       expect(find.text('Al-Fatiha 1:1'), findsOneWidget);
       await tester.pageBack();
