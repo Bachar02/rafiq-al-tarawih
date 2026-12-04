@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 
 import '../../app/theme.dart';
 
@@ -58,17 +59,81 @@ class HeartLayers {
   static const center = Offset(50, 56);
 }
 
+/// The heart's life when it shines (PLAN.md §47.5): a slow double beat
+/// and a few motes of light drifting round the halo. The one exception to
+/// Rubric's "nothing pulses or loops" (DESIGN.md), on the heart's screen only.
+@immutable
+class HeartMotion {
+  const HeartMotion({this.scale = 1, this.motes = 0, this.moteTurn = 0});
+
+  static const none = HeartMotion();
+
+  /// A beat every [period]: 1.00 → 1.025 → 1.00 → 1.015 → 1.00 over [beat].
+  static const period = Duration(seconds: 4);
+  static const beat = Duration(milliseconds: 1200);
+
+  /// One slow turn of the motes.
+  static const sweep = Duration(seconds: 9);
+
+  /// How alive the heart is at [level]: none below shining (0.7), softly
+  /// from there, fully when luminous (0.9).
+  static double strengthAt(double level) => ((level - 0.7) / 0.2).clamp(0.0, 1.0);
+
+  /// The motion at [elapsed] since it began, at [level].
+  factory HeartMotion.at(Duration elapsed, double level) {
+    final k = strengthAt(level);
+    if (k == 0) return none;
+    final ms = elapsed.inMilliseconds;
+    final b = (ms % period.inMilliseconds) / beat.inMilliseconds; // 0–1 during the beat
+    double bump(double from, double to, double peak) {
+      if (b < from || b > to) return 0;
+      return peak * math.sin(math.pi * (b - from) / (to - from));
+    }
+
+    final lift = bump(0, 0.45, 0.025) + bump(0.5, 1, 0.015);
+    return HeartMotion(
+      scale: 1 + k * lift,
+      motes: k,
+      moteTurn: (ms % sweep.inMilliseconds) / sweep.inMilliseconds,
+    );
+  }
+
+  /// The heart's size, around the light's centre.
+  final double scale;
+
+  /// The motes' strength (0: none).
+  final double motes;
+
+  /// Where the motes are on their turn, 0–1.
+  final double moteTurn;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HeartMotion && other.scale == scale && other.motes == motes && other.moteTurn == moteTurn;
+
+  @override
+  int get hashCode => Object.hash(scale, motes, moteTurn);
+}
+
 class HeartPainter extends CustomPainter {
-  HeartPainter({required this.level, required this.colors, this.boost = 0});
+  HeartPainter({required this.level, required this.colors, this.boost = 0, this.motion = HeartMotion.none});
 
   final double level;
   final double boost;
   final RafiqColors colors;
+  final HeartMotion motion;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide / 100;
     final v = HeartLayers.at(level, boost: boost);
+    if (motion.scale != 1) {
+      final c = HeartLayers.center * s;
+      canvas
+        ..translate(c.dx, c.dy)
+        ..scale(motion.scale)
+        ..translate(-c.dx, -c.dy);
+    }
     final lamp = colors.nur;
     final scale = Matrix4.diagonal3Values(s, s, 1).storage;
     final heart = heartPath().transform(scale);
@@ -86,6 +151,23 @@ class HeartPainter extends CustomPainter {
     // 1. The halo, beyond the box.
     if (v.haloOpacity > 0) {
       canvas.drawCircle(center, v.haloRadius * s, Paint()..shader = glow(v.haloRadius, v.haloOpacity, 0.55, 0.4));
+    }
+    // 1b. The motes: soft points of light on a slow turn round the halo, as
+    // bright as the light is.
+    if (motion.motes > 0) {
+      for (var i = 0; i < 3; i++) {
+        final angle = 2 * math.pi * (motion.moteTurn + i / 3) - math.pi / 2;
+        final r = v.haloRadius * (0.78 + 0.06 * math.sin(2 * math.pi * motion.moteTurn + i));
+        final at = (HeartLayers.center + Offset(math.cos(angle), math.sin(angle)) * r) * s;
+        final alpha = (0.55 * motion.motes * v.coreOpacity).clamp(0.0, 1.0);
+        canvas.drawCircle(
+          at,
+          2.4 * s,
+          Paint()
+            ..shader = RadialGradient(colors: [lamp.withValues(alpha: alpha), lamp.withValues(alpha: 0)])
+                .createShader(Rect.fromCircle(center: at, radius: 2.4 * s)),
+        );
+      }
     }
     // 2. The body.
     canvas.drawPath(heart, Paint()..color = colors.surfaceRaised);
@@ -137,17 +219,34 @@ class HeartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(HeartPainter old) => old.level != level || old.boost != boost || old.colors != colors;
+  bool shouldRepaint(HeartPainter old) =>
+      old.level != level || old.boost != boost || old.colors != colors || old.motion != motion;
 }
 
+/// The kill switch of the heart's motion: `--dart-define=HEART_MOTION=false`.
+const heartMotionBuilt = bool.fromEnvironment('HEART_MOTION', defaultValue: true);
+
 /// The heart at [level], [size] square. A rise brightens once (600 ms, the
-/// halo swelling and settling); a fall settles back (320 ms). Nothing idles
-/// or loops. With reduced motion, the new heart fades in over the old.
+/// halo swelling and settling); a fall settles back (320 ms). With [alive]
+/// (the heart's screen only) and a light that shines, it beats slowly and
+/// motes of light turn round it ([HeartMotion]); it stops off screen (the
+/// route's TickerMode), in the background (no frames) and with reduced
+/// motion (then a still, fuller halo). With reduced motion, the new heart
+/// fades in over the old.
 class HeartView extends StatefulWidget {
-  const HeartView({super.key, required this.level, required this.size});
+  const HeartView({super.key, required this.level, required this.size, this.alive = false});
 
   final double level;
   final double size;
+  final bool alive;
+
+  /// Tests and goldens draw the motion still, at this moment of it, and run
+  /// no ticker (so the frames settle). Null in the app.
+  @visibleForTesting
+  static Duration? frozenAt;
+
+  /// The fuller halo of a shining heart under reduced motion.
+  static const stillGlow = 0.06;
 
   static const brighten = Duration(milliseconds: 600);
   static const settle = Duration(milliseconds: 320);
@@ -159,16 +258,46 @@ class HeartView extends StatefulWidget {
   State<HeartView> createState() => _HeartViewState();
 }
 
-class _HeartViewState extends State<HeartView> with SingleTickerProviderStateMixin {
+class _HeartViewState extends State<HeartView> with TickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this);
   late double _from = widget.level;
   bool _rising = false;
+
+  /// The motion's clock: runs only while the heart is alive and shines.
+  Ticker? _life;
+  Duration _elapsed = Duration.zero;
+
+  bool _moves(BuildContext context) =>
+      heartMotionBuilt && widget.alive && HeartMotion.strengthAt(widget.level) > 0 && !RubricMotion.reduced(context);
+
+  void _syncLife() {
+    final run = _moves(context) && HeartView.frozenAt == null;
+    if (run && _life == null) {
+      _life = createTicker((e) => setState(() => _elapsed = e))..start();
+    } else if (!run && _life != null) {
+      _life!.dispose();
+      _life = null;
+      _elapsed = Duration.zero;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncLife();
+  }
+
+  HeartMotion _motion(double level) {
+    if (!_moves(context)) return HeartMotion.none;
+    return HeartMotion.at(HeartView.frozenAt ?? _elapsed, level);
+  }
 
   double get _shown => _from + (widget.level - _from) * RubricMotion.standard.transform(_c.isAnimating ? _c.value : 1);
 
   @override
   void didUpdateWidget(HeartView old) {
     super.didUpdateWidget(old);
+    _syncLife();
     if (old.level == widget.level) return;
     if (RubricMotion.reduced(context)) {
       _from = widget.level;
@@ -183,6 +312,7 @@ class _HeartViewState extends State<HeartView> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
+    _life?.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -196,7 +326,12 @@ class _HeartViewState extends State<HeartView> with SingleTickerProviderStateMix
         child: CustomPaint(
           key: ValueKey(widget.level),
           size: Size.square(widget.size),
-          painter: HeartPainter(level: widget.level, colors: colors),
+          painter: HeartPainter(
+            level: widget.level,
+            colors: colors,
+            // Still, but fuller when it shines (PLAN.md §47.5).
+            boost: heartMotionBuilt && widget.alive ? HeartView.stillGlow * HeartMotion.strengthAt(widget.level) : 0,
+          ),
         ),
       );
     }
@@ -208,6 +343,7 @@ class _HeartViewState extends State<HeartView> with SingleTickerProviderStateMix
           level: _shown,
           colors: colors,
           boost: _rising && _c.isAnimating ? HeartView.boostPeak * math.sin(math.pi * _c.value) : 0,
+          motion: _motion(_shown),
         ),
       ),
     );

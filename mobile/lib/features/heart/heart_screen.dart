@@ -151,7 +151,7 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
             child: Semantics(
               image: true,
               label: l.semHeart(word, sentence),
-              child: HeartView(level: reading.level, size: 160),
+              child: HeartView(level: reading.level, size: 160, alive: true),
             ),
           ),
           const SizedBox(height: RubricSpace.s6),
