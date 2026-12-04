@@ -131,6 +131,12 @@ void main() {
         s.days[1].prayers!.first,
       );
       expect(s.days.last.nextPrayer(DateTime.utc(2026, 12, 10, 23)), isNull);
+      // The next and the one after it (PLAN.md §47.4): after Isha, tomorrow's
+      // Fajr then Dhuhr; between Asr and Maghrib, Maghrib then Isha.
+      expect(today.upcomingPrayers(DateTime.utc(2026, 12, 3, 23), tomorrow: s.days[1]).take(2).map((p) => p.at),
+          [s.days[1].prayers![0].at, s.days[1].prayers![1].at]);
+      expect(today.upcomingPrayers(today.prayers![2].at.add(const Duration(minutes: 1))).map((p) => p.at),
+          [today.prayers![3].at, today.prayers![4].at]);
     });
 
     test('no place: no prayers, no place; zero today in French', () {

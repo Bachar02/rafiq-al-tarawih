@@ -113,17 +113,14 @@ Widget _bars(GlanceBars bars, double height) => WeekBars(
 Widget _line(ChartTokens t, String text, {TextAlign align = TextAlign.start}) =>
     Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: align, style: _text(t, 12));
 
-/// The next prayer at [now]: the entry's first still to come, else the next
-/// entry's first (README: what Android decides).
-GlancePrayer? _next(GlanceSnapshot snapshot, GlanceDay day, DateTime now) {
+/// The prayers still to come at [now]: the entry's, then the next entry's
+/// (README: what Android decides). The first is the next prayer.
+List<GlancePrayer> _upcoming(GlanceSnapshot snapshot, GlanceDay day, DateTime now) {
   final i = snapshot.days.indexOf(day);
-  return day.nextPrayer(now, tomorrow: i >= 0 && i + 1 < snapshot.days.length ? snapshot.days[i + 1] : null);
+  return day.upcomingPrayers(now, tomorrow: i >= 0 && i + 1 < snapshot.days.length ? snapshot.days[i + 1] : null);
 }
 
-/// The prayer after the next one (PLAN.md §47.4): the same rule a minute
-/// after it began.
-GlancePrayer? _after(GlanceSnapshot snapshot, GlanceDay day, GlancePrayer next) =>
-    _next(snapshot, day, next.at.add(const Duration(seconds: 1)));
+GlancePrayer? _next(GlanceSnapshot snapshot, GlanceDay day, DateTime now) => _upcoming(snapshot, day, now).firstOrNull;
 
 /// "Dhuhr 12:09": the next prayer, in ink and weight; the rest in
 /// secondary ink.
@@ -133,27 +130,21 @@ TextSpan _prayerSpan(ChartTokens t, GlancePrayer p, {required bool next, double 
           .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
     );
 
-/// The medium widget's prayer row: the next prayer, then the one after it;
-/// with [countdown], Android's own countdown between them (what a
-/// `Chronometer` counting down draws: hours, minutes, seconds).
+/// The medium widget's prayer row: the next prayer, then the one after it.
+/// No countdown: Android's could only tick seconds, and would run below zero
+/// until the widget is drawn again (the owner's choice, PLAN.md §47.4).
 class _PrayerRow extends StatelessWidget {
-  const _PrayerRow(
-      {required this.next, required this.after, required this.t, required this.now, this.countdown = false});
+  const _PrayerRow({required this.next, required this.after, required this.t});
 
   final GlancePrayer next;
   final GlancePrayer? after;
   final ChartTokens t;
-  final DateTime now;
-  final bool countdown;
 
   @override
   Widget build(BuildContext context) {
-    String clock(Duration d) =>
-        '${d.inHours}:${(d.inMinutes % 60).toString().padLeft(2, '0')}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
     return Text.rich(
       TextSpan(children: [
         _prayerSpan(t, next, next: true),
-        if (countdown) TextSpan(text: '  ${clock(next.at.difference(now))}', style: _text(t, 12)),
         if (after != null) ...[
           TextSpan(text: '   ·   ', style: _text(t, 12)),
           _prayerSpan(t, after!, next: false, size: 12),
@@ -213,14 +204,10 @@ class GlanceSmallPreview extends StatelessWidget {
 /// ink and weight, the one after it quieter: PLAN.md §47.4); where to
 /// continue under both.
 class GlanceMediumPreview extends StatelessWidget {
-  const GlanceMediumPreview({super.key, required this.snapshot, required this.now, this.countdown = false});
+  const GlanceMediumPreview({super.key, required this.snapshot, required this.now});
 
   final GlanceSnapshot snapshot;
   final DateTime now;
-
-  /// The countdown variant, for the owner to compare (not built natively
-  /// unless chosen).
-  final bool countdown;
 
   @override
   Widget build(BuildContext context) => _GlanceFrame(
@@ -228,7 +215,8 @@ class GlanceMediumPreview extends StatelessWidget {
         now: now,
         size: GlanceSizes.medium,
         builder: (context, t, day) {
-          final next = _next(snapshot, day, now);
+          final upcoming = _upcoming(snapshot, day, now);
+          final next = upcoming.firstOrNull;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -252,13 +240,7 @@ class GlanceMediumPreview extends StatelessWidget {
                           if (next == null)
                             _line(t, snapshot.text.setPlace)
                           else
-                            _PrayerRow(
-                              next: next,
-                              after: _after(snapshot, day, next),
-                              t: t,
-                              now: now,
-                              countdown: countdown,
-                            ),
+                            _PrayerRow(next: next, after: upcoming.elementAtOrNull(1), t: t),
                         ],
                       ),
                     ),

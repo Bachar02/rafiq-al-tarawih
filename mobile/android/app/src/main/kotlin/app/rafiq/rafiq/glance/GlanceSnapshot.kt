@@ -65,10 +65,15 @@ data class GlanceSnapshot(
      * The next prayer at [nowMillis] on [date]: the first of that day still
      * to come, else the next day's first; null past the last day.
      */
-    fun nextPrayer(nowMillis: Long, date: LocalDate): Prayer? {
-        entryFor(date)?.prayers?.firstOrNull { it.at > nowMillis }?.let { return it }
-        return entryFor(date.plusDays(1))?.prayers?.firstOrNull()
-    }
+    fun nextPrayer(nowMillis: Long, date: LocalDate): Prayer? = upcomingPrayers(nowMillis, date).firstOrNull()
+
+    /**
+     * The prayers still to come: [date]'s, then the next entry's (PLAN.md §47.4). The first is the next prayer,
+     * the second the one after it (after Isha: tomorrow's Fajr, then Dhuhr). As Dart's `upcomingPrayers`.
+     */
+    fun upcomingPrayers(nowMillis: Long, date: LocalDate): List<Prayer> =
+        ((entryFor(date)?.prayers ?: emptyList()) + (entryFor(date.plusDays(1))?.prayers ?: emptyList()))
+            .filter { it.at > nowMillis }
 
     /** When the widget must be drawn again: the next prayer or the next midnight, whichever comes first. */
     fun nextBoundary(nowMillis: Long, zone: ZoneId): Long {

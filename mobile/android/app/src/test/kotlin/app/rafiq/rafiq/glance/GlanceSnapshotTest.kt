@@ -70,6 +70,10 @@ class GlanceSnapshotTest {
         assertEquals("$name: after Isha, tomorrow's Fajr", tomorrow, s.nextPrayer(prayers[4].at + 60_000, day.date))
         val last = s.days.last()
         assertNull("$name: after the last day's Isha", s.nextPrayer(last.prayers!![4].at + 60_000, last.date))
+        // The one after it (PLAN.md §47.4).
+        assertEquals("$name: after Asr, Maghrib then Isha", prayers.subList(3, 5), s.upcomingPrayers(prayers[2].at + 60_000, day.date).take(2))
+        val tomorrowsTwo = s.entryFor(day.date.plusDays(1))!!.prayers!!.take(2)
+        assertEquals("$name: after Isha, tomorrow's Fajr then Dhuhr", tomorrowsTwo, s.upcomingPrayers(prayers[4].at + 60_000, day.date).take(2))
     }
 
     @Test

@@ -271,16 +271,17 @@ class GlanceDay {
   @override
   int get hashCode => jsonEncode(toJson()).hashCode;
 
-  /// The next prayer at [now], if this is today's entry: the first still to
-  /// come, else [tomorrow]'s first. What Android decides by the clock, the
-  /// same way (the widget mocks use it).
-  GlancePrayer? nextPrayer(DateTime now, {GlanceDay? tomorrow}) {
-    for (final p in prayers ?? const <GlancePrayer>[]) {
-      if (p.at.isAfter(now)) return p;
-    }
-    final first = tomorrow?.prayers;
-    return first == null || first.isEmpty ? null : first.first;
-  }
+  /// The prayers still to come at [now], if this is today's entry: its own,
+  /// then [tomorrow]'s. What Android decides by the clock, the same way (the
+  /// widget mocks use it): the first is the next prayer, the second the one
+  /// after it (PLAN.md §47.4).
+  List<GlancePrayer> upcomingPrayers(DateTime now, {GlanceDay? tomorrow}) => [
+        for (final p in [...?prayers, ...?tomorrow?.prayers])
+          if (p.at.isAfter(now)) p,
+      ];
+
+  /// The first of [upcomingPrayers].
+  GlancePrayer? nextPrayer(DateTime now, {GlanceDay? tomorrow}) => upcomingPrayers(now, tomorrow: tomorrow).firstOrNull;
 }
 
 /// The fixed texts of the widget.

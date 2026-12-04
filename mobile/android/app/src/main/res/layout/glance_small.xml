@@ -73,4 +73,17 @@
             android:textSize="12sp"
             android:layout_marginTop="8dp"
             android:gravity="center" />
+        <!-- PLAN.md §47.4: the next prayer and its time, in place of the run when a place is known. -->
+        <TextView
+            android:id="@+id/next"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/glance_ink"
+            android:textSize="14sp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:visibility="gone" />
 </LinearLayout>

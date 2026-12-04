@@ -236,7 +236,19 @@ object GlanceWidgets {
         setViewVisibility(R.id.ring_caption, if (day.ring.caption.isEmpty()) View.GONE else View.VISIBLE)
         setViewVisibility(R.id.ring_check, if (day.ring.done) View.VISIBLE else View.GONE)
         setTextViewText(R.id.run, day.run)
-        if (kind == R.layout.glance_small) return@apply
+        val prayer = tap(context, "prayer", 3)
+        val upcoming = snapshot.upcomingPrayers(now, today)
+        val next = upcoming.firstOrNull()
+        if (kind == R.layout.glance_small) {
+            // The next prayer under the ring, in place of the run (PLAN.md §47.4).
+            setViewVisibility(R.id.run, if (next == null) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.next, if (next == null) View.GONE else View.VISIBLE)
+            if (next != null) {
+                setTextViewText(R.id.next, emphasis("${next.name} ${next.time}", true))
+                setOnClickPendingIntent(R.id.next, prayer)
+            }
+            return@apply
+        }
 
         // The week, beside the ring.
         val content = w - 32f
@@ -250,12 +262,14 @@ object GlanceWidgets {
         setOnClickPendingIntent(R.id.ring_box, chart)
         setTextViewText(R.id.resume, day.resume)
         setOnClickPendingIntent(R.id.resume, tap(context, "read", 2))
-        val prayer = tap(context, "prayer", 3)
-        val next = snapshot.nextPrayer(now, today)
-
         if (kind == R.layout.glance_medium) {
-            setTextViewText(R.id.next, next?.next ?: if (day.prayers == null) snapshot.text.setPlace else "")
-            setOnClickPendingIntent(R.id.next, prayer)
+            // The next prayer in ink and bold, the one after it quieter; no countdown (PLAN.md §47.4).
+            setTextViewText(R.id.next, if (next == null) snapshot.text.setPlace else emphasis("${next.name} ${next.time}", true))
+            setColour(context, R.id.next, if (next == null) R.color.glance_ink_secondary else R.color.glance_ink)
+            val after = upcoming.getOrNull(1)
+            setViewVisibility(R.id.next_after, if (after == null) View.GONE else View.VISIBLE)
+            setTextViewText(R.id.next_after, if (after == null) "" else "·   ${after.name} ${after.time}")
+            setOnClickPendingIntent(R.id.prayer_row, prayer)
             return@apply
         }
 
@@ -304,15 +318,18 @@ object GlanceWidgets {
                 setTextViewText(names[i], emphasis(p?.name ?: "", isNext))
                 setTextViewText(times[i], emphasis(p?.time ?: "", isNext))
                 val colour = if (isNext) R.color.glance_ink else R.color.glance_ink_secondary
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    // Resolved by the launcher, so it follows the phone's dark mode.
-                    setColorStateList(names[i], "setTextColor", colour)
-                    setColorStateList(times[i], "setTextColor", colour)
-                } else {
-                    setTextColor(names[i], context.getColor(colour))
-                    setTextColor(times[i], context.getColor(colour))
-                }
+                setColour(context, names[i], colour)
+                setColour(context, times[i], colour)
             }
+        }
+    }
+
+    /** A text's colour by resource: on Android 12+ resolved by the launcher, so it follows the phone's dark mode. */
+    private fun RemoteViews.setColour(context: Context, id: Int, colour: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setColorStateList(id, "setTextColor", colour)
+        } else {
+            setTextColor(id, context.getColor(colour))
         }
     }
 
