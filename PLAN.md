@@ -1867,3 +1867,60 @@ The lead (the main conversation) owns the contract, integration, every build and
 **Checks:** `dart format` clean, `flutter analyze` clean, 1188 tests pass, Kotlin `GlanceSnapshotTest` 7/7, goldens 72/72 in Docker.
 
 **Not yet done:** the arm64 APK for the A16 (C: had under 1 GB free after the goldens); the cut line (the Taraweeh bar on a device, preview images for Android 7–11).
+
+## 46. The heart: a gentle light for the day's worship (planned 2026-12-04)
+
+**Goal:** a private, calm reflection of the day's worship. A heart that starts veiled and grows clearer and brighter as the user notes the five prayers, reads the Quran and says the adhkar, and dims softly on quieter days. No name, no score, no number, no loss: the light never goes out. Ships in the 15 December release, on by default.
+
+**Sources:** the owner's design round (`mobile/docs/heart/heart-spec.md` and `heart-prototype.html`, 2026-12-04): geometry, layers and their formulas, the `nur` colour (option B), components, motion, copy. The owner's answers: no feature name (D1); prayer checks placed by the designer (D4: the heart's screen first, a leading check on Prayer times, nothing on the adhan notification); on by default (D8); release before 15 December (D10).
+
+### 46.1 Product rules
+
+1. **A reflection of what was noted, never a measure of the heart.** The screen says so; no number, percentage, badge or share.
+2. **Weights:** salah 55%, Quran 30%, dhikr 15% of a day's score (0–1).
+   - Salah: prayers noted of 5. Counted only from the first day the user notes a prayer: not noting is never read as not praying; until then the other two share the weight.
+   - Quran: pages that day against the day's target (the khatm's, else the daily goal, else 2), capped at 1; a Taraweeh night counts as a full day.
+   - Dhikr: morning 0.4 and evening 0.4 (each by the share of its collection said), any other dhikr 0.2.
+3. **The light:** at the end of a day it moves toward that day's score, up by half the gap, down by a fifth; never below 0.15. **During the day every deed adds its share** of what a full day adds (`from + ½ × score × (1 − from)`), so the first prayer noted already shows and a full day ends where the day's step puts it; it only brightens (a quieter day shows the next morning). *Found while building:* moving toward the score during the day too left most single checks invisible (one prayer is 11% of a day, below the light). Excused days and the user's notification pauses hold it steady. Computed from the records over the last 90 days, never stored, so a restore is right at once and nothing drifts.
+4. **The prayer day runs from Fajr to Fajr** (Isha after midnight is yesterday's). Only a prayer whose time has begun can be noted; without a place, all five. Yesterday can be corrected. A second tap undoes.
+5. **Excused** (today, or until ended): no reason asked, only the dates stored; it holds the light. Sensitive data: on the phone and in the user's own backup only (Data safety).
+6. **Silent:** no notification, nothing in Taraweeh mode, nothing in the widget (a later phase, owner's approval).
+
+### 46.2 Architecture
+
+```
+SalahLog (reading store, salah_log.v1)  ─┐
+AdhkarHistory (adhkar store, adhkar_days.v1) ─┤
+ReadingLog + pending, khatm, goal        ─┤──► LightModel.compute(...)  (pure, lib/data/light.dart)
+TaraweehLedger nights, notify pauses     ─┘          │ LightReading {level, from, state, days[30], firstDay, welcomeBack, radiantRun}
+                                                      ▼
+                                   heartProvider ──► HeartView (CustomPainter, spec §1) · HeartCard (More) · HeartScreen
+                                   salahProvider (save before show) ◄── PrayerCheck (heart screen, Prayer times row)
+```
+
+- `lib/data/salah_log.dart`: days → prayers noted; excused spans; 400 days kept; unreadable record kept aside (store rule).
+- `lib/data/adhkar.dart`: `AdhkarHistory`, a day's summary (`m`, `e` fractions, `o` other) written with each count; today's counts unchanged.
+- `lib/data/light.dart`: the model above, with `HeartLayers.at(L)` (spec §1.3) so the painter has no rule of its own.
+- `lib/features/heart/`: `heart_controller.dart` (providers, the prayer day, what may be noted), `heart_view.dart` (painter + brighten), `heart_card.dart`, `heart_screen.dart`, `prayer_check.dart`, `excused_sheet.dart`, `heart_intro.dart`.
+- Theme: `RafiqColors.nur` (#E6C07B dark / #94621A light) and `onNur`; DESIGN.md §2.3 gains its one meaning: the heart's light only.
+- Settings: `heart_shown` (default on; off hides the card and the Prayer times checks), `heart_intro_seen`. Kill switch: `--dart-define=HEART=false`.
+- **Room for the next tier (owner's idea):** `LightReading.radiantRun` (days in a row ending radiant) is computed and tested, unused by the UI: a later "glow" of the interface would read it, behind its own decision (it would need an exception to Rubric's "nothing pulses or loops").
+
+### 46.3 Order of work (lead: build, tests, commits as Bachar02, no AI trace)
+
+1. Tokens, data (salah log, adhkar history), the model with its tests.
+2. The heart painter and the card, screen, checks, excused sheet, intro; Prayer times row; Settings switch; strings en/fr/ar.
+3. Tests: model (rise, decay, floor, held days, salah untracked, Fajr boundary, welcome back, first day), store round trip and unreadable record, widgets (note/undo, not yet, no place, before Fajr, yesterday, excused, intro once, hidden), accessibility (200%, both themes), goldens (card, screen light/dark/ar, Prayer times with checks, intro).
+4. Emulator pass, PLAN §46 results, release build.
+
+**Not regressed:** the adhan, the planner and alarm budget, the reading run and milestones, the TodayCard and the widget, backup/restore, Taraweeh mode.
+
+### 46.4 Results, day 1 (2026-12-04)
+
+**Built:** the records (`salah_log.v1`, `adhkar_days.v1`), the light model, the heart drawn to the spec's six layers, the card at the top of More, the heart's screen (prayers, yesterday, before Fajr, no place, excused, the strip), the leading check on Prayer times, the Settings switch, the one-time introduction, `nur`/`onNur`, 56 strings in en/fr/ar (fr/ar for native review), the kill switch `--dart-define=HEART=false`.
+
+**Decisions taken while building:** during the day each deed adds its share (46.1, rule 3), else most single checks were invisible; the excused choice uses the app's own choice sheet (a tap chooses, as everywhere in Settings) rather than radios and Done; past a day's target the Quran row says "4 pages", not "4 of 2"; the design files moved to `mobile/docs/heart/`. Tests that open a lower row of More now scroll to it (`openMoreRow`): the list is lazy and the heart card pushed those rows past what is built.
+
+**Checks:** `dart format` clean, `flutter analyze` clean, 1225 tests pass (+37), goldens 76/76 in Docker (5 new: `more_heart`, `heart`, `heart_dark`, `ar_heart`, `heart_intro`; re-rendered: `more`, `more_today`, `ar_more_today`, `prayer_times`, `ar_prayer_times`, `prayer_alert`, `settings`, `fr_settings`).
+
+**Not yet:** the owner's approval of the goldens; the emulator pass (the brighten on a device, Arabic, the intro once, a restore); native fr/ar review of the 56 strings; the closing caption's second sentence to be confirmed by the owner.

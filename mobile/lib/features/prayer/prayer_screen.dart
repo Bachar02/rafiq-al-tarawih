@@ -14,6 +14,9 @@ import '../../app/theme.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../data/prayer_settings.dart';
 import '../../l10n/l10n.dart';
+import '../../data/khatm.dart' show dateOnly;
+import '../heart/heart_controller.dart' show heartShownProvider, salahProvider;
+import '../heart/heart_parts.dart' show PrayerCheck;
 import '../myday/my_day_summary.dart';
 import 'adhan_sync.dart';
 import 'place_screen.dart';
@@ -200,6 +203,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     final next = table?.next;
     final status = settings.adhanOn ? ref.watch(adhanStatusProvider).value : null;
     final adjusted = Prayer.called.where((p) => settings.offsetOf(p) != 0).length;
+    // The heart's prayer checks (PLAN.md §46): today's rows, a prayer whose
+    // time has come. Before Fajr every row is still to come.
+    final heart = ref.watch(heartShownProvider);
+    final today = dateOnly(now);
+    final noted = heart ? ref.watch(salahProvider).on(today) : const <Prayer>{};
     final secondary = RubricText.label.copyWith(color: c.inkSecondary);
     return ListView(
       key: const ValueKey('times'),
@@ -238,6 +246,19 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                   onTap: settings.adhanOn && moment.prayer.isCalled
                       ? () => _chooseAlert(moment.prayer, settings.alertOf(moment.prayer))
                       : null,
+                  // Every row keeps the slot, so the names stay in one column.
+                  check: !heart
+                      ? null
+                      : !moment.prayer.isCalled
+                          ? const SizedBox(width: 48)
+                          : PrayerCheck(
+                              prayer: moment.prayer,
+                              noted: noted.contains(moment.prayer),
+                              enabled: !moment.at.isAfter(now),
+                              disc: 24,
+                              dotWhenDisabled: true,
+                              onChanged: (on) => ref.read(salahProvider.notifier).note(today, moment.prayer, on),
+                            ),
                 ),
             ],
           ),
@@ -328,7 +349,12 @@ class _PrayerRow extends StatelessWidget {
     required this.next,
     required this.passed,
     required this.onTap,
+    this.check,
   });
+
+  /// The heart's check at the row's start (PLAN.md §46): its own target,
+  /// apart from the row's (which chooses the adhan's sound).
+  final Widget? check;
 
   final String name;
   final String time;
@@ -352,7 +378,7 @@ class _PrayerRow extends StatelessWidget {
     final l = context.l10n;
     final c = context.colors;
     final style = RubricText.label.copyWith(color: passed ? c.inkSecondary : c.ink);
-    return MergeSemantics(
+    final row = MergeSemantics(
       child: Semantics(
         selected: next,
         onTapHint: onTap == null ? null : l.hintAdhanAlert,
@@ -362,7 +388,12 @@ class _PrayerRow extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: RubricSpace.s4, vertical: RubricSpace.s2),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                check == null ? RubricSpace.s4 : 0,
+                RubricSpace.s2,
+                RubricSpace.s4,
+                RubricSpace.s2,
+              ),
               // The name at one end, the time and its icon at the other; with
               // very large text on a narrow phone, the time goes under the name.
               child: Wrap(
@@ -400,6 +431,13 @@ class _PrayerRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (check == null) return row;
+    return Row(
+      children: [
+        Padding(padding: const EdgeInsetsDirectional.only(start: RubricSpace.s1), child: check),
+        Expanded(child: row),
+      ],
     );
   }
 }

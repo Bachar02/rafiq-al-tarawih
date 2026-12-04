@@ -2856,4 +2856,195 @@ class AppLocalizationsFr extends AppLocalizations {
   String glanceTaraweeh(int juz) {
     return 'Tarawih · juz $juz sur 30';
   }
+
+  @override
+  String get heartTitle => 'Lumière du jour';
+
+  @override
+  String get heartStateResting => 'Au repos';
+
+  @override
+  String get heartStateGentle => 'Douce';
+
+  @override
+  String get heartStateGrowing => 'Grandissante';
+
+  @override
+  String get heartStateBright => 'Vive';
+
+  @override
+  String get heartStateRadiant => 'Rayonnante';
+
+  @override
+  String get heartSentenceResting => 'La lumière se repose. Elle ne s’éteint jamais.';
+
+  @override
+  String get heartSentenceGentle => 'Une douce lumière se rassemble.';
+
+  @override
+  String get heartSentenceGrowing => 'La lumière grandit, peu à peu.';
+
+  @override
+  String get heartSentenceBright => 'La lumière est vive et claire aujourd’hui.';
+
+  @override
+  String get heartSentenceRadiant => 'La lumière rayonne. Qu’elle reste avec vous.';
+
+  @override
+  String get heartWelcome => 'Bon retour. La lumière ne faisait que se reposer.';
+
+  @override
+  String get heartFirstDay => 'Votre lumière commence ici. Elle grandit avec ce que vous notez.';
+
+  @override
+  String get heartClosing => 'Un reflet de ce que vous avez noté, rien de plus. Dieu seul connaît les cœurs.';
+
+  @override
+  String get heartTodaysPrayers => 'Prières du jour';
+
+  @override
+  String heartDayPrayers(String day) {
+    return 'Prières de $day';
+  }
+
+  @override
+  String get heartYesterday => 'Hier';
+
+  @override
+  String get heartToday => 'Aujourd’hui';
+
+  @override
+  String heartFajrBegins(String time) {
+    return 'Le Fajr commence à $time';
+  }
+
+  @override
+  String get heartQuran => 'Coran';
+
+  @override
+  String heartPages(int read, int target) {
+    return '$read pages sur $target';
+  }
+
+  @override
+  String get heartTaraweeh => 'Tarawih';
+
+  @override
+  String get heartRemembrance => 'Dhikr';
+
+  @override
+  String get heartMorning => 'Matin';
+
+  @override
+  String get heartEvening => 'Soir';
+
+  @override
+  String get heartLast30 => '30 derniers jours';
+
+  @override
+  String get heart30Ago => 'Il y a 30 jours';
+
+  @override
+  String get heartStripFirst => 'Vos journées viendront ici.';
+
+  @override
+  String get heartExcused => 'Dispense de prière';
+
+  @override
+  String get heartExcusedToday => 'Dispense de prière · aujourd’hui';
+
+  @override
+  String get heartExcusedDays => 'Dispense de prière · jusqu’à ce que vous l’arrêtiez';
+
+  @override
+  String get heartHeld => 'Votre lumière reste stable.';
+
+  @override
+  String get heartResume => 'Reprendre les prières';
+
+  @override
+  String get heartExcusedBody => 'Votre lumière reste stable pendant la dispense. Aucune raison n’est demandée.';
+
+  @override
+  String get heartExcusedSeveral => 'Plusieurs jours, jusqu’à ce que je l’arrête';
+
+  @override
+  String get heartDone => 'Terminé';
+
+  @override
+  String get heartNoPlace => 'Définissez votre position pour voir les horaires';
+
+  @override
+  String get heartNoPlaceCaption => 'Sans horaires, chaque prière peut être notée.';
+
+  @override
+  String get heartIntroTitle => 'Une douce lumière pour votre journée';
+
+  @override
+  String get heartIntroBody =>
+      'Ce cœur reflète votre journée d’adoration. Il s’éclaire quand vous notez vos prières, votre Coran et votre dhikr, et se repose les jours plus calmes. Il reste privé, et sa lumière ne s’éteint jamais.';
+
+  @override
+  String get heartBegin => 'Commencer';
+
+  @override
+  String get heartHide => 'Le masquer';
+
+  @override
+  String get heartIntroNote => 'Vous pouvez le masquer à tout moment dans les Réglages.';
+
+  @override
+  String get heartSetting => 'Afficher le cœur';
+
+  @override
+  String get heartSettingDetail => 'Dans Plus, avec les prières à cocher dans Horaires';
+
+  @override
+  String semHeartCard(String state, String list) {
+    return 'Lumière du jour : $state. Notées : $list.';
+  }
+
+  @override
+  String semHeartCardExcused(String state) {
+    return 'Lumière du jour : $state.';
+  }
+
+  @override
+  String get semHeartNone => 'rien pour l’instant';
+
+  @override
+  String semHeart(String state, String sentence) {
+    return 'Lumière du jour : $state. $sentence';
+  }
+
+  @override
+  String semPrayerNoted(String prayer) {
+    return '$prayer, notée';
+  }
+
+  @override
+  String semPrayerNotNoted(String prayer) {
+    return '$prayer, non notée';
+  }
+
+  @override
+  String semPrayerNotYet(String prayer) {
+    return '$prayer, pas encore l’heure';
+  }
+
+  @override
+  String get semHintNote => 'noter';
+
+  @override
+  String get semHintUndo => 'annuler';
+
+  @override
+  String semHeartAnnounce(String state) {
+    return 'La lumière est maintenant $state.';
+  }
+
+  @override
+  String semHeartStrip(String state) {
+    return 'Lumière des 30 derniers jours. Aujourd’hui : $state.';
+  }
 }

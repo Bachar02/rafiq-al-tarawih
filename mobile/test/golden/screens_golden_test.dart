@@ -19,8 +19,10 @@ import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/khatm.dart';
 import 'package:rafiq/data/note.dart';
 import 'package:rafiq/data/prayer_settings.dart';
+import 'package:rafiq/data/adhkar.dart' show AdhkarStore;
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/data/taraweeh_ledger.dart';
+import 'package:rafiq/features/heart/heart_card.dart';
 import 'package:rafiq/features/progress/today_card.dart';
 
 import 'package:rafiq/services/location.dart';
@@ -613,6 +615,77 @@ void main() {
 
     Map<String, Object> prayerPrefs(PrayerSettings settings) =>
         {PrayerSettingsStore.key: jsonEncode(settings.toJson())};
+
+    /// The heart's records (PLAN.md §46): [prayers] of five noted on each of
+    /// the last [days] days and today, with both adhkar on those days.
+    Map<String, Object> heartRecords({int days = 10, int prayers = 5, int today = 3}) {
+      const names = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      final salah = <String, List<String>>{}, dhikr = <String, Object>{};
+      for (var i = 0; i <= days; i++) {
+        final key = ReadingLog.dayKey(DateTime(2026, 11, 4 - i));
+        salah[key] = names.take(i == 0 ? today : prayers).toList();
+        if (i > 0) dhikr[key] = {'m': 1.0, 'e': 1.0, 'o': true};
+      }
+      return {
+        PrefsReadingStore.salahKey: jsonEncode({'v': 1, 'days': salah}),
+        AdhkarStore.historyKey: jsonEncode({'v': 1, 'days': dhikr}),
+      };
+    }
+
+    testWidgets('the heart: a bright week, three prayers noted today, light', (tester) async {
+      await launch(
+        tester,
+        prefs: {...season(today: 4), ...heartRecords(), ...prayerPrefs(tunisWithAdhan), 'theme_mode': 'light'},
+        taraweeh: false,
+      );
+      await settle(tester);
+      await tapNav(tester, 'More');
+      await settle(tester);
+      await expectGolden(tester, 'more_heart');
+      await tester.tap(find.byType(HeartCard));
+      await settle(tester);
+      await expectGolden(tester, 'heart');
+    });
+
+    testWidgets('the heart: a quieter week, dark', (tester) async {
+      await launch(
+        tester,
+        prefs: {...heartRecords(days: 6, prayers: 2, today: 1), ...prayerPrefs(tunisWithAdhan), 'theme_mode': 'dark'},
+        taraweeh: false,
+      );
+      await settle(tester);
+      await tapNav(tester, 'More');
+      await tester.tap(find.byType(HeartCard));
+      await settle(tester);
+      await expectGolden(tester, 'heart_dark');
+    });
+
+    testWidgets('the heart, Arabic interface: right to left, dark', (tester) async {
+      await launch(
+        tester,
+        prefs: {
+          ...season(today: 2),
+          ...heartRecords(days: 8, prayers: 4),
+          ...prayerPrefs(tunisWithAdhan),
+          'theme_mode': 'dark',
+          'language': 'ar',
+        },
+        taraweeh: false,
+      );
+      await settle(tester);
+      await tapNav(tester, 'المزيد');
+      await tester.tap(find.byType(HeartCard));
+      await settle(tester);
+      await expectGolden(tester, 'ar_heart');
+    });
+
+    testWidgets('the heart: the one-time introduction, light', (tester) async {
+      await launch(tester, prefs: {'theme_mode': 'light', 'heart_intro_seen': false}, taraweeh: false);
+      await settle(tester);
+      await tapNav(tester, 'More');
+      await settle(tester);
+      await expectGolden(tester, 'heart_intro');
+    });
 
     /// Tuesday 10 November 2026, half past nine: Dhuhr is next.
     final morning = DateTime(2026, 11, 10, 9, 30);

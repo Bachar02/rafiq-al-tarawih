@@ -275,6 +275,9 @@ Tokens live in `lib/app/theme.dart` (from the Phase 3 handoff `tokens.json`).
   current ayah's margin rule and end marker, the Return-to-imam marker. Never errors, the
   microphone, buttons or decoration. Needs-your-action states use lapis (`signal`) with an icon
   and words. Elevation by lightness only; no shadows, no cards around ayahs.
+  **Nur (`nur`, a lamp gold: #E6C07B dark, #94621A light) has one meaning too: the heart's light**
+  (PLAN.md §46): the heart's inner light and halo, a noted prayer, a completed Quran or dhikr mark.
+  Never text, never a button, never anywhere else; its glyph colour is `onNur`.
 - **Themes:** the reader follows the phone (system by default; a theme an earlier version saved is
   kept). Taraweeh mode is dark whatever the reader uses, unless *Dark during Taraweeh* is off: a theme
   scoped to its route, carried into screens opened from it, so the reader underneath never changes.

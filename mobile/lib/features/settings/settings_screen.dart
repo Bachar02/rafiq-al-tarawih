@@ -15,6 +15,7 @@ import '../../l10n/l10n.dart';
 import '../../services/server_health.dart';
 import '../bench/asr_bench_screen.dart';
 import '../backup/backup_settings.dart';
+import '../heart/heart_controller.dart' show heartBuilt;
 import '../notifications/notifications_screen.dart';
 import '../notifications/notify_log_screen.dart';
 import '../study/study_source_sheet.dart';
@@ -127,6 +128,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (layout != null) await ref.read(settingsProvider.notifier).update((s) => s.copyWith(readingLayout: layout));
   }
 
+  /// The heart shown or hidden (PLAN.md §46); its records stay.
+  void _setHeart(bool on) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(heartShown: on));
+
   Future<void> _chooseGoal(int current) async {
     final l = context.l10n;
     final goal = await _choose(
@@ -188,6 +192,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 value: goalLabel(l, settings.dailyGoalPages),
                 onTap: () => _chooseGoal(settings.dailyGoalPages),
               ),
+              if (heartBuilt)
+                RubricRow(
+                  label: l.heartSetting,
+                  detail: l.heartSettingDetail,
+                  onTap: () => _setHeart(!settings.heartShown),
+                  trailing: Switch(value: settings.heartShown, onChanged: _setHeart),
+                ),
               RubricRow(
                 label: l.appearance,
                 value: appearanceLabel(l, settings.themeMode),

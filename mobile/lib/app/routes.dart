@@ -25,6 +25,7 @@ import '../features/search/search_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/study/study_screen.dart';
 import '../data/study_text.dart';
+import '../features/heart/heart_screen.dart';
 import 'providers.dart';
 import 'theme.dart';
 
@@ -44,6 +45,7 @@ abstract final class AppRoutes {
   static const placeName = '/prayer/place';
   static const myDayName = '/myday';
   static const taskEditName = '/myday/task';
+  static const heartName = '/heart';
 
   /// A route that keeps the theme it was opened from: settings opened in
   /// (dark) Taraweeh mode stay dark, as do their sheets and dialogs.
@@ -116,6 +118,10 @@ abstract final class AppRoutes {
   /// Add a task ([task] null) or edit one; says what was done.
   static Future<TaskEditResult?> taskEdit(BuildContext context, {DayTask? task}) => Navigator.of(context)
       .push<TaskEditResult>(_route<TaskEditResult>(context, taskEditName, (_) => TaskEditScreen(task: task)));
+
+  /// The heart's screen (PLAN.md §46).
+  static Future<void> heart(BuildContext context) =>
+      Navigator.of(context).push(_route<void>(context, heartName, (_) => const HeartScreen()));
 
   /// The khatm planner.
   static Future<void> khatm(BuildContext context) =>

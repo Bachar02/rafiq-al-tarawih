@@ -12,11 +12,13 @@ import '../khatm/khatm_screen.dart' show khatmTimeLine;
 import '../myday/my_day_screen.dart' show todaysTasks;
 import '../prayer/prayer_controller.dart';
 import '../prayer/prayer_screen.dart' show clockLabel;
+import '../heart/heart_card.dart';
+import '../heart/heart_controller.dart' show heartShownProvider;
 import '../progress/today_card.dart';
 import '../reader/reading_session.dart' show planPagesReadOn;
 
-/// Everything that is not the text itself: today's reading first (the
-/// TodayCard, PLAN.md §45), then prayer times and the adhan, My Day, the
+/// Everything that is not the text itself: the heart (PLAN.md §46) and
+/// today's reading first (the TodayCard, PLAN.md §45), then prayer times and the adhan, My Day, the
 /// adhkar, the duas, translation and tafsir, the khatm planner and settings.
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -40,6 +42,11 @@ class MoreScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(RubricSpace.gutter, 0, RubricSpace.gutter, RubricSpace.s8),
         children: [
           const SizedBox(height: RubricSpace.s2),
+          // The heart above the reading (PLAN.md §46), unless hidden.
+          if (ref.watch(heartShownProvider)) ...[
+            const HeartCard(),
+            const SizedBox(height: RubricSpace.s3),
+          ],
           const TodayCard(),
           const SizedBox(height: RubricSpace.s4),
           RubricGroup(

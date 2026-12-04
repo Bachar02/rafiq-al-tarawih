@@ -26,6 +26,7 @@ import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/quran.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/data/reading_times.dart';
+import 'package:rafiq/data/salah_log.dart';
 import 'package:rafiq/data/settings.dart';
 import 'package:rafiq/data/study_text.dart';
 import 'package:rafiq/data/taraweeh_khatm.dart';
@@ -490,6 +491,10 @@ class FailingStore implements ReadingStore {
   ReadingTimes readingTimes() => _inner.readingTimes();
   @override
   Future<bool> saveReadingTimes(ReadingTimes t) async => !failing && await _inner.saveReadingTimes(t);
+  @override
+  SalahLog salahLog() => _inner.salahLog();
+  @override
+  Future<bool> saveSalahLog(SalahLog log) async => !failing && await _inner.saveSalahLog(log);
 }
 
 Quran? _quran;
@@ -583,7 +588,8 @@ class Harness {
   FakeEngine get engine => engines.last;
 
   static Future<Harness> create({Map<String, Object> prefs = const {}}) async {
-    SharedPreferences.setMockInitialValues(prefs);
+    // The heart's one-time introduction is its own tests' business.
+    SharedPreferences.setMockInitialValues({'heart_intro_seen': true, ...prefs});
     return Harness._(await SharedPreferences.getInstance());
   }
 
