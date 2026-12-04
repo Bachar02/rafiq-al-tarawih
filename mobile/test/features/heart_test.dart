@@ -82,7 +82,7 @@ void main() {
       await tapNav(tester, 'More');
       expect(find.byType(HeartCard), findsOneWidget);
       expect(tester.getRect(find.byType(HeartCard)).bottom, lessThan(tester.getRect(find.byType(TodayCard)).top));
-      expect(find.bySemanticsLabel('Today’s light: Resting. Noted: nothing yet.'), findsOneWidget,
+      expect(find.bySemanticsLabel('Today’s light: Veiled. Noted: nothing yet.'), findsOneWidget,
           reason: 'one button, said whole');
       await tester.tap(find.byType(HeartCard));
       await settle(tester);

@@ -4623,65 +4623,65 @@ abstract class AppLocalizations {
   /// **'Today\'s light'**
   String get heartTitle;
 
-  /// The heart (PLAN.md §46). State word: the light at its quietest.
+  /// The heart (PLAN.md §46). State word (PLAN.md §47.3, set C): the light at its quietest, still veiled.
   ///
   /// In en, this message translates to:
-  /// **'Resting'**
-  String get heartStateResting;
+  /// **'Veiled'**
+  String get heartStateVeiled;
 
   /// The heart (PLAN.md §46). State word.
   ///
   /// In en, this message translates to:
-  /// **'Gentle'**
-  String get heartStateGentle;
+  /// **'Clearing'**
+  String get heartStateClearing;
 
   /// The heart (PLAN.md §46). State word.
   ///
   /// In en, this message translates to:
-  /// **'Growing'**
-  String get heartStateGrowing;
+  /// **'Clear'**
+  String get heartStateClear;
 
   /// The heart (PLAN.md §46). State word.
   ///
   /// In en, this message translates to:
-  /// **'Bright'**
-  String get heartStateBright;
+  /// **'Shining'**
+  String get heartStateShining;
 
   /// The heart (PLAN.md §46). State word: the brightest.
   ///
   /// In en, this message translates to:
-  /// **'Radiant'**
-  String get heartStateRadiant;
+  /// **'Luminous'**
+  String get heartStateLuminous;
 
   /// The heart (PLAN.md §46). Sentence under the heart.
   ///
   /// In en, this message translates to:
-  /// **'The light is resting. It never goes out.'**
-  String get heartSentenceResting;
+  /// **'The light is veiled. It never goes out.'**
+  String get heartSentenceVeiled;
 
   /// The heart (PLAN.md §46). Sentence under the heart.
   ///
   /// In en, this message translates to:
-  /// **'A gentle light is gathering.'**
-  String get heartSentenceGentle;
+  /// **'The veil is clearing, little by little.'**
+  String get heartSentenceClearing;
 
   /// The heart (PLAN.md §46). Sentence under the heart.
   ///
   /// In en, this message translates to:
-  /// **'The light is growing, little by little.'**
-  String get heartSentenceGrowing;
+  /// **'The light is clear today.'**
+  String get heartSentenceClear;
 
   /// The heart (PLAN.md §46). Sentence under the heart.
   ///
   /// In en, this message translates to:
-  /// **'The light is bright and clear today.'**
-  String get heartSentenceBright;
+  /// **'The light is shining today.'**
+  String get heartSentenceShining;
 
   /// The heart (PLAN.md §46). Sentence under the heart.
   ///
   /// In en, this message translates to:
-  /// **'The light is radiant. May it stay with you.'**
-  String get heartSentenceRadiant;
+  /// **'The light is luminous. May it stay with you.'**
+  String get heartSentenceLuminous;
 
   /// The heart (PLAN.md §46). After three quiet days, until something is noted.
   ///

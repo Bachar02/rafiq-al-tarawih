@@ -2861,34 +2861,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get heartTitle => 'Lumière du jour';
 
   @override
-  String get heartStateResting => 'Au repos';
+  String get heartStateVeiled => 'Voilée';
 
   @override
-  String get heartStateGentle => 'Douce';
+  String get heartStateClearing => 'S’éclaircit';
 
   @override
-  String get heartStateGrowing => 'Grandissante';
+  String get heartStateClear => 'Claire';
 
   @override
-  String get heartStateBright => 'Vive';
+  String get heartStateShining => 'Brillante';
 
   @override
-  String get heartStateRadiant => 'Rayonnante';
+  String get heartStateLuminous => 'Lumineuse';
 
   @override
-  String get heartSentenceResting => 'La lumière se repose. Elle ne s’éteint jamais.';
+  String get heartSentenceVeiled => 'La lumière est voilée. Elle ne s’éteint jamais.';
 
   @override
-  String get heartSentenceGentle => 'Une douce lumière se rassemble.';
+  String get heartSentenceClearing => 'Le voile se lève, peu à peu.';
 
   @override
-  String get heartSentenceGrowing => 'La lumière grandit, peu à peu.';
+  String get heartSentenceClear => 'La lumière est claire aujourd’hui.';
 
   @override
-  String get heartSentenceBright => 'La lumière est vive et claire aujourd’hui.';
+  String get heartSentenceShining => 'La lumière brille aujourd’hui.';
 
   @override
-  String get heartSentenceRadiant => 'La lumière rayonne. Qu’elle reste avec vous.';
+  String get heartSentenceLuminous => 'La lumière rayonne. Qu’elle reste avec vous.';
 
   @override
   String get heartWelcome => 'Bon retour. La lumière ne faisait que se reposer.';

@@ -29,23 +29,25 @@ import 'reading_stats.dart' show PauseSpan, nextDay, previousDay;
 import 'reading_store.dart' show ReadingLog;
 import 'salah_log.dart';
 
-/// The light in words, for the card, the sentence and screen readers.
+/// The light in words, for the card, the sentence and screen readers: the
+/// owner's set (PLAN.md §47.3), veiled, then clearing, clear, shining,
+/// luminous. They describe the light, never the person.
 enum LightState {
-  resting,
-  gentle,
-  growing,
-  bright,
-  radiant;
+  veiled,
+  clearing,
+  clear,
+  shining,
+  luminous;
 
   static LightState of(double level) => level < 0.3
-      ? resting
+      ? veiled
       : level < 0.5
-          ? gentle
+          ? clearing
           : level < 0.7
-              ? growing
+              ? clear
               : level < 0.9
-                  ? bright
-                  : radiant;
+                  ? shining
+                  : luminous;
 }
 
 /// What one day held.
@@ -191,7 +193,7 @@ class LightReading {
     required this.days,
     required this.firstDay,
     required this.welcomeBack,
-    required this.radiantRun,
+    required this.luminousRun,
   });
 
   /// Now, from [LightModel.floor] to 1.
@@ -220,9 +222,9 @@ class LightReading {
   /// Back after at least three quiet days, nothing noted yet today.
   final bool welcomeBack;
 
-  /// Days in a row, to today, ending radiant. Not shown yet: room for a
+  /// Days in a row, to today, ending luminous. Not shown yet: room for a
   /// later tier of the light (PLAN.md §46.2).
-  final int radiantRun;
+  final int luminousRun;
 
   LightState get state => LightState.of(level);
 }
@@ -304,7 +306,7 @@ abstract final class LightModel {
       days: List.unmodifiable(days),
       firstDay: !start.isBefore(today),
       welcomeBack: welcome,
-      radiantRun: run,
+      luminousRun: run,
     );
   }
 }

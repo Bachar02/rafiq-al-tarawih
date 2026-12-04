@@ -67,7 +67,7 @@ void main() {
       final r = LightModel.compute(const LightInputs(), d(10).add(const Duration(hours: 9)));
       expect(r.level, LightModel.floor);
       expect(r.firstDay, isTrue);
-      expect(r.state, LightState.resting);
+      expect(r.state, LightState.veiled);
       expect(r.days.where((x) => x != null), hasLength(1), reason: 'only today has a cell');
       expect(r.welcomeBack, isFalse);
     });
@@ -116,14 +116,14 @@ void main() {
       final before = LightModel.compute(
           LightInputs(salah: prayed(full), log: read(pages), adhkar: dhikr), d(15).add(const Duration(hours: 8)));
       expect(before.level, greaterThan(0.99));
-      expect(before.state, LightState.radiant);
-      expect(before.radiantRun, greaterThanOrEqualTo(10));
+      expect(before.state, LightState.luminous);
+      expect(before.luminousRun, greaterThanOrEqualTo(10));
 
       final away = LightModel.compute(
           LightInputs(salah: prayed(full), log: read(pages), adhkar: dhikr), d(18).add(const Duration(hours: 8)));
       expect(away.level, closeTo(before.level * 0.512, 0.01));
       expect(away.welcomeBack, isTrue);
-      expect(away.radiantRun, 0);
+      expect(away.luminousRun, 0);
 
       final back = LightModel.compute(
         LightInputs(salah: prayed({...full, d(18): 5}), log: read({...pages, d(18): 2}), adhkar: dhikr),
@@ -235,11 +235,11 @@ void main() {
 
   group('LightState', () {
     test('thresholds', () {
-      expect(LightState.of(0.15), LightState.resting);
-      expect(LightState.of(0.3), LightState.gentle);
-      expect(LightState.of(0.5), LightState.growing);
-      expect(LightState.of(0.7), LightState.bright);
-      expect(LightState.of(0.9), LightState.radiant);
+      expect(LightState.of(0.15), LightState.veiled);
+      expect(LightState.of(0.3), LightState.clearing);
+      expect(LightState.of(0.5), LightState.clear);
+      expect(LightState.of(0.7), LightState.shining);
+      expect(LightState.of(0.9), LightState.luminous);
     });
   });
 

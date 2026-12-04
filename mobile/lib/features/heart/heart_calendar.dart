@@ -37,11 +37,11 @@ class LightCalendar extends StatefulWidget {
   /// The dot's strength by the light it ended at: never empty once the
   /// heart began, so a quiet day still shows as a day.
   static double alphaOf(double level) => switch (LightState.of(level)) {
-        LightState.resting => 0.22,
-        LightState.gentle => 0.42,
-        LightState.growing => 0.62,
-        LightState.bright => 0.82,
-        LightState.radiant => 1,
+        LightState.veiled => 0.22,
+        LightState.clearing => 0.42,
+        LightState.clear => 0.62,
+        LightState.shining => 0.82,
+        LightState.luminous => 1,
       };
 
   @override

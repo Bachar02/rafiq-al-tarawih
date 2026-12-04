@@ -2845,34 +2845,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get heartTitle => 'Today\'s light';
 
   @override
-  String get heartStateResting => 'Resting';
+  String get heartStateVeiled => 'Veiled';
 
   @override
-  String get heartStateGentle => 'Gentle';
+  String get heartStateClearing => 'Clearing';
 
   @override
-  String get heartStateGrowing => 'Growing';
+  String get heartStateClear => 'Clear';
 
   @override
-  String get heartStateBright => 'Bright';
+  String get heartStateShining => 'Shining';
 
   @override
-  String get heartStateRadiant => 'Radiant';
+  String get heartStateLuminous => 'Luminous';
 
   @override
-  String get heartSentenceResting => 'The light is resting. It never goes out.';
+  String get heartSentenceVeiled => 'The light is veiled. It never goes out.';
 
   @override
-  String get heartSentenceGentle => 'A gentle light is gathering.';
+  String get heartSentenceClearing => 'The veil is clearing, little by little.';
 
   @override
-  String get heartSentenceGrowing => 'The light is growing, little by little.';
+  String get heartSentenceClear => 'The light is clear today.';
 
   @override
-  String get heartSentenceBright => 'The light is bright and clear today.';
+  String get heartSentenceShining => 'The light is shining today.';
 
   @override
-  String get heartSentenceRadiant => 'The light is radiant. May it stay with you.';
+  String get heartSentenceLuminous => 'The light is luminous. May it stay with you.';
 
   @override
   String get heartWelcome => 'Welcome back. The light was only resting.';

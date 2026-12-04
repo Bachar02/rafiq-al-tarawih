@@ -2917,34 +2917,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get heartTitle => 'نور اليوم';
 
   @override
-  String get heartStateResting => 'في سكون';
+  String get heartStateVeiled => 'محجوب';
 
   @override
-  String get heartStateGentle => 'لطيف';
+  String get heartStateClearing => 'ينجلي';
 
   @override
-  String get heartStateGrowing => 'يزداد';
+  String get heartStateClear => 'صافٍ';
 
   @override
-  String get heartStateBright => 'مشرق';
+  String get heartStateShining => 'ساطع';
 
   @override
-  String get heartStateRadiant => 'متلألئ';
+  String get heartStateLuminous => 'منير';
 
   @override
-  String get heartSentenceResting => 'النور في سكون، ولا ينطفئ أبدًا.';
+  String get heartSentenceVeiled => 'النور محجوب، ولا ينطفئ أبدًا.';
 
   @override
-  String get heartSentenceGentle => 'نورٌ لطيف يتجمّع.';
+  String get heartSentenceClearing => 'الحجاب ينجلي شيئًا فشيئًا.';
 
   @override
-  String get heartSentenceGrowing => 'النور يزداد شيئًا فشيئًا.';
+  String get heartSentenceClear => 'النور صافٍ اليوم.';
 
   @override
-  String get heartSentenceBright => 'النور مشرقٌ صافٍ اليوم.';
+  String get heartSentenceShining => 'النور ساطع اليوم.';
 
   @override
-  String get heartSentenceRadiant => 'النور متلألئ، أدامه الله عليك.';
+  String get heartSentenceLuminous => 'النور منير، أدامه الله عليك.';
 
   @override
   String get heartWelcome => 'أهلًا بعودتك. كان النور في سكونٍ فقط.';

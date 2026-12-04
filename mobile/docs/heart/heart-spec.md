@@ -73,6 +73,8 @@ At 0.15 the inner light is still 0.12, so the light never goes out. Only the hal
 
 States (used for words and screen readers): resting < 0.3 ≤ gentle < 0.5 ≤ growing < 0.7 ≤ bright < 0.9 ≤ radiant.
 
+> **Changed 2026-12-04 (PLAN.md §47.3, the owner's set C):** the five states are now **veiled < 0.3 ≤ clearing < 0.5 ≤ clear < 0.7 ≤ shining < 0.9 ≤ luminous**, at the same thresholds. The words and sentences in §8 are replaced by those in `lib/l10n/app_*.arb` (`heartState*`, `heartSentence*`).
+
 ### 1.4 Sizes
 
 | Place | Heart box | Halo overflow |
