@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart of the day · prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&family=Amiri&display=swap" rel="stylesheet">
+<style>
+/* ---------- Rubric tokens ---------- */
+.th-dark{--ground:#100E0C;--surface:#17140F;--raised:#1E1A15;--hair:#2C2721;--ink:#E8E1D2;--ink2:#9C9384;--ink3:#6B6358;--signal:#93A9D6;--nur:#E6C07B;--onnur:#100E0C}
+.th-light{--ground:#F2ECE0;--surface:#F8F4EC;--raised:#FFFFFF;--hair:#D9D0C0;--ink:#1C1915;--ink2:#655E53;--ink3:#8C8375;--signal:#3D5A99;--nur:#94621A;--onnur:#FFFFFF}
+.opt-B{--lamp:var(--nur);--onlamp:var(--onnur)}
+.opt-A{--lamp:var(--ink);--onlamp:var(--ground)}
+:root{--ts:1;--ease:cubic-bezier(.2,0,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:#0A0908;color:#CFC7B8}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* ---------- page chrome (not part of the design) ---------- */
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:12px 20px;background:#14120F;border-bottom:1px solid #2C2721;font-size:13px}
+.bar label{display:flex;gap:6px;align-items:center}
+.bar input[type=range]{width:200px}
+.bar select,.bar .pbtn{background:#1E1A15;color:#E8E1D2;border:1px solid #3A342C;border-radius:6px;padding:6px 10px;font-size:13px}
+.bar .pbtn{cursor:pointer}
+.bar output{min-width:96px;font-variant-numeric:tabular-nums;color:#E8E1D2}
+h2.sec{font:500 13px/18px 'IBM Plex Sans';letter-spacing:.08em;text-transform:uppercase;color:#9C9384;padding:28px 20px 12px}
+.note{font-size:13px;line-height:18px;color:#9C9384;padding:0 20px 8px;max-width:900px}
+.gallery{display:grid;grid-template-columns:150px repeat(6,96px);gap:8px;padding:0 20px;align-items:center}
+.gal-label{font-size:12px;color:#9C9384}
+.gal-tile{height:112px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden}
+.gal-tile span{font-size:11px}
+.phones{display:flex;flex-wrap:wrap;gap:28px;padding:0 20px 40px;align-items:flex-start}
+.phone-wrap{display:flex;flex-direction:column;gap:8px}
+.phone-cap{font-size:12px;color:#9C9384}
+/* ---------- phone ---------- */
+.phone{width:360px;height:800px;border-radius:28px;overflow:hidden;position:relative;background:var(--ground);color:var(--ink);outline:1px solid #2C2721;
+  font-family:var(--ui);display:flex;flex-direction:column}
+.phone[lang=en],.phone[lang=fr]{--ui:'IBM Plex Sans',system-ui,sans-serif;--title:'Newsreader',Georgia,serif}
+.phone[lang=ar]{--ui:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif;--title:'Amiri',serif}
+.status{height:24px;flex:none}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 24px 24px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.navbar{height:64px;flex:none;border-top:1px solid var(--hair);display:flex;justify-content:space-around;align-items:center;background:var(--ground)}
+.navbar div{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink2);font-size:calc(12px*var(--ts));line-height:16px}
+.navbar div.on{color:var(--ink)}
+.navbar i{width:24px;height:4px;border-radius:2px;background:currentColor;opacity:.6;display:block;margin-bottom:6px}
+/* type */
+.t-title{font-family:var(--title);font-size:calc(28px*var(--ts));line-height:calc(34px*var(--ts));font-weight:400}
+.t-label{font-size:calc(15px*var(--ts));line-height:calc(22px*var(--ts));font-weight:400}
+.t-labelLg{font-size:calc(17px*var(--ts));line-height:calc(24px*var(--ts));font-weight:500}
+.t-caption{font-size:calc(13px*var(--ts));line-height:calc(18px*var(--ts))}
+.t-over{font-size:calc(12px*var(--ts));line-height:calc(16px*var(--ts));text-transform:uppercase;letter-spacing:.08em;font-weight:500}
+.phone[lang=ar] .t-over{text-transform:none;letter-spacing:0}
+.c2{color:var(--ink2)} .c3{color:var(--ink3)}
+.appbar{min-height:64px;display:flex;align-items:center;gap:4px;padding:0 12px}
+.appbar .t-title{padding:0 12px}
+.iconbtn{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;color:var(--ink)}
+.ic{width:24px;height:24px;display:block;flex:none}
+.ic.s16{width:16px;height:16px}
+[dir=rtl] .flip{transform:scaleX(-1)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+/* cards */
+.card{background:var(--surface);border-radius:12px}
+.press{transition:background-color 160ms var(--ease)}
+.press:active{background:var(--raised)}
+/* heart card */
+.hcard{display:flex;align-items:center;gap:16px;padding:16px;min-height:88px;width:100%;text-align:start;margin-bottom:12px;overflow:hidden}
+.hbox{width:56px;height:56px;flex:none;position:relative}
+.hcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.marks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;border-radius:4px;transition:background-color 320ms var(--ease),box-shadow 320ms var(--ease)}
+.dot.checked{background:var(--lamp)}
+.dot.open{box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.dot.future{background:var(--hair)}
+.mk{display:flex;align-items:center;gap:8px}
+.mk .ic{color:var(--ink3)} .mk .ic.part{color:var(--ink2)} .mk .ic.done{color:var(--lamp)}
+/* reading card (existing, mocked) */
+.rcard{padding:16px;margin-bottom:24px}
+.rrow{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:-8px 0 8px}
+.rbody{display:flex;align-items:center;gap:16px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:48px;margin-top:12px}
+.bars b{width:12px;border-radius:4px;background:var(--ink)}
+.list{overflow:hidden}
+.lrow{display:flex;align-items:center;gap:16px;min-height:56px;padding:0 16px;width:100%;text-align:start}
+.lrow+.lrow{border-top:1px solid var(--hair)}
+.lrow .grow{flex:1;min-width:0;padding:8px 0}
+/* heart screen */
+.hero{display:flex;flex-direction:column;align-items:center;padding:24px 0 8px}
+.hero .hbig{width:160px;height:160px;position:relative;margin:24px 0 24px}
+.hero p{text-align:center;max-width:280px}
+.sechead{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:24px}
+.textbtn{min-height:48px;padding:0 12px;border-radius:24px;color:var(--ink2);margin-inline-end:-12px}
+.prayers{display:flex;justify-content:space-between;margin:4px -4px 0}
+.pctl{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:56px;padding:4px 0;border-radius:12px}
+.pctl .disc{width:48px;height:48px;display:flex;align-items:center;justify-content:center}
+.pctl .disc span,.pchk span{border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background-color 320ms var(--ease),box-shadow 320ms var(--ease),transform 320ms var(--ease)}
+.pctl .disc span{width:40px;height:40px}
+.st-checked span.c{background:var(--lamp);color:var(--onlamp)}
+.st-open span.c{box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.st-future span.c{box-shadow:inset 0 0 0 1.5px var(--hair)}
+.st-future{cursor:default}
+.st-future .t-caption{color:var(--ink3)}
+.pctl .t-caption{color:var(--ink2)}
+.pctl.st-checked .t-caption{color:var(--ink)}
+/* list layout for large text */
+.big .prayers{flex-direction:column;margin:0}
+.big .pctl{flex-direction:row;gap:12px;padding:4px 0;min-height:56px;width:100%}
+.signal{display:flex;gap:12px;align-items:center;color:var(--signal);min-height:48px;margin-top:8px;text-align:start;width:100%}
+.strip{display:flex;gap:2px;height:24px;margin-top:8px}
+.strip i{flex:1;border-radius:2px;background:var(--hair)}
+.strip i.empty{background:transparent}
+.capline{display:flex;justify-content:space-between;margin-top:6px}
+.excpanel{padding:16px;display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.pill{min-height:48px;padding:0 20px;border-radius:28px;box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink);align-self:flex-start}
+.pill.primary{background:var(--ink);color:var(--ground);box-shadow:none;width:100%}
+.closing{text-align:center;margin:32px auto 8px;max-width:280px}
+/* prayer times */
+.ptrow{display:flex;align-items:center;min-height:52px}
+.ptrow+.ptrow{border-top:1px solid var(--hair)}
+.pchk{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none;margin-inline-start:-12px}
+.pchk span.c{width:24px;height:24px}
+.pchk.st-future span.c{width:8px;height:8px;background:var(--hair);box-shadow:none}
+.ptmain{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;text-align:start;padding:8px 0}
+.ptrow.next .ptname,.ptrow.next .pttime{font-weight:600}
+.pttime{font-variant-numeric:tabular-nums}
+.bell{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--ink2);margin-inline-end:-12px}
+/* sheets */
+.scrim{position:absolute;inset:0;background:var(--ground);opacity:.72}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--raised);border-radius:24px 24px 0 0;padding:12px 24px 24px;display:flex;flex-direction:column;max-height:92%;overflow-y:auto}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--hair);align-self:center;margin-bottom:20px;flex:none}
+.radio{display:flex;align-items:center;gap:16px;min-height:56px;text-align:start;width:100%}
+.radio span.r{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink2);flex:none}
+.radio.on span.r{box-shadow:inset 0 0 0 6px var(--ink)}
+.layerwrap{position:absolute;inset:0}
+.xfade{position:absolute;inset:0;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="bar" role="group" aria-label="Prototype controls">
+  <label>Light <input id="lv" type="range" min="0.15" max="1" step="0.01" value="0.5"> <output id="lvo"></output></label>
+  <button class="pbtn" id="checkBtn">Check a prayer</button>
+  <label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+  <label>Language <select id="lang"><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option></select></label>
+  <label>Colour <select id="opt"><option value="B">B · nur lamp (recommended)</option><option value="A">A · ink only</option></select></label>
+  <label>Screen state <select id="view">
+    <option value="normal">Normal day</option><option value="beforeFajr">Before Fajr</option><option value="noLocation">No location</option>
+    <option value="firstDay">First day</option><option value="excused">Excused</option><option value="welcome">Welcome back</option></select></label>
+  <label><input type="checkbox" id="rm"> Reduced motion</label>
+  <label><input type="checkbox" id="ts"> 200% text</label>
+  <button class="pbtn" id="resetBtn">Reset sample</button>
+</div>
+
+<h2 class="sec">1 · The heart at 0.15 · 0.3 · 0.5 · 0.7 · 0.9 · 1.0</h2>
+<p class="note">Option B (nur lamp) and option A (ink only), each in both themes. Note option A in the light theme: “more light” has to mean more ink, so the heart darkens as it brightens. That is the main reason B is recommended.</p>
+<div class="gallery" id="gallery"></div>
+
+<h2 class="sec">2 · Screens at 360 × 800</h2>
+<p class="note">Tap the prayer controls on the heart's screen or on Prayer times, or use “Check a prayer” above. The brighten plays once (600 ms), then everything is still. “Excused from prayer” opens its sheet. The phones share one state.</p>
+<div class="phones" id="phones"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script>
+/* ======================= tokens ======================= */
+const TOK={
+ dark:{ground:'#100E0C',surface:'#17140F',raised:'#1E1A15',hair:'#2C2721',ink:'#E8E1D2',ink2:'#9C9384',ink3:'#6B6358',signal:'#93A9D6',nur:'#E6C07B'},
+ light:{ground:'#F2ECE0',surface:'#F8F4EC',raised:'#FFFFFF',hair:'#D9D0C0',ink:'#1C1915',ink2:'#655E53',ink3:'#8C8375',signal:'#3D5A99',nur:'#94621A'}};
+const HEART='M50 88 L17.5 53.77 A20 20 0 1 1 50 31.28 A20 20 0 1 1 82.5 53.77 Z';
+const LMIN=0.15;
+
+/* ======================= heart layers ======================= */
+function layers(L){
+  const t=Math.min(1,Math.max(0,(L-LMIN)/(1-LMIN)));
+  return {t,
+    veilOpacity:0.60*Math.pow(1-t,1.3), veilBlur:6+8*t, veilDrift:4*t,
+    outlineOpacity:0.42+0.48*t,
+    coreOpacity:0.12+0.88*Math.pow(t,0.85), coreRadius:22+20*t,
+    haloOpacity:0.32*Math.pow(t,1.6), haloRadius:38+18*t,
+    innerOpacity:0.10+0.30*t};
+}
+let uidN=0;
+function heartSVG(L,{theme,opt,boost=0}){
+  const T=TOK[theme], lamp=opt==='A'?T.ink:T.nur, v=layers(L), u='h'+(uidN++);
+  const ho=Math.min(1,v.haloOpacity+boost), d=v.veilDrift;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible;display:block" aria-hidden="true">
+  <defs>
+    <clipPath id="c${u}"><path d="${HEART}"/></clipPath>
+    <radialGradient id="g${u}" gradientUnits="userSpaceOnUse" cx="50" cy="56" r="${v.coreRadius.toFixed(2)}">
+      <stop offset="0" stop-color="${lamp}" stop-opacity="${v.coreOpacity.toFixed(3)}"/>
+      <stop offset="0.45" stop-color="${lamp}" stop-opacity="${(v.coreOpacity*0.55).toFixed(3)}"/>
+      <stop offset="1" stop-color="${lamp}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="a${u}" gradientUnits="userSpaceOnUse" cx="50" cy="56" r="${v.haloRadius.toFixed(2)}">
+      <stop offset="0" stop-color="${lamp}" stop-opacity="${ho.toFixed(3)}"/>
+      <stop offset="0.55" stop-color="${lamp}" stop-opacity="${(ho*0.4).toFixed(3)}"/>
+      <stop offset="1" stop-color="${lamp}" stop-opacity="0"/></radialGradient>
+    <filter id="f${u}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${v.veilBlur.toFixed(2)}"/></filter>
+  </defs>
+  <circle cx="50" cy="56" r="${v.haloRadius.toFixed(2)}" fill="url(#a${u})"/>
+  <path d="${HEART}" fill="${T.raised}"/>
+  <path d="${HEART}" fill="url(#g${u})"/>
+  <g clip-path="url(#c${u})"><g filter="url(#f${u})" opacity="${v.veilOpacity.toFixed(3)}" fill="${T.ink3}">
+    <ellipse cx="${(36-d).toFixed(2)}" cy="${(46-d).toFixed(2)}" rx="22" ry="14"/>
+    <ellipse cx="${(64+d).toFixed(2)}" cy="${(58-d/2).toFixed(2)}" rx="20" ry="13"/>
+    <ellipse cx="50" cy="${(72+d).toFixed(2)}" rx="16" ry="10"/></g></g>
+  <path d="${HEART}" transform="translate(50 58) scale(0.5) translate(-50 -58)" fill="none" stroke="${lamp}" stroke-opacity="${v.innerOpacity.toFixed(3)}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+  <path d="${HEART}" fill="none" stroke="${T.ink}" stroke-opacity="${v.outlineOpacity.toFixed(3)}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+</svg>`;
+}
+function stateOf(L){return L<0.3?'resting':L<0.5?'gentle':L<0.7?'growing':L<0.9?'bright':'radiant';}
+
+/* ======================= copy ======================= */
+const STR={
+en:{states:{resting:'Resting',gentle:'Gentle',growing:'Growing',bright:'Bright',radiant:'Radiant'},
+ sent:{resting:'The light is resting. It never goes out.',gentle:'A gentle light is gathering.',growing:'The light is growing, little by little.',bright:'The light is bright and clear today.',radiant:'The light is radiant. May it stay with you.'},
+ welcome:'Welcome back. The light was only resting.',firstDay:'Your light begins here. It grows with what you note.',
+ closing:'A reflection of what you noted, nothing more. Only God knows the hearts.',
+ p:{fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'},
+ todays:'Today’s prayers',dayPrayers:'Thursday’s prayers',yesterday:'Yesterday',today:'Today',fajrBegins:'Fajr begins at {t}',
+ quran:'Quran',pages:'{x} of {y} pages',remem:'Remembrance',morning:'Morning',evening:'Evening',
+ last30:'Last 30 days',ago30:'30 days ago',todayCap:'Today',stripFirst:'Your days will gather here.',
+ excused:'Excused from prayer',excToday:'Excused from prayer · today',excDays:'Excused from prayer · until you end it',held:'Your light is held steady.',resume:'Resume prayers',
+ excBody:'Your light stays steady while you’re excused. No reason is asked.',optToday:'Today',optDays:'Several days, until I end it',done:'Done',
+ noLoc:'Set your location to see prayer times',noLocCap:'Without prayer times, any prayer can be noted.',
+ introTitle:'A gentle light for your day',introBody:'This heart reflects your day of worship. It brightens as you note your prayers, your Quran and your remembrance, and rests on quieter days. It’s private, and its light never goes out.',
+ begin:'Begin',hide:'Hide it',introNote:'You can hide it anytime in Settings.',
+ more:'More',reading:'Your reading',run:'4 days in a row',rows:['Prayer times','My Day','Adhkar','Duas','Settings'],nav:['Quran','Listen','Taraweeh','More'],
+ ptTitle:'Prayer times',city:'Tunis · Friday 4 December',
+ sr:{cardExc:'Today’s light: {s}. Opens details.',card:'Today’s light: {s}. Noted: {list}. Opens details.',none:'nothing yet',heart:'Today’s light: {s}. {sent}',noted:'{p}, noted',notNoted:'{p}, not noted',notYet:'{p}, not yet time',hintNote:'Double tap to note',hintUndo:'Double tap to undo',announce:'The light is now {s}.',strip:'Last 30 days of light. Today: {s}.',back:'Back',alert:'Adhan alert for {p}',and:' and '}},
+fr:{states:{resting:'Au repos',gentle:'Douce',growing:'Grandissante',bright:'Vive',radiant:'Rayonnante'},
+ sent:{resting:'La lumière se repose. Elle ne s’éteint jamais.',gentle:'Une douce lumière se rassemble.',growing:'La lumière grandit, peu à peu.',bright:'La lumière est vive et claire aujourd’hui.',radiant:'La lumière rayonne. Qu’elle reste avec vous.'},
+ welcome:'Bon retour. La lumière ne faisait que se reposer.',firstDay:'Votre lumière commence ici. Elle grandit avec ce que vous notez.',
+ closing:'Un reflet de ce que vous avez noté, rien de plus. Dieu seul connaît les cœurs.',
+ p:{fajr:'Fajr',sunrise:'Chourouq',dhuhr:'Dhohr',asr:'Asr',maghrib:'Maghrib',isha:'Icha'},
+ todays:'Prières du jour',dayPrayers:'Prières de jeudi',yesterday:'Hier',today:'Aujourd’hui',fajrBegins:'Le Fajr commence à {t}',
+ quran:'Coran',pages:'{x} pages sur {y}',remem:'Dhikr',morning:'Matin',evening:'Soir',
+ last30:'30 derniers jours',ago30:'Il y a 30 jours',todayCap:'Aujourd’hui',stripFirst:'Vos journées viendront ici.',
+ excused:'Dispense de prière',excToday:'Dispense de prière · aujourd’hui',excDays:'Dispense de prière · jusqu’à ce que vous l’arrêtiez',held:'Votre lumière reste stable.',resume:'Reprendre les prières',
+ excBody:'Votre lumière reste stable pendant la dispense. Aucune raison n’est demandée.',optToday:'Aujourd’hui',optDays:'Plusieurs jours, jusqu’à ce que je l’arrête',done:'Terminé',
+ noLoc:'Définissez votre position pour voir les horaires',noLocCap:'Sans horaires, chaque prière peut être notée.',
+ introTitle:'Une douce lumière pour votre journée',introBody:'Ce cœur reflète votre journée d’adoration. Il s’éclaire quand vous notez vos prières, votre Coran et votre dhikr, et se repose les jours plus calmes. Il reste privé, et sa lumière ne s’éteint jamais.',
+ begin:'Commencer',hide:'Le masquer',introNote:'Vous pouvez le masquer à tout moment dans les Réglages.',
+ more:'Plus',reading:'Votre lecture',run:'4 jours d’affilée',rows:['Horaires de prière','Ma journée','Adhkar','Douas','Réglages'],nav:['Coran','Écouter','Tarawih','Plus'],
+ ptTitle:'Horaires de prière',city:'Tunis · vendredi 4 décembre',
+ sr:{cardExc:'Lumière du jour : {s}. Ouvre le détail.',card:'Lumière du jour : {s}. Notées : {list}. Ouvre le détail.',none:'rien pour l’instant',heart:'Lumière du jour : {s}. {sent}',noted:'{p}, notée',notNoted:'{p}, non notée',notYet:'{p}, pas encore l’heure',hintNote:'Touchez deux fois pour noter',hintUndo:'Touchez deux fois pour annuler',announce:'La lumière est maintenant {s}.',strip:'Lumière des 30 derniers jours. Aujourd’hui : {s}.',back:'Retour',alert:'Alerte d’adhan pour {p}',and:' et '}},
+ar:{states:{resting:'في سكون',gentle:'لطيف',growing:'يزداد',bright:'مشرق',radiant:'متلألئ'},
+ sent:{resting:'النور في سكون، ولا ينطفئ أبدًا.',gentle:'نورٌ لطيف يتجمّع.',growing:'النور يزداد شيئًا فشيئًا.',bright:'النور مشرقٌ صافٍ اليوم.',radiant:'النور متلألئ، أدامه الله عليك.'},
+ welcome:'أهلًا بعودتك. كان النور في سكونٍ فقط.',firstDay:'من هنا يبدأ نورك، ويزداد بما تسجّله.',
+ closing:'هذا انعكاسٌ لما سجّلته فقط، والله أعلم بما في القلوب.',
+ p:{fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'},
+ todays:'صلوات اليوم',dayPrayers:'صلوات الخميس',yesterday:'أمس',today:'اليوم',fajrBegins:'يبدأ الفجر عند {t}',
+ quran:'القرآن',pages:'{x} من {y} صفحة',remem:'الأذكار',morning:'الصباح',evening:'المساء',
+ last30:'آخر 30 يومًا',ago30:'قبل 30 يومًا',todayCap:'اليوم',stripFirst:'ستجتمع أيامك هنا.',
+ excused:'عذرٌ عن الصلاة',excToday:'عذرٌ عن الصلاة · اليوم',excDays:'عذرٌ عن الصلاة · حتى تُنهيه',held:'نورك ثابت.',resume:'استئناف الصلوات',
+ excBody:'يبقى نورك ثابتًا خلال العذر. لا يُطلب أي سبب.',optToday:'اليوم',optDays:'عدة أيام، حتى أُنهيه',done:'تم',
+ noLoc:'حدّد موقعك لعرض مواقيت الصلاة',noLocCap:'دون مواقيت، يمكن تسجيل أي صلاة.',
+ introTitle:'نورٌ لطيف ليومك',introBody:'يعكس هذا القلب يوم عبادتك. يشرق كلما سجّلت صلواتك وقراءتك للقرآن وأذكارك، ويسكن في الأيام الأهدأ. إنه خاصٌّ بك، ونوره لا ينطفئ.',
+ begin:'ابدأ',hide:'إخفاؤه',introNote:'يمكنك إخفاؤه في أي وقت من الإعدادات.',
+ more:'المزيد',reading:'قراءتك',run:'4 أيام متتالية',rows:['مواقيت الصلاة','يومي','الأذكار','الأدعية','الإعدادات'],nav:['القرآن','استماع','التراويح','المزيد'],
+ ptTitle:'مواقيت الصلاة',city:'تونس · الجمعة 4 ديسمبر',
+ sr:{cardExc:'نور اليوم: {s}. يفتح التفاصيل.',card:'نور اليوم: {s}. المسجّل: {list}. يفتح التفاصيل.',none:'لا شيء بعد',heart:'نور اليوم: {s}. {sent}',noted:'{p}، مُسجّلة',notNoted:'{p}، غير مسجّلة',notYet:'{p}، لم يحن وقتها',hintNote:'انقر مرتين للتسجيل',hintUndo:'انقر مرتين للتراجع',announce:'النور الآن {s}.',strip:'نور آخر 30 يومًا. اليوم: {s}.',back:'رجوع',alert:'تنبيه الأذان لصلاة {p}',and:' و'}}
+};
+const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+
+/* ======================= icons ======================= */
+const I={
+ chev:'<svg class="ic flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+ back:'<svg class="ic flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+ check:(c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4 4 9-9"/></svg>`,
+ bell:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>',
+ book:(c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M3.5 5.5c2.8-1.2 5.6-1.2 8.5.5 2.9-1.7 5.7-1.7 8.5-.5V19c-2.8-1.2-5.6-1.2-8.5.5-2.9-1.7-5.7-1.7-8.5-.5z"/><path d="M12 6v13.5"/></svg>`,
+ beads:(c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="5" cy="9" r="2"/><circle cx="8.5" cy="15" r="2"/><circle cx="15.5" cy="15" r="2"/><circle cx="19" cy="9" r="2"/><circle cx="12" cy="6" r="2"/></svg>`,
+ pin:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+ cal:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+};
+
+/* ======================= state ======================= */
+const S={L:0.5,disp:null,boost:0,theme:'dark',lang:'en',opt:'B',reduced:false,big:false,view:'normal',
+  prayers:null,quran:{x:4,y:10},dhikr:{m:true,e:false},excused:null,sheet:false,sheetChoice:'today',yest:false,strip:null};
+function sample(view){
+  const base=[['fajr','06:13','checked'],['dhuhr','12:16','checked'],['asr','14:44','open'],['maghrib','16:56','future'],['isha','18:22','future']];
+  S.view=view; S.excused=null; S.sheet=false; S.yest=false; S.quran={x:4,y:10}; S.dhikr={m:true,e:false};
+  S.prayers=base.map(([k,t,s])=>({k,t,s}));
+  S.yPrayers=base.map(([k,t],i)=>({k,t,s:i===2?'open':'checked'}));
+  S.L=0.5;
+  if(view==='beforeFajr'){S.prayers.forEach((p,i)=>p.s=i===3?'open':'checked');S.L=0.78;}
+  if(view==='noLocation'){S.prayers.forEach(p=>{if(p.s==='future')p.s='open'});}
+  if(view==='firstDay'){S.prayers.forEach(p=>{if(p.s==='checked')p.s='open'});S.L=0.15;S.quran={x:0,y:10};S.dhikr={m:false,e:false};}
+  if(view==='excused'){S.excused='today';S.L=0.62;}
+  if(view==='welcome'){S.prayers.forEach(p=>{if(p.s==='checked')p.s='open'});S.L=0.21;S.quran={x:0,y:10};S.dhikr={m:false,e:false};}
+  // 30-day strip: deterministic sample of end-of-day light values
+  let v=0.45; S.strip=[]; for(let i=0;i<29;i++){const r=Math.sin(i*12.9898)*43758.5453; const n=r-Math.floor(r); v=Math.max(0.15,Math.min(0.98,v+(n-0.45)*0.3)); S.strip.push(v);}
+  if(view==='welcome'){for(let i=24;i<29;i++)S.strip[i]=Math.max(0.15,S.strip[23]-0.08*(i-23));}
+}
+sample('normal');
+
+/* ======================= render ======================= */
+const L_=()=>STR[S.lang];
+const curL=()=>S.disp??S.L;
+function hearts(){document.querySelectorAll('[data-heart]').forEach(el=>{const L=el.dataset.fixed?+el.dataset.fixed:curL();el.querySelector('.layerwrap').innerHTML=heartSVG(L,{theme:S.theme,opt:S.opt,boost:el.dataset.fixed?0:S.boost});});}
+function heartBox(cls,fixed){return `<div class="${cls}" data-heart ${fixed?`data-fixed="${fixed}"`:''}><div class="layerwrap"></div></div>`;}
+function stripCell(v){const s=stateOf(v);const a={resting:0,gentle:.42,growing:.62,bright:.82,radiant:1}[s];return a?`<i style="background:color-mix(in srgb,var(--ink) ${a*100}%,transparent)"></i>`:'<i></i>';}
+function prayerSR(p){const t=L_();const n=t.p[p.k];return p.s==='checked'?fmt(t.sr.noted,{p:n}):p.s==='open'?fmt(t.sr.notNoted,{p:n}):fmt(t.sr.notYet,{p:n});}
+function prayerHint(p){const t=L_();return p.s==='checked'?t.sr.hintUndo:p.s==='open'?t.sr.hintNote:'';}
+function quranCls(){return S.quran.x>=S.quran.y?'done':S.quran.x>0?'part':'';}
+function dhikrCls(){return S.dhikr.m&&S.dhikr.e?'done':(S.dhikr.m||S.dhikr.e)?'part':'';}
+
+function moreScreen(withIntro){
+  const t=L_(), st=stateOf(curL()), noted=S.prayers.filter(p=>p.s==='checked').map(p=>t.p[p.k]);
+  const list=noted.length?noted.join(t.sr.and):t.sr.none;
+  return `<div class="status"></div>
+  <div class="screen">
+   <div class="appbar" style="padding:0;margin:0 -12px"><h1 class="t-title" style="padding:0 12px">${t.more}</h1></div>
+   <button class="card hcard press" data-act="openHeart" aria-label="${S.excused?fmt(t.sr.cardExc,{s:t.states[st]}):fmt(t.sr.card,{s:t.states[st],list})}">
+     ${heartBox('hbox')}
+     <div class="hcol" aria-hidden="true">
+       <div class="t-labelLg">${t.states[st]}</div>
+       <div class="marks">
+         <div class="dots">${S.excused?S.prayers.map(()=>'<span class="dot future"></span>').join(''):S.prayers.map(p=>`<span class="dot ${p.s}"></span>`).join('')}</div>
+         <div class="mk">${I.book('ic s16 '+quranCls())}${I.beads('ic s16 '+dhikrCls())}</div>
+       </div>
+     </div>
+     <span class="c2" aria-hidden="true">${I.chev}</span>
+   </button>
+   <div class="card rcard">
+     <div class="rrow"><span class="t-labelLg">${t.reading}</span><span class="c2">${I.chev}</span></div>
+     <div class="rbody">
+       <svg width="112" height="112" viewBox="0 0 112 112" style="flex:none"><circle cx="56" cy="56" r="50" fill="none" stroke="var(--hair)" stroke-width="6"/><circle cx="56" cy="56" r="50" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(2*Math.PI*50*0.6).toFixed(1)} 999" transform="rotate(-90 56 56)"/><text x="56" y="62" direction="ltr" unicode-bidi="embed" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="500" font-family="IBM Plex Sans">3 / 5</text></svg>
+       <div><div class="t-label c2">${t.run}</div>
+       <div class="bars">${[.42,.62,1,.82,.42,.62,0].map((a,i)=>`<b style="height:${a?12+a*36:4}px;${a?`opacity:${a}`:'background:var(--hair)'}"></b>`).join('')}</div></div>
+     </div>
+   </div>
+   <div class="card list">${t.rows.map(r=>`<div class="lrow"><span class="grow t-label">${r}</span><span class="c2">${I.chev}</span></div>`).join('')}</div>
+  </div>
+  <div class="navbar">${t.nav.map((n,i)=>`<div class="${i===3?'on':''}"><i></i>${n}</div>`).join('')}</div>
+  ${withIntro?introSheet():''}`;
+}
+function introSheet(){
+  const t=L_();
+  return `<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="introT">
+   <div class="grab"></div>
+   <div style="width:96px;height:96px;flex:none;align-self:center;margin:16px 0 32px;position:relative" data-heart data-fixed="0.62"><div class="layerwrap"></div></div>
+   <h2 id="introT" class="t-title" style="text-align:center">${t.introTitle}</h2>
+   <p class="t-label c2" style="text-align:center;margin:12px 0 24px">${t.introBody}</p>
+   <button class="pill primary t-labelLg">${t.begin}</button>
+   <button class="textbtn t-label" style="align-self:center;margin:8px 0 0">${t.hide}</button>
+   <p class="t-caption c2" style="text-align:center;margin-top:8px">${t.introNote}</p></div>`;
+}
+function heartScreen(){
+  const t=L_(), L=curL(), st=stateOf(L);
+  let sent=t.sent[st]; if(S.view==='welcome')sent=t.welcome; if(S.view==='firstDay')sent=t.firstDay;
+  const head=S.view==='beforeFajr'?t.dayPrayers:(S.yest?t.yesterday:t.todays);
+  const prayers= S.excused? `<div class="card excpanel"><div class="t-labelLg">${S.excused==='today'?t.excToday:t.excDays}</div><div class="t-label c2">${t.held}</div><button class="pill t-label" data-act="resume">${t.resume}</button></div>`
+   : `<div class="prayers" role="group" aria-label="${head}">${(S.yest?S.yPrayers:S.prayers).map((p,i)=>`<button class="pctl st-${p.s}" data-act="toggle" data-i="${i}" role="checkbox" aria-checked="${p.s==='checked'}" ${p.s==='future'?'aria-disabled="true"':''} aria-label="${prayerSR(p)}" title="${prayerHint(p)}">
+      <span class="disc"><span class="c">${p.s==='checked'?I.check():''}</span></span><span class="t-caption">${t.p[p.k]}</span></button>`).join('')}</div>`;
+  const strip= S.view==='firstDay'
+   ? `<div class="strip" role="img" aria-label="${fmt(t.sr.strip,{s:t.states[st]})}">${'<i class="empty"></i>'.repeat(29)}${stripCell(L)}</div><div class="capline t-caption c2"><span>${t.stripFirst}</span><span>${t.todayCap}</span></div>`
+   : `<div class="strip" role="img" aria-label="${fmt(t.sr.strip,{s:t.states[st]})}">${S.strip.map(stripCell).join('')}${stripCell(L)}</div><div class="capline t-caption c2"><span>${t.ago30}</span><span>${t.todayCap}</span></div>`;
+  return `<div class="status"></div>
+  <div class="appbar"><button class="iconbtn" aria-label="${t.sr.back}">${I.back}</button></div>
+  <div class="screen">
+   <div class="hero">
+     <div role="img" aria-label="${fmt(t.sr.heart,{s:t.states[st],sent})}" style="display:contents">${heartBox('hbig')}</div>
+     <p class="t-labelLg" aria-hidden="true">${sent}</p>
+   </div>
+   ${S.view==='noLocation'?`<button class="signal t-label">${I.pin}<span>${t.noLoc}</span></button>`:''}
+   <div class="sechead"><h2 class="t-over c2">${head}</h2>${S.view==='beforeFajr'||S.excused?'':`<button class="textbtn t-label" data-act="yest">${S.yest?t.today:t.yesterday}</button>`}</div>
+   ${prayers}
+   ${S.view==='beforeFajr'?`<p class="t-caption c2" style="margin-top:8px;text-align:center">${fmt(t.fajrBegins,{t:'06:13'})}</p>`:''}
+   ${S.view==='noLocation'?`<p class="t-caption c2" style="margin-top:8px;text-align:center">${t.noLocCap}</p>`:''}
+   <div class="card list" style="margin-top:24px">
+     <button class="lrow press">${I.book('ic '+(quranCls()==='done'?'':'c2'))}<span class="grow"><span class="t-label" style="display:block">${t.quran}</span><span class="t-caption c2">${fmt(t.pages,{x:S.quran.x,y:S.quran.y})}</span></span><span class="c2">${I.chev}</span></button>
+     <button class="lrow press">${I.beads('ic c2')}<span class="grow"><span class="t-label" style="display:block">${t.remem}</span><span class="t-caption c2" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span style="color:${S.dhikr.m?'var(--ink)':'inherit'};display:inline-flex;align-items:center;gap:2px">${t.morning}${S.dhikr.m?I.check('ic s16'):''}</span>·<span>${t.evening}</span></span></span><span class="c2">${I.chev}</span></button>
+   </div>
+   <div class="sechead"><h2 class="t-over c2">${t.last30}</h2></div>
+   ${strip}
+   ${S.excused?'':`<div class="card list" style="margin-top:24px"><button class="lrow press" data-act="excSheet"><span class="c2">${I.cal}</span><span class="grow t-label">${t.excused}</span><span class="c2">${I.chev}</span></button></div>`}
+   <p class="closing t-caption c2">${t.closing}</p>
+  </div>
+  ${S.sheet?excSheet():''}`;
+}
+function excSheet(){
+  const t=L_();
+  return `<div class="scrim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="excT">
+   <div class="grab"></div>
+   <h2 id="excT" class="t-labelLg">${t.excused}</h2>
+   <p class="t-label c2" style="margin:8px 0 12px">${t.excBody}</p>
+   <div role="radiogroup">
+   <button class="radio ${S.sheetChoice==='today'?'on':''}" role="radio" aria-checked="${S.sheetChoice==='today'}" data-act="choose" data-v="today"><span class="r"></span><span class="t-label">${t.optToday}</span></button>
+   <button class="radio ${S.sheetChoice==='days'?'on':''}" role="radio" aria-checked="${S.sheetChoice==='days'}" data-act="choose" data-v="days"><span class="r"></span><span class="t-label">${t.optDays}</span></button></div>
+   <button class="pill primary t-labelLg" style="margin-top:16px" data-act="confirmExc">${t.done}</button></div>`;
+}
+function ptScreen(){
+  const t=L_();
+  const rows=[...S.prayers.slice(0,1),{k:'sunrise',t:'07:39',s:null},...S.prayers.slice(1)];
+  const nextIdx=rows.findIndex(r=>r.s==='future');
+  return `<div class="status"></div>
+  <div class="appbar"><button class="iconbtn" aria-label="${t.sr.back}">${I.back}</button><h1 class="t-labelLg" style="padding:0 8px">${t.ptTitle}</h1></div>
+  <div class="screen">
+   <p class="t-caption c2" style="margin:0 0 12px">${S.view==='noLocation'?'':t.city}</p>
+   ${S.view==='noLocation'?`<button class="signal t-label" style="margin:0 0 12px">${I.pin}<span>${t.noLoc}</span></button>`:''}
+   <div>${rows.map((r,ri)=>{const i=S.prayers.indexOf(r);const name=t.p[r.k];
+     const chk=r.s===null||S.excused?`<span class="pchk" aria-hidden="true"></span>`
+      :`<button class="pchk st-${r.s}" data-act="toggle" data-i="${i}" role="checkbox" aria-checked="${r.s==='checked'}" ${r.s==='future'?'aria-disabled="true"':''} aria-label="${prayerSR(r)}" title="${prayerHint(r)}"><span class="c">${r.s==='checked'?I.check('ic s16'):''}</span></button>`;
+     return `<div class="ptrow ${ri===nextIdx?'next':''}">${chk}
+       <button class="ptmain"><span class="ptname t-labelLg" style="font-weight:${ri===nextIdx?600:400}">${name}</span><span class="pttime t-labelLg" style="font-weight:${ri===nextIdx?600:400}">${S.view==='noLocation'?'—':r.t}</span></button>
+       <span class="bell" aria-label="${fmt(t.sr.alert,{p:name})}" role="button">${I.bell}</span></div>`;}).join('')}</div>
+  </div>
+  <div class="navbar">${t.nav.map((n,i)=>`<div class="${i===3?'on':''}"><i></i>${n}</div>`).join('')}</div>`;
+}
+function render(){
+  const pid=['more','heart','pt','intro'];
+  const keep={}; pid.forEach(id=>{const s=document.querySelector(`#ph-${id} .screen`);if(s)keep[id]=s.scrollTop;});
+  const attrs=`class="phone th-${S.theme} opt-${S.opt} ${S.big?'big':''}" lang="${S.lang}" dir="${S.lang==='ar'?'rtl':'ltr'}"`;
+  const cap={more:'More tab · heart card above “Your reading”',heart:'The heart’s screen',pt:'Prayer times · leading check',intro:'One-time intro sheet'};
+  document.getElementById('phones').innerHTML=
+   `<div class="phone-wrap"><div class="phone-cap">${cap.more}</div><div id="ph-more" ${attrs}>${moreScreen(false)}</div></div>
+    <div class="phone-wrap"><div class="phone-cap">${cap.heart}</div><div id="ph-heart" ${attrs}>${heartScreen()}</div></div>
+    <div class="phone-wrap"><div class="phone-cap">${cap.pt}</div><div id="ph-pt" ${attrs}>${ptScreen()}</div></div>
+    <div class="phone-wrap"><div class="phone-cap">${cap.intro}</div><div id="ph-intro" ${attrs}>${moreScreen(true)}</div></div>`;
+  pid.forEach(id=>{const s=document.querySelector(`#ph-${id} .screen`);if(s&&keep[id])s.scrollTop=keep[id];});
+  document.documentElement.style.setProperty('--ts',S.big?2:1);
+  hearts();
+  document.getElementById('lv').value=S.L;
+  document.getElementById('lvo').textContent=`${S.L.toFixed(2)} · ${STR.en.states[stateOf(S.L)].toLowerCase()}`;
+}
+function gallery(){
+  const vals=[0.15,0.3,0.5,0.7,0.9,1.0];
+  let h='';
+  [['B','dark'],['B','light'],['A','dark'],['A','light']].forEach(([o,th])=>{
+    h+=`<div class="gal-label">${o==='B'?'B · nur lamp':'A · ink only'} — ${th}</div>`;
+    vals.forEach(v=>{h+=`<div class="gal-tile" style="background:${TOK[th].ground};color:${TOK[th].ink2}"><div style="width:56px;height:56px">${heartSVG(v,{theme:th,opt:o})}</div><span>${v.toFixed(2)} · ${STR.en.states[stateOf(v)].toLowerCase()}</span></div>`;});
+  });
+  document.getElementById('gallery').innerHTML=h;
+}
+
+/* ======================= motion ======================= */
+function bezier(x1,y1,x2,y2){ // cubic-bezier easing solver
+  const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
+  const X=t=>((ax*t+bx)*t+cx)*t, Y=t=>((ay*t+by)*t+cy)*t, dX=t=>(3*ax*t+2*bx)*t+cx;
+  return x=>{let t=x;for(let i=0;i<8;i++){const e=X(t)-x;const d=dX(t);if(Math.abs(e)<1e-5||!d)break;t-=e/d;}return Y(Math.min(1,Math.max(0,t)));};
+}
+const EASE=bezier(0.2,0,0,1);
+let anim=null;
+function animateTo(target,{brighten}){
+  const from=curL(); S.L=target; cancelAnimationFrame(anim);
+  if(S.reduced){ // crossfade: old picture fades out over the new one, 320 ms
+    S.disp=null;S.boost=0;
+    const olds=[...document.querySelectorAll('[data-heart]:not([data-fixed])')].map(el=>el.querySelector('.layerwrap').innerHTML);
+    render();
+    document.querySelectorAll('[data-heart]:not([data-fixed])').forEach((el,i)=>{const o=document.createElement('div');o.className='xfade';o.innerHTML=olds[i]||'';el.appendChild(o);
+      o.animate([{opacity:1},{opacity:0}],{duration:320,easing:'cubic-bezier(.2,0,0,1)'}).onfinish=()=>o.remove();});
+    announce();return;
+  }
+  const dur=brighten?600:320, t0=performance.now();
+  S.disp=from; render();
+  const step=now=>{const p=Math.min(1,(now-t0)/dur), e=EASE(p);
+    S.disp=from+(target-from)*e; S.boost=brighten?0.12*Math.sin(Math.PI*p):0; hearts();
+    if(p<1)anim=requestAnimationFrame(step); else{S.disp=null;S.boost=0;render();announce();}};
+  anim=requestAnimationFrame(step);
+}
+let lastState=stateOf(S.L);
+function announce(){const s=stateOf(S.L);if(s!==lastState){document.getElementById('live').textContent=fmt(L_().sr.announce,{s:L_().states[s]});lastState=s;}}
+const STEP=0.11; // 0.55 / 5, prototype only: the real value comes from the app's light model
+function toggle(i,src){
+  if(src==='heart'&&S.yest){const y=S.yPrayers[i];y.s=y.s==='checked'?'open':'checked';render();return;} // correcting yesterday: no brighten here, the app's model recomputes
+  const p=S.prayers[i]; if(!p||p.s==='future')return;
+  if(p.s==='open'){p.s='checked';animateTo(Math.min(1,S.L+STEP),{brighten:true});}
+  else{p.s='open';animateTo(Math.max(LMIN,S.L-STEP),{brighten:false});} // undo = correction, settles quietly
+}
+function checkOne(){ if(S.excused)return;
+  let i=S.prayers.findIndex(p=>p.s==='open');
+  if(i<0){i=S.prayers.findIndex(p=>p.s==='future'); if(i<0)return; S.prayers[i].s='open';}
+  toggle(i);
+}
+
+/* ======================= wiring ======================= */
+document.getElementById('phones').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b)return; const a=b.dataset.act;
+  if(a==='toggle')toggle(+b.dataset.i,b.closest('#ph-heart')?'heart':'pt');
+  if(a==='excSheet'){S.sheet=true;render();}
+  if(a==='closeSheet'){S.sheet=false;render();}
+  if(a==='choose'){S.sheetChoice=b.dataset.v;render();}
+  if(a==='confirmExc'){S.excused=S.sheetChoice;S.sheet=false;render();}
+  if(a==='resume'){S.excused=null;render();}
+  if(a==='yest'){S.yest=!S.yest;render();}
+});
+document.getElementById('lv').oninput=e=>{S.L=+e.target.value;S.disp=null;lastState=stateOf(S.L);render();};
+document.getElementById('checkBtn').onclick=checkOne;
+document.getElementById('theme').onchange=e=>{S.theme=e.target.value;render();};
+document.getElementById('lang').onchange=e=>{S.lang=e.target.value;render();};
+document.getElementById('opt').onchange=e=>{S.opt=e.target.value;render();};
+document.getElementById('view').onchange=e=>{sample(e.target.value);lastState=stateOf(S.L);render();};
+document.getElementById('rm').onchange=e=>{S.reduced=e.target.checked;};
+document.getElementById('ts').onchange=e=>{S.big=e.target.checked;render();};
+document.getElementById('resetBtn').onclick=()=>{sample(document.getElementById('view').value);lastState=stateOf(S.L);render();};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.reduced=true;document.getElementById('rm').checked=true;}
+gallery(); render();
+</script>
+</body>
+</html>
