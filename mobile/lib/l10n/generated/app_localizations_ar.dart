@@ -2998,9 +2998,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get heartLast30 => 'آخر 30 يومًا';
 
   @override
-  String get heart30Ago => 'قبل 30 يومًا';
-
-  @override
   String get heartStripFirst => 'ستجتمع أيامك هنا.';
 
   @override
@@ -3101,6 +3098,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String semHeartStrip(String state) {
-    return 'نور آخر 30 يومًا. اليوم: $state.';
+    return 'آخر 30 يومًا، نور كل يوم عند نهايته. اليوم: $state.';
   }
+
+  @override
+  String get heartCalendarCaption => 'نور كل يوم عند نهايته';
+
+  @override
+  String heartDayPrayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صلاة',
+      few: '$count صلوات',
+      two: 'صلاتان',
+      one: 'صلاة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heartDayAdhkarMorning => 'أذكار الصباح';
+
+  @override
+  String get heartDayAdhkarEvening => 'أذكار المساء';
+
+  @override
+  String get heartDayAdhkarBoth => 'أذكار الصباح والمساء';
+
+  @override
+  String get heartDayAdhkarOther => 'أذكار';
+
+  @override
+  String get heartDayNothing => 'لم يُسجَّل شيء';
 }

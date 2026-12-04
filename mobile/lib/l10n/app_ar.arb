@@ -780,7 +780,6 @@
   "heartMorning": "الصباح",
   "heartEvening": "المساء",
   "heartLast30": "آخر 30 يومًا",
-  "heart30Ago": "قبل 30 يومًا",
   "heartStripFirst": "ستجتمع أيامك هنا.",
   "heartExcused": "عذرٌ عن الصلاة",
   "heartExcusedToday": "عذرٌ عن الصلاة · اليوم",
@@ -809,5 +808,12 @@
   "semHintNote": "التسجيل",
   "semHintUndo": "التراجع",
   "semHeartAnnounce": "النور الآن {state}.",
-  "semHeartStrip": "نور آخر 30 يومًا. اليوم: {state}."
+  "semHeartStrip": "آخر 30 يومًا، نور كل يوم عند نهايته. اليوم: {state}.",
+  "heartCalendarCaption": "نور كل يوم عند نهايته",
+  "heartDayPrayerCount": "{count, plural, =1{صلاة واحدة} =2{صلاتان} few{{count} صلوات} other{{count} صلاة}}",
+  "heartDayAdhkarMorning": "أذكار الصباح",
+  "heartDayAdhkarEvening": "أذكار المساء",
+  "heartDayAdhkarBoth": "أذكار الصباح والمساء",
+  "heartDayAdhkarOther": "أذكار",
+  "heartDayNothing": "لم يُسجَّل شيء"
 }

@@ -780,7 +780,6 @@
   "heartMorning": "Matin",
   "heartEvening": "Soir",
   "heartLast30": "30 derniers jours",
-  "heart30Ago": "Il y a 30 jours",
   "heartStripFirst": "Vos journées viendront ici.",
   "heartExcused": "Dispense de prière",
   "heartExcusedToday": "Dispense de prière · aujourd’hui",
@@ -809,5 +808,12 @@
   "semHintNote": "noter",
   "semHintUndo": "annuler",
   "semHeartAnnounce": "La lumière est maintenant {state}.",
-  "semHeartStrip": "Lumière des 30 derniers jours. Aujourd’hui : {state}."
+  "semHeartStrip": "Les 30 derniers jours, la lumière de chaque jour à sa fin. Aujourd’hui : {state}.",
+  "heartCalendarCaption": "La lumière de chaque jour, à sa fin",
+  "heartDayPrayerCount": "{count, plural, =1{1 prière} other{{count} prières}}",
+  "heartDayAdhkarMorning": "adhkar du matin",
+  "heartDayAdhkarEvening": "adhkar du soir",
+  "heartDayAdhkarBoth": "adhkar du matin et du soir",
+  "heartDayAdhkarOther": "adhkar",
+  "heartDayNothing": "rien de noté"
 }

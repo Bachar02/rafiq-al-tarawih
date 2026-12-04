@@ -679,6 +679,54 @@ void main() {
       await expectGolden(tester, 'ar_heart');
     });
 
+    /// A varied month for the calendar (PLAN.md §47.2): the heart began 24
+    /// days ago; full days, quiet days, a few days away, some reading.
+    Map<String, Object> heartMonth() {
+      const names = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      const pattern = [3, 5, 5, 4, 0, 2, 5, 5, 1, 0, 0, 0, 3, 5, 5, 5, 4, 2, 5, 5, 3, 0, 5, 4, 5];
+      final salah = <String, List<String>>{}, dhikr = <String, Object>{};
+      var log = const ReadingLog();
+      for (var i = 0; i < pattern.length; i++) {
+        final key = ReadingLog.dayKey(DateTime(2026, 11, 4 - i));
+        if (pattern[i] > 0) salah[key] = names.take(pattern[i]).toList();
+        if (pattern[i] >= 4) dhikr[key] = {'m': 1.0, 'e': i.isEven ? 1.0 : 0.0, 'o': false};
+        if (i % 3 == 0) log = log.adding(DateTime(2026, 11, 4 - i), [100 + 2 * i, 101 + 2 * i]);
+      }
+      return {
+        PrefsReadingStore.salahKey: jsonEncode({'v': 1, 'days': salah}),
+        AdhkarStore.historyKey: jsonEncode({'v': 1, 'days': dhikr}),
+        PrefsReadingStore.logKey: jsonEncode(log.toJson()),
+      };
+    }
+
+    Future<void> openCalendar(WidgetTester tester, String more) async {
+      await settle(tester);
+      await tapNav(tester, more);
+      await tester.tap(find.byType(HeartCard));
+      await settle(tester);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -900));
+      await settle(tester);
+    }
+
+    testWidgets('the heart: the last 30 days as a calendar, a day tapped, light', (tester) async {
+      await launch(tester,
+          prefs: {...heartMonth(), ...prayerPrefs(tunisWithAdhan), 'theme_mode': 'light'}, taraweeh: false);
+      await openCalendar(tester, 'More');
+      await tester.tap(find.byKey(const ValueKey('light-day-10-31')));
+      await settle(tester);
+      await expectGolden(tester, 'heart_calendar');
+    });
+
+    testWidgets('the heart: the calendar, Arabic interface, right to left, dark', (tester) async {
+      await launch(
+        tester,
+        prefs: {...heartMonth(), ...prayerPrefs(tunisWithAdhan), 'theme_mode': 'dark', 'language': 'ar'},
+        taraweeh: false,
+      );
+      await openCalendar(tester, 'المزيد');
+      await expectGolden(tester, 'ar_heart_calendar');
+    });
+
     testWidgets('the heart: the one-time introduction, light', (tester) async {
       await launch(tester, prefs: {'theme_mode': 'light', 'heart_intro_seen': false}, taraweeh: false);
       await settle(tester);

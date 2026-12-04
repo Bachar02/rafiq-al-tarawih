@@ -4773,12 +4773,6 @@ abstract class AppLocalizations {
   /// **'Last 30 days'**
   String get heartLast30;
 
-  /// The heart (PLAN.md §46). Under the strip, at its start.
-  ///
-  /// In en, this message translates to:
-  /// **'30 days ago'**
-  String get heart30Ago;
-
   /// The heart (PLAN.md §46). Under the strip on the first day.
   ///
   /// In en, this message translates to:
@@ -4950,8 +4944,50 @@ abstract class AppLocalizations {
   /// The heart (PLAN.md §46). Screen reader: the strip.
   ///
   /// In en, this message translates to:
-  /// **'Last 30 days of light. Today: {state}.'**
+  /// **'Last 30 days, each day\'s light at its end. Today: {state}.'**
   String semHeartStrip(String state);
+
+  /// The heart (PLAN.md §47.2). Caption above the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Each day\'s light at its end'**
+  String get heartCalendarCaption;
+
+  /// The heart (PLAN.md §47.2). The line under the calendar: prayers noted that day.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 prayer} other{{count} prayers}}'**
+  String heartDayPrayerCount(int count);
+
+  /// The heart (PLAN.md §47.2). The line under the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'morning adhkar'**
+  String get heartDayAdhkarMorning;
+
+  /// The heart (PLAN.md §47.2). The line under the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'evening adhkar'**
+  String get heartDayAdhkarEvening;
+
+  /// The heart (PLAN.md §47.2). The line under the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'morning and evening adhkar'**
+  String get heartDayAdhkarBoth;
+
+  /// The heart (PLAN.md §47.2). The line under the calendar: other adhkar only.
+  ///
+  /// In en, this message translates to:
+  /// **'adhkar'**
+  String get heartDayAdhkarOther;
+
+  /// The heart (PLAN.md §47.2). The line under the calendar: a quiet day. Never a reproach.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing noted'**
+  String get heartDayNothing;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
