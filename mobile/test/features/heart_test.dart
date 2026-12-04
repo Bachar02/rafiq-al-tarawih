@@ -11,6 +11,7 @@ import 'package:rafiq/app/providers.dart';
 import 'package:rafiq/core/prayer/prayer_times.dart';
 import 'package:rafiq/data/adhkar.dart';
 import 'package:rafiq/data/prayer_settings.dart';
+import 'package:rafiq/features/heart/heart_calendar.dart';
 import 'package:rafiq/features/heart/heart_card.dart';
 import 'package:rafiq/features/heart/heart_controller.dart';
 import 'package:rafiq/features/heart/heart_parts.dart';
@@ -81,7 +82,7 @@ void main() {
       await tapNav(tester, 'More');
       expect(find.byType(HeartCard), findsOneWidget);
       expect(tester.getRect(find.byType(HeartCard)).bottom, lessThan(tester.getRect(find.byType(TodayCard)).top));
-      expect(find.bySemanticsLabel('Today’s light: Resting. Noted: nothing yet.'), findsOneWidget,
+      expect(find.bySemanticsLabel('Today’s light: Veiled. Noted: nothing yet.'), findsOneWidget,
           reason: 'one button, said whole');
       await tester.tap(find.byType(HeartCard));
       await settle(tester);
@@ -149,6 +150,38 @@ void main() {
       await tester.tap(check('Dhuhr, noted'));
       await settle(tester);
       expect(container(tester).read(salahProvider).on(DateTime(2026, 12, 4)), isEmpty);
+      // Taken back, the light is exactly where it was (PLAN.md §47.1).
+      expect(tester.widget<HeartView>(find.byType(HeartView)).level, before);
+    });
+
+    testWidgets("the calendar: each day a dot, today's line, a tapped day's line, one label", (tester) async {
+      await launch(tester);
+      await openHeart(tester);
+      await tester.tap(check('Dhuhr, not noted'));
+      await settle(tester);
+      await scrollTo(tester, find.byType(LightCalendar));
+      expect(find.text("Each day's light at its end"), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r"^Last 30 days, each day's light at its end\. Today: ")), findsOneWidget);
+      expect(find.text('Friday, December 4 · 1 prayer'), findsOneWidget);
+      // Five weeks starting on Sunday (en-US): 29 Nov – 2 Jan; days after
+      // today are blank.
+      expect(find.byKey(const ValueKey('light-day-11-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('light-day-12-5')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('light-day-12-3')));
+      await settle(tester);
+      expect(find.text('Thursday, December 3 · nothing noted'), findsOneWidget);
+    });
+
+    testWidgets('after midnight, before Fajr: Isha brightens the heart as it would in the evening', (tester) async {
+      await launch(tester, now: DateTime(2026, 12, 5, 1));
+      await openHeart(tester);
+      final before = tester.widget<HeartView>(find.byType(HeartView)).level;
+      await tester.tap(check('Isha, not noted'));
+      await settle(tester);
+      expect(tester.widget<HeartView>(find.byType(HeartView)).level, greaterThan(before));
+      await scrollTo(tester, find.byType(LightCalendar));
+      expect(find.text('Friday, December 4 · 1 prayer'), findsOneWidget,
+          reason: "the light's day is Friday until Fajr");
     });
 
     testWidgets('before Fajr: the night before, no Yesterday, when Fajr begins', (tester) async {
@@ -201,6 +234,7 @@ void main() {
       await tester.ensureVisible(find.text('Resume prayers'));
       await tester.tap(find.text('Resume prayers'));
       await settle(tester);
+      await scrollTo(tester, check('Fajr, not noted'), up: true);
       expect(find.byType(PrayerCheck), findsNWidgets(5));
       expect(container(tester).read(salahProvider).excused, isEmpty);
     });

@@ -24,7 +24,7 @@
         "caption": "pages today",
         "done": false
       },
-      "run": "8 days in a row · with 1 day of rest",
+      "run": "3 days in a row",
       "bars": {
         "pages": [
           22,
@@ -208,7 +208,7 @@
         }
       ],
       "continue": "Continue · Al-Baqarah, p. 22",
-      "say": "Your reading. 3 of 5 pages read today. 8 days in a row · with 1 day of rest"
+      "say": "Your reading. 3 of 5 pages read today. 3 days in a row"
     },
     {
       "date": "2026-12-04",
@@ -219,7 +219,7 @@
         "caption": "5 pages",
         "done": false
       },
-      "run": "8 days in a row · with 1 day of rest",
+      "run": "3 days in a row",
       "bars": {
         "pages": [
           3,
@@ -403,7 +403,7 @@
         }
       ],
       "continue": "Continue · Al-Baqarah, p. 22",
-      "say": "Your reading. 0 of 5 pages read today. 8 days in a row · with 1 day of rest"
+      "say": "Your reading. 0 of 5 pages read today. 3 days in a row"
     },
     {
       "date": "2026-12-05",
@@ -414,7 +414,7 @@
         "caption": "5 pages",
         "done": false
       },
-      "run": "3 days in a row · with 1 day of rest",
+      "run": "Read a page today to start.",
       "bars": {
         "pages": [
           12,
@@ -598,7 +598,7 @@
         }
       ],
       "continue": "Continue · Al-Baqarah, p. 22",
-      "say": "Your reading. 0 of 5 pages read today. 3 days in a row · with 1 day of rest"
+      "say": "Your reading. 0 of 5 pages read today. Read a page today to start."
     },
     {
       "date": "2026-12-06",

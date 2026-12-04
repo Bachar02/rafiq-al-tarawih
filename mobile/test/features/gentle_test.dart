@@ -71,19 +71,6 @@ void main() {
     });
   });
 
-  test("a pause the user asked for keeps the run on the Reading card's numbers", () async {
-    await start({
-      PrefsReadingStore.logKey: readOn(['2026-10-30', '2026-10-31', '2026-11-03', '2026-11-04'])
-    });
-    expect(c.read(readingStatsProvider).currentRun, 2, reason: 'two days without reading');
-    h.now = DateTime(2026, 11, 1, 8);
-    await c.read(notifyLogProvider.notifier).paused(DateTime(2026, 11, 3, 8));
-    h.now = DateTime(2026, 11, 4, 20);
-    c.invalidate(readingStatsProvider);
-    expect(c.read(readingStatsProvider).currentRun, 4);
-    expect(c.read(readingStatsProvider).currentRest, 0);
-  });
-
   group('the back-off (D3)', () {
     test("the reading reminder's last word on day 9, then nothing", () async {
       await start({'reminder_on': true, 'reminder_minutes': 21 * 60});
@@ -215,12 +202,13 @@ void main() {
       expect(find.text('Keep the daily ayah?'), findsNothing);
     });
 
-    testWidgets('the TodayCard says a rest day as such', (tester) async {
+    testWidgets('the TodayCard says the days in a row, nothing about rest (PLAN.md §47.9)', (tester) async {
       await launch(tester, {
         PrefsReadingStore.logKey: readOn(['2026-11-01', '2026-11-02', '2026-11-04'])
       });
       await tapNav(tester, 'More');
-      expect(find.text('3 days in a row · with 1 day of rest'), findsOneWidget);
+      expect(find.text('1 day in a row'), findsOneWidget);
+      expect(find.textContaining('rest'), findsNothing);
       expect(h.reminders.scheduled, isEmpty, reason: 'unchanged: the reminder is off');
       expect(readingPayload, 'reading');
     });

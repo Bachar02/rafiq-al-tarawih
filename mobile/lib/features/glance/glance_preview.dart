@@ -113,14 +113,51 @@ Widget _bars(GlanceBars bars, double height) => WeekBars(
 Widget _line(ChartTokens t, String text, {TextAlign align = TextAlign.start}) =>
     Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: align, style: _text(t, 12));
 
-/// The next prayer at [now]: the entry's first still to come, else the next
-/// entry's first (README: what Android decides).
-GlancePrayer? _next(GlanceSnapshot snapshot, GlanceDay day, DateTime now) {
+/// The prayers still to come at [now]: the entry's, then the next entry's
+/// (README: what Android decides). The first is the next prayer.
+List<GlancePrayer> _upcoming(GlanceSnapshot snapshot, GlanceDay day, DateTime now) {
   final i = snapshot.days.indexOf(day);
-  return day.nextPrayer(now, tomorrow: i >= 0 && i + 1 < snapshot.days.length ? snapshot.days[i + 1] : null);
+  return day.upcomingPrayers(now, tomorrow: i >= 0 && i + 1 < snapshot.days.length ? snapshot.days[i + 1] : null);
 }
 
-/// 2×2: the ring, the run under it.
+GlancePrayer? _next(GlanceSnapshot snapshot, GlanceDay day, DateTime now) => _upcoming(snapshot, day, now).firstOrNull;
+
+/// "Dhuhr 12:09": the next prayer, in ink and weight; the rest in
+/// secondary ink.
+TextSpan _prayerSpan(ChartTokens t, GlancePrayer p, {required bool next, double size = 13}) => TextSpan(
+      text: '${p.name} ${p.time}',
+      style: _text(t, size, ink: next, weight: next ? 600 : 400)
+          .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    );
+
+/// The medium widget's prayer row: the next prayer, then the one after it.
+/// No countdown: Android's could only tick seconds, and would run below zero
+/// until the widget is drawn again (the owner's choice, PLAN.md §47.4).
+class _PrayerRow extends StatelessWidget {
+  const _PrayerRow({required this.next, required this.after, required this.t});
+
+  final GlancePrayer next;
+  final GlancePrayer? after;
+  final ChartTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(children: [
+        _prayerSpan(t, next, next: true),
+        if (after != null) ...[
+          TextSpan(text: '   ·   ', style: _text(t, 12)),
+          _prayerSpan(t, after!, next: false, size: 12),
+        ],
+      ]),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
+/// 2×2: the ring; under it the next prayer and its time when a place is
+/// known (PLAN.md §47.4), else the run.
 class GlanceSmallPreview extends StatelessWidget {
   const GlanceSmallPreview({super.key, required this.snapshot, required this.now});
 
@@ -132,25 +169,39 @@ class GlanceSmallPreview extends StatelessWidget {
         snapshot: snapshot,
         now: now,
         size: GlanceSizes.small,
-        builder: (context, t, day) => Column(
-          children: [
-            glanceRing(day.ring, size: 96),
-            const SizedBox(height: 6),
-            Expanded(
-              child: Text(
-                day.run,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: _text(t, 12),
+        builder: (context, t, day) {
+          final next = _next(snapshot, day, now);
+          return Column(
+            children: [
+              glanceRing(day.ring, size: 96),
+              const SizedBox(height: 6),
+              Expanded(
+                child: next == null
+                    ? Text(
+                        day.run,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: _text(t, 12),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text.rich(
+                          _prayerSpan(t, next, next: true, size: 14),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       );
 }
 
-/// 4×2: the ring; the run, the week and the next prayer beside it; where to
+/// 4×2: the ring; the run, the week and the prayers beside it (the next in
+/// ink and weight, the one after it quieter: PLAN.md §47.4); where to
 /// continue under both.
 class GlanceMediumPreview extends StatelessWidget {
   const GlanceMediumPreview({super.key, required this.snapshot, required this.now});
@@ -164,7 +215,8 @@ class GlanceMediumPreview extends StatelessWidget {
         now: now,
         size: GlanceSizes.medium,
         builder: (context, t, day) {
-          final next = _next(snapshot, day, now);
+          final upcoming = _upcoming(snapshot, day, now);
+          final next = upcoming.firstOrNull;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -185,7 +237,10 @@ class GlanceMediumPreview extends StatelessWidget {
                           const SizedBox(height: 4),
                           _bars(day.bars, 56),
                           const SizedBox(height: 4),
-                          _line(t, next?.next ?? snapshot.text.setPlace),
+                          if (next == null)
+                            _line(t, snapshot.text.setPlace)
+                          else
+                            _PrayerRow(next: next, after: upcoming.elementAtOrNull(1), t: t),
                         ],
                       ),
                     ),

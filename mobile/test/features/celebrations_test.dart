@@ -83,24 +83,25 @@ void main() {
       expect((await celebrations.take()).single.id, 'run:3:2026-11-02', reason: 'reached under this version');
     });
 
-    test('runs began to keep rest days (PLAN.md §44, P3): the runs reached are marked once, silently', () async {
-      // 2 and 4 November read, the 3rd a rest day: under the old rule no run.
+    test('runs became days in a row only (PLAN.md §47.9): the runs reached are marked once, silently', () async {
+      // Under the rest-day rule this was one run from 29 October, already
+      // celebrated; in a row only, it is the run from 1 November.
       final (h, c) = await open({
         PrefsReadingStore.logKey: jsonEncode({
           'v': 1,
           'days': {
-            for (final d in ['2026-10-31', '2026-11-01', '2026-11-02', '2026-11-04']) d: [1]
+            for (final d in ['2026-10-29', '2026-10-30', '2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04']) d: [1]
           },
         }),
-        CelebrationStore.key: '{"v":1,"ids":[]}',
+        CelebrationStore.key: '{"v":1,"ids":["run:3:2026-10-29"]}',
       });
       final celebrations = c.read(celebrationsProvider);
       await celebrations.start();
-      expect(CelebrationStore(h.prefs).celebrated(), {'run:3:2026-10-31'});
-      expect(CelebrationStore(h.prefs).runsWithRest, isTrue);
+      expect(CelebrationStore(h.prefs).celebrated(), {'run:3:2026-10-29', 'run:3:2026-11-01'});
+      expect(CelebrationStore(h.prefs).runsMarked, isTrue);
       expect(await celebrations.take(), isEmpty, reason: 'history, not news');
       await celebrations.start();
-      expect(CelebrationStore(h.prefs).celebrated(), {'run:3:2026-10-31'}, reason: 'once');
+      expect(CelebrationStore(h.prefs).celebrated(), {'run:3:2026-10-29', 'run:3:2026-11-01'}, reason: 'once');
     });
   });
 }

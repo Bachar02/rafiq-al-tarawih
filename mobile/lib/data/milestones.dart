@@ -97,7 +97,6 @@ List<Milestone> milestonesOn(
   DateTime now, {
   required ReadingLog counted,
   required KhatmBook khatm,
-  List<PauseSpan> paused = const [],
 }) {
   final today = dateOnly(now);
   final out = <Milestone>[];
@@ -107,7 +106,7 @@ List<Milestone> milestonesOn(
     if (age < 0 || age > khatmCelebratedFor) continue;
     out.add(KhatmMilestone(record: record, number: finished.length - i));
   }
-  final stats = ReadingStats(counted, const ReadingLog(), now, paused: paused);
+  final stats = ReadingStats(counted, const ReadingLog(), now);
   final run = stats.currentRun;
   final threshold = runThreshold(run);
   if (threshold != null) {
@@ -151,14 +150,15 @@ class CelebrationStore {
   /// A readable record exists: celebrations have started on this data.
   bool get started => _load() != null;
 
-  /// Set once the runs reached under the rest-day rule (PLAN.md §44, P3)
-  /// were marked celebrated: a run the new rule makes longer, or joins
-  /// across a rest day, is history, not news.
-  static const runsKey = 'celebrated.runs_with_rest';
+  /// Set once the runs reached under the current rule (days in a row only,
+  /// PLAN.md §47.9) were marked celebrated: a run the rule change starts on
+  /// another day is history, not news. (The rest-day rule's own flag,
+  /// `celebrated.runs_with_rest`, is no longer read.)
+  static const runsKey = 'celebrated.runs_in_a_row';
 
-  bool get runsWithRest => _prefs.getBool(runsKey) ?? false;
+  bool get runsMarked => _prefs.getBool(runsKey) ?? false;
 
-  Future<bool> markRunsWithRest() => _prefs.setBool(runsKey, true);
+  Future<bool> markRuns() => _prefs.setBool(runsKey, true);
 
   Set<String> celebrated() => (_load() ?? const []).toSet();
 

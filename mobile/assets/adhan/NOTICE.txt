@@ -4,14 +4,14 @@ Android plays a notification's sound from the app's raw resources, so the
 recordings live there and not among the Flutter assets.
 
 Recording: the adhan chosen by Rafiq's owner for every prayer, Fajr included
-(data/adhan/adhan.mp3, SHA-1 db4e5f8390785e544bcdd2a317f68c1709de092e).
-Source and licence: TO BE RECORDED HERE before release (who recited it, where
-it was published, and the permission or licence that allows Rafiq to ship it).
+(data/adhan/adhan.mp3, SHA-1 963d6696d2e33cce75c3d9bf7ddff2609e3d0ea8; it replaced
+the owner's earlier choice on 4 December 2026).
+Supplied by Rafiq's owner.
 
-adhan_full.mp3 is the whole recording (twelve phrases, 2 min 32 s), raised to
-a peak of -1 dBFS so a phone plays it loud enough. adhan_takbir.mp3 is its
-first 26 seconds, the four opening takbirs, cut in the silence after them
-with a short fade. Both are made by data/build_adhan.py.
+adhan_full.mp3 is the whole recording from its first sound (3 min 25 s; the
+source's 8.7 s of leading silence are left out), mono, set to a peak of
+-1 dBFS. adhan_takbir.mp3 is its opening, 37.9 s, cut in the silence after
+the second voiced phrase with a short fade: the four opening takbirs. Both are made by data/build_adhan.py.
 
 Earlier builds (0.7 to 0.9) played "Beautiful adhan.ogg" by Adam-synagda,
 Wikimedia Commons, CC0 1.0 (public domain dedication).

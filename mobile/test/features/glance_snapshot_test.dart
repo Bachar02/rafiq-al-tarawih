@@ -44,15 +44,13 @@ void main() {
       expect(today.say, startsWith('Your reading. 3 of 5 pages read today. '));
     });
 
-    test('a rest day keeps the run, said as such', () {
+    test('the run is the days in a row, nothing about rest (PLAN.md §47.9)', () {
       final s = build('en_goal');
-      expect(s.days.first.run, '8 days in a row · with 1 day of rest');
-      // Nothing more read: tomorrow keeps the run (today read); the day
-      // after, tomorrow is a rest day too close to Monday's, so the run is
-      // the three days since; then a second day without reading ends it.
-      expect(s.days[1].run, '8 days in a row · with 1 day of rest');
-      expect(s.days[2].run, '3 days in a row · with 1 day of rest');
-      expect(s.days[3].run, 'Read a page today to start.');
+      expect(s.days.first.run, '3 days in a row');
+      // Nothing more read: tomorrow keeps the run (the day is not over);
+      // the day after, a day without reading has ended it.
+      expect(s.days[1].run, '3 days in a row');
+      expect(s.days[2].run, 'Read a page today to start.');
     });
 
     test('the days ahead: nothing more read, an empty ring with the target', () {
@@ -131,6 +129,12 @@ void main() {
         s.days[1].prayers!.first,
       );
       expect(s.days.last.nextPrayer(DateTime.utc(2026, 12, 10, 23)), isNull);
+      // The next and the one after it (PLAN.md §47.4): after Isha, tomorrow's
+      // Fajr then Dhuhr; between Asr and Maghrib, Maghrib then Isha.
+      expect(today.upcomingPrayers(DateTime.utc(2026, 12, 3, 23), tomorrow: s.days[1]).take(2).map((p) => p.at),
+          [s.days[1].prayers![0].at, s.days[1].prayers![1].at]);
+      expect(today.upcomingPrayers(today.prayers![2].at.add(const Duration(minutes: 1))).map((p) => p.at),
+          [today.prayers![3].at, today.prayers![4].at]);
     });
 
     test('no place: no prayers, no place; zero today in French', () {

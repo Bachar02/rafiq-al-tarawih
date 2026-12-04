@@ -297,6 +297,11 @@ Tokens live in `lib/app/theme.dart` (from the Phase 3 handoff `tokens.json`).
   Arabic they have neither (`RubricText.overlineFor`). Interface Arabic falls to IBM Plex Sans Arabic.
 - **Motion:** quiet and short. Ayah change: rule and colours crossfade (320 ms); follow-scroll
   600 ms; marker fill 160 ms. Nothing pulses or loops. Reduced motion: scrolls jump.
+  **The one exception** (the owner's ask, PLAN.md §47.5): on the heart's screen only, a heart that shines
+  (light ≥ 0.7, fully from 0.9) beats slowly (1.00 → 1.025 → 1.00 → 1.015 → 1.00 over 1.2 s, every 4 s)
+  and three motes of `nur` turn round its halo once in 9 s. It stops off screen, in the background and
+  with reduced motion (a still, fuller halo instead); the More card stays still. Kill switch:
+  `--dart-define=HEART_MOTION=false`. Tests and goldens draw it still, at 270 ms into a beat.
 
 ## 3. Behavior rules
 - **Listening keeps the screen awake** (wakelock). Released on stop.

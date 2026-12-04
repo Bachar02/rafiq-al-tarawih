@@ -11,11 +11,11 @@ import '../../l10n/l10n.dart';
 import '../prayer/prayer_controller.dart' show prayerName;
 
 String lightStateWord(AppLocalizations l, LightState s) => switch (s) {
-      LightState.resting => l.heartStateResting,
-      LightState.gentle => l.heartStateGentle,
-      LightState.growing => l.heartStateGrowing,
-      LightState.bright => l.heartStateBright,
-      LightState.radiant => l.heartStateRadiant,
+      LightState.veiled => l.heartStateVeiled,
+      LightState.clearing => l.heartStateClearing,
+      LightState.clear => l.heartStateClear,
+      LightState.shining => l.heartStateShining,
+      LightState.luminous => l.heartStateLuminous,
     };
 
 /// The sentence under the heart: welcome back and the first day come before
@@ -24,11 +24,11 @@ String lightSentence(AppLocalizations l, LightReading r) {
   if (r.firstDay) return l.heartFirstDay;
   if (r.welcomeBack) return l.heartWelcome;
   return switch (r.state) {
-    LightState.resting => l.heartSentenceResting,
-    LightState.gentle => l.heartSentenceGentle,
-    LightState.growing => l.heartSentenceGrowing,
-    LightState.bright => l.heartSentenceBright,
-    LightState.radiant => l.heartSentenceRadiant,
+    LightState.veiled => l.heartSentenceVeiled,
+    LightState.clearing => l.heartSentenceClearing,
+    LightState.clear => l.heartSentenceClear,
+    LightState.shining => l.heartSentenceShining,
+    LightState.luminous => l.heartSentenceLuminous,
   };
 }
 

@@ -940,7 +940,7 @@ The owner, testing 0.8: the adhkar "disappear quickly" and "appear only in the n
 - `data/adhan/adhan.mp3` (MP3, 16 kHz mono, 2 min 32 s, twelve phrases), SHA-1 pinned in `data/build_adhan.py`, which now makes both sounds from it: `adhan_full.mp3` (the whole adhan) and `adhan_takbir.mp3` (the four opening takbirs, cut at 26.0 s in the silence after them, with a 0.3 s fade).
 - **Louder:** the recording peaked at -9.9 dBFS; both files are raised to -1 dBFS (+8.9 dB). A notification plays at the notification volume, so a quiet file is a quiet adhan.
 - **Same names** (`adhan_full`, `adhan_takbir`): Android finds a channel's sound by name, so phones with the app already installed play the new one after the update, with no new channel. The `.ogg` files are gone (two raw resources of one name do not build); the check in CI says so if one comes back.
-- **Its source and licence are not recorded yet.** The CC0 credit for the earlier recording left Settings → About and the README. Before release, write in `assets/adhan/NOTICE.txt` who recited it and what allows Rafiq to ship it, and add a credit if the licence asks for one.
+- **Source:** supplied by the owner; no reciter credit (owner's decision, 4 December 2026). The CC0 credit for the earlier recording left Settings → About and the README.
 
 ## 29. Word tracking, phase 1: the WordTracker before any model (2026-11-12)
 
@@ -1924,3 +1924,156 @@ TaraweehLedger nights, notify pauses     ─┘          │ LightReading {level
 **Checks:** `dart format` clean, `flutter analyze` clean, 1225 tests pass (+37), goldens 76/76 in Docker (5 new: `more_heart`, `heart`, `heart_dark`, `ar_heart`, `heart_intro`; re-rendered: `more`, `more_today`, `ar_more_today`, `prayer_times`, `ar_prayer_times`, `prayer_alert`, `settings`, `fr_settings`).
 
 **Not yet:** the owner's approval of the goldens; the emulator pass (the brighten on a device, Arabic, the intro once, a restore); native fr/ar review of the 56 strings; the closing caption's second sentence to be confirmed by the owner.
+
+## 47. The heart's first round of owner feedback, the widget's prayers, the duas (planned 2026-12-04)
+
+**Goal:** fix what the owner found on the phone (APK 0.9.0-heart) and add two asks, inside the 15 December release. Six items, in the order of work below. P0 = must ship; P1 = ships if ready by 11 Dec; P2 = behind its own switch, cut first.
+
+### 47.1 The light must be consistent (P0, bug)
+
+**Found:** checking all five prayers brightened the heart; unchecking them all left it bright.
+
+**Cause:** `SalahLog.firstNoted` comes from the days that have notes (`lib/data/salah_log.dart`). Uncheck every prayer of the first day and it goes back to null. Salah then leaves the score (rule 2: "until the first note, the other two share the weight"), and the score is worked out again from Quran and dhikr alone. With today's pages read, `0.30 / 0.45 = 0.67`, nearly as bright as with the prayers. The model rule was right; deriving it from the records was the mistake.
+
+**Second inconsistency:** the light's "today" is the calendar day (`dateOnly(now)`), but prayers live on the prayer day (Fajr to Fajr). After midnight and before Fajr, Isha is noted on a day the light has already closed (`step`, not `today`). The same tap then moves the heart differently depending on the hour.
+
+**Fix:**
+1. Salah counts from a **stored** day, `SalahLog.since`. It is set by the first prayer ever noted and is never cleared by unchecking. It is saved in `salah_log.v1` as an optional field; older records take `firstNoted` when loaded. A backup and restore carry it.
+2. The light's "today" is **the prayer day** (`prayerDayOf`) whenever prayer times are known. Quran pages and adhkar stay on their calendar day; only the light's day boundary moves to Fajr. The owner confirms this (decision 2).
+3. **Invariants, as property tests over random records** (`test/data/light_test.dart`):
+   - noting any deed never lowers the level, and removing it never raises it;
+   - note followed by un-note gives exactly the level before;
+   - the order of notes doesn't matter;
+   - the level stays within [floor, 1];
+   - a held day changes nothing.
+4. The screen shows why: each row (prayers, Quran, adhkar) already says what it holds. The heart's change follows a tap within the same frame, in both directions (the 320 ms settle on a fall is kept).
+
+### 47.2 The last 30 days, readable (P0)
+
+**Today:** 30 grey bars, unlabeled, where empty days are invisible. The owner could not read it.
+
+**New:** a small calendar, built from the same week logic as `ReadingGrid` (`weekStart`, `gridStart`).
+- Five rows of seven days, with weekday initials, the first day of the week by locale, and right-to-left in Arabic.
+- Each day is a small dot filled in `nur` by that day's light at its end. Today has a ring. Days before the heart began are faint outlines.
+- Tapping a day shows one line under the calendar, for example "Thursday 3 December · 4 prayers · 2 pages · morning adhkar". No score, no red, no cross.
+- A one-line caption above it: "Each day's light at its end".
+- A screen reader reads one label for the whole calendar; each tapped line is announced.
+
+### 47.3 The state words (P1, owner picks)
+
+The current words are Resting, Gentle, Growing, Bright and Radiant. The owner picks a set (decision 1); en/fr/ar are then written for native review.
+- **A, light:** Ember · Kindled · Glowing · Shining · Radiant
+- **B, dawn:** Before dawn · First light · Morning light · Daylight · Radiant
+- **C, polish (the owner's first words, gentle):** Veiled · Clearing · Clear · Shining · Luminous
+- **D:** the owner's own five words.
+
+Rule 1 still holds: the words describe the light, never the person.
+
+### 47.4 The widget's prayer times (P1)
+
+**Today:** only the large widget shows the five prayers. Small and medium show a single "next prayer" text line.
+
+**New:**
+- **Medium:** a quiet row under the week bars with the next prayer in weight and accent and its time ("Asr 15:12"), the one after it in secondary ink, and a native countdown ("in 1 h 20") that ticks with no app wake-ups (`Chronometer` countdown, API 24+).
+- **Small:** the next prayer's name and time under the ring, in place of the caption.
+- **Large:** unchanged.
+
+The look is fixed first in Flutter (`glance_preview`, goldens in light, dark and Arabic) and approved by the owner. Then `GlanceRenderer.kt` / `RafiqGlance.kt` reproduce it. No prayer check on the widget (§46.1 rule 6 stands). Decision 3: which sizes.
+
+### 47.5 The heart moves when it shines (P2, owner's ask, Rubric exception)
+
+- **When:** level ≥ 0.7 (Shining) begins softly; full at ≥ 0.9.
+- **The beat:** a slow double beat, scale 1.00 → 1.025 → 1.00 → 1.015 → 1.00 over 1.2 s, about every 4 s. Never at heart rate; it is calm.
+- **The light:** two or three soft `nur` motes drift around the halo on a slow sweep (period of about 9 s), and their brightness follows the level.
+- **Where:** the heart's screen. The card on More gets only a faint breath of the halo (decision 4). Nothing else in the UI moves; the "UI glows" tier stays the later idea that reads `radiantRun`.
+- **Rules:**
+  - The motion stops when the route is off screen (TickerMode), when the app is in the background, and when the system asks for reduced motion (then a still, fuller halo).
+  - Its own switch, `--dart-define=HEART_MOTION=false`.
+  - Goldens freeze it at a fixed phase.
+  - DESIGN.md records the one exception to "nothing pulses or loops".
+  - Battery and frame cost are measured on the emulator (no jank, under 2 ms a frame).
+
+### 47.6 The duas from the owner's document (P1, blocked on the document)
+
+The owner's document replaces or extends `assets/duas/duas.json` (schema v1: categories, `source` keys, Quran duas as references). The rules:
+- the text is copied exactly from the document; nothing is written or completed from memory;
+- every hadith dua keeps its source;
+- Quran duas stay references to the app's own Quran text;
+- meanings and transliterations not in the document are marked as drafts for review;
+- `NOTICE.txt` is updated;
+- a test checks the asset (ids unique, every source known, every Quran reference valid).
+
+If the document lacks a source or a translation, ask the owner; never fill it in.
+
+### 47.7 Order of work and dates (today is 4 Dec; release before 15 Dec)
+
+| Day | Work |
+|---|---|
+| 5 Dec | 47.1 the fix, with invariant tests; 47.2 the calendar; goldens |
+| 6 Dec | 47.3 words (once picked); 47.6 duas (once the document is in); 47.4 the widget mocks for approval |
+| 7 Dec | 47.4 native; 47.5 motion behind its switch; APK for the phone |
+| 8–9 Dec | phone and emulator pass, fixes; fr/ar native review of all heart strings |
+| 10–14 Dec | release: version 1.0.0, signing, Play listing, privacy policy, Data safety (excused days) |
+
+**Release risk to settle now:** a *new personal* Play developer account must run a closed test with at least 12 testers for 14 days in a row before production. Started on 5 December, that ends around 19 December: after the deadline. Options:
+- an organisation account;
+- an older account;
+- shipping 15 December as a closed test with the signed APK sideloaded for the launch audience, with production following.
+
+Owner decision 5.
+
+### 47.8 Owner decisions needed
+
+1. The state words (47.3: A, B, C or the owner's own).
+2. The heart's day runs Fajr to Fajr for the light too (recommended: yes).
+3. The widget: medium and small, as in 47.4 (recommended), or only one of them.
+4. The heart's motion: the screen only (recommended), or a faint breath on the More card too.
+5. The Play account type and how the release happens (47.7).
+6. The duas document: replace the current set, or add to it.
+
+**The owner's answers (2026-12-04):**
+1. **C:** Veiled · Clearing · Clear · Shining · Luminous.
+2. **Yes:** the light's day runs Fajr to Fajr.
+3. **Medium and small**, as in 47.4.
+4. **The screen only**; the More card stays still.
+5. **A personal account, created today.** The 14-day closed test with 12 testers cannot end before 15 December: the release on 15 December is the signed APK sideloaded for the launch audience while the closed test runs; production follows it.
+6. **The duas stay as they are for now:** 47.6 is not done in this round.
+
+Order: 47.1 (P0), 47.2 (P0), then 47.3, 47.4 (P1), then 47.5 (P2). The widget mocks and the new screens are shown as goldens for approval before the native widget work.
+
+**Not regressed:** everything listed in §46.3, plus the widget's existing sizes and its refresh budget.
+
+### 47.9 Runs are days in a row, nothing else (the owner, 2026-12-04, during the round)
+
+**The owner's rule:** a day without reading ends a run. No rest days ("8 days in a row", never "· with 1 day of rest"), and, asked, **no pause exception either**: a reminder pause no longer keeps a run. This withdraws §44 D4 and the run part of D5. Today not read yet still does not end the run (the day is not over). The longest run is said plainly on the Reading screen: "Longest: 12 days in a row".
+
+Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance snapshot and its fixtures (Android reads the same JSON), milestones. Celebrations: the runs reached under the new rule are marked once, silently (`celebrated.runs_in_a_row`), so a run that now starts on another day is history, not news.
+
+### 47.10 Results (2026-12-04)
+
+| Item | Commit | What |
+|---|---|---|
+| plan | `309e36c` | §47 and the owner's answers |
+| 47.1 (P0) | `23a87f8` | `SalahLog.since` stored, set by the first note, never cleared; the light's day is the prayer day; night reading shows in that night's light |
+| 47.2 (P0) | `d6aae73` | the calendar: five weeks, weekday initials by locale, RTL, a `nur` dot per day by its end light, today ringed, outlines before the heart began, a tapped day in one line |
+| 47.3 (P1) | `2aaff51` | set C: Veiled · Clearing · Clear · Shining · Luminous; the sentences follow; states renamed in code (`luminousRun`) |
+| 47.4 (P1) | `e75d50d` mocks, `ef8d563` Android | small: the next prayer under the ring; medium: the next (ink, bold) and the one after (ink-secondary); **no countdown** (owner's choice) |
+| 47.9 | `66dd191` | runs in a row only, the longest said |
+| 47.5 (P2) | `dcdafb9` | the beat and the motes, screen only, `HEART_MOTION` |
+| 47.6 | — | not done: the owner keeps the duas as they are for now |
+
+**Decisions taken while building:**
+- **47.1, the first day of salah.** The invariants could not hold with "salah counts from its first day": the first prayer noted on a day with Quran read *lowered* the light (0.67 Quran-only became 0.41 with one prayer of five). So on and before `since` a day counts **the better** of with and without the salah; after it, the salah always counts. Every invariant then holds exactly, the first note included. A mutation check (the old rule put back) fails three tests.
+- **47.1, night reading.** The light's day ends at Fajr, but pages and adhkar keep their date. Between midnight and Fajr, what was read or said since midnight already shows in that night's light; at Fajr it belongs to the new day (counted there), and the night's day closes without it.
+- **47.2.** The day of the month under each dot (dots alone did not say which date was which; the owner approved). The heading stays "Last 30 days" over five weeks (29 to 35 days).
+- **47.4.** A `Chronometer` countdown could only tick H:MM:SS each second and runs below zero until the widget is redrawn (up to 10 minutes after the prayer); the owner chose none. One rule on both sides, `upcomingPrayers` (the day's, then the next entry's): after Isha the pair is tomorrow's Fajr then Dhuhr (the first mock repeated Fajr). No new alarm.
+- **47.5.** Tests and goldens draw the motion still at 270 ms into a beat (`test/flutter_test_config.dart`, the golden config), so frames settle; `heart_motion_test` lets it run and checks where it stops (below 0.7, the card, a covered route, reduced motion).
+
+**Checks (each commit):** `dart format` clean, `flutter analyze` clean, all tests pass (1237, +12 over §46), Kotlin unit tests pass, goldens 79/79 in Docker (new: `heart_calendar`, `ar_heart_calendar`, `glance_after_isha_dark`; re-rendered: the heart screens, More, the reading chart, the widget boards).
+
+**APK for the phone:** `mobile/build/app/outputs/flutter-apk/app-arm64-v8a-sideload-release.apk` (89.3 MB, version 0.9.0+9 unchanged, sha256 `75fc3e01eaf29e60…`), symbols in `mobile/build/symbols`. Installs over 0.9.0-heart.
+
+**Not yet:**
+- The emulator pass: no emulator on this machine today, and C: has under 3 GB free. That leaves the motion's frame cost (< 2 ms a frame), the widget's two new rows on a launcher (light, dark, Arabic, the turn at a prayer and at midnight), the calendar's taps, and the Fajr boundary on a real clock. All are for the phone pass on 8–9 Dec.
+- Native fr/ar review: the new words and sentences, the calendar line, "Longest: … in a row".
+- `data/adhan/adhan.mp3`: the owner's new recording (3.6 MB, 44.1 kHz stereo, 3 min 33 s) is the app's adhan from 4 December. `data/build_adhan.py` pins it and now leaves out its 8.7 s of leading silence, makes mono 22.05 kHz at 48 kbps, and cuts the takbir in the silence after the second voiced phrase (46.3 s in the source; 37.9 s long). `adhan_full.mp3` 1.23 MB, `adhan_takbir.mp3` 228 KB. **The owner confirms by ear** that the takbir file holds exactly the four takbirs; the recording is the owner's own supply: no reciter credit is needed (owner, 4 December).

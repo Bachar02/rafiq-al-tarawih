@@ -271,16 +271,17 @@ class GlanceDay {
   @override
   int get hashCode => jsonEncode(toJson()).hashCode;
 
-  /// The next prayer at [now], if this is today's entry: the first still to
-  /// come, else [tomorrow]'s first. What Android decides by the clock, the
-  /// same way (the widget mocks use it).
-  GlancePrayer? nextPrayer(DateTime now, {GlanceDay? tomorrow}) {
-    for (final p in prayers ?? const <GlancePrayer>[]) {
-      if (p.at.isAfter(now)) return p;
-    }
-    final first = tomorrow?.prayers;
-    return first == null || first.isEmpty ? null : first.first;
-  }
+  /// The prayers still to come at [now], if this is today's entry: its own,
+  /// then [tomorrow]'s. What Android decides by the clock, the same way (the
+  /// widget mocks use it): the first is the next prayer, the second the one
+  /// after it (PLAN.md §47.4).
+  List<GlancePrayer> upcomingPrayers(DateTime now, {GlanceDay? tomorrow}) => [
+        for (final p in [...?prayers, ...?tomorrow?.prayers])
+          if (p.at.isAfter(now)) p,
+      ];
+
+  /// The first of [upcomingPrayers].
+  GlancePrayer? nextPrayer(DateTime now, {GlanceDay? tomorrow}) => upcomingPrayers(now, tomorrow: tomorrow).firstOrNull;
 }
 
 /// The fixed texts of the widget.
@@ -324,7 +325,6 @@ class GlanceInputs {
     required this.now,
     required this.log,
     required this.pending,
-    this.paused = const [],
     required this.dailyGoal,
     this.plan,
     required this.quran,
@@ -341,7 +341,6 @@ class GlanceInputs {
   /// Pages counted, and those still waiting for review (counted once).
   final ReadingLog log;
   final ReadingLog pending;
-  final List<PauseSpan> paused;
 
   /// Pages a day without a khatm plan; 0 = no goal.
   final int dailyGoal;
@@ -365,7 +364,6 @@ class GlanceInputs {
         now: now,
         log: log,
         pending: pending,
-        paused: paused,
         dailyGoal: dailyGoal,
         plan: plan,
         quran: quran,
@@ -509,7 +507,7 @@ class GlanceSnapshot {
     final plan = inputs.plan;
     // As the reader bar counts: a khatm sets the target and counts its own
     // pages; otherwise the daily goal and every page read.
-    final stats = ReadingStats(inputs.log, inputs.pending, day, paused: inputs.paused);
+    final stats = ReadingStats(inputs.log, inputs.pending, day);
     final target = plan != null ? plan.todayTarget(day) : inputs.dailyGoal;
     final read = day != today
         ? 0

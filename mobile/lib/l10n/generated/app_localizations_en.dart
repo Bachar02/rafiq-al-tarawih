@@ -1138,7 +1138,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String readingBestRun(String days) {
-    return 'Best: $days';
+    return 'Longest: $days in a row';
   }
 
   @override
@@ -2545,17 +2545,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myDayWeekLegend => 'A filled dot: done. An empty one: planned.';
 
   @override
-  String readingRunRest(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'with $count days of rest',
-      one: 'with 1 day of rest',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get reminderLastTitle => 'Whenever you are ready';
 
   @override
@@ -2845,34 +2834,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get heartTitle => 'Today\'s light';
 
   @override
-  String get heartStateResting => 'Resting';
+  String get heartStateVeiled => 'Veiled';
 
   @override
-  String get heartStateGentle => 'Gentle';
+  String get heartStateClearing => 'Clearing';
 
   @override
-  String get heartStateGrowing => 'Growing';
+  String get heartStateClear => 'Clear';
 
   @override
-  String get heartStateBright => 'Bright';
+  String get heartStateShining => 'Shining';
 
   @override
-  String get heartStateRadiant => 'Radiant';
+  String get heartStateLuminous => 'Luminous';
 
   @override
-  String get heartSentenceResting => 'The light is resting. It never goes out.';
+  String get heartSentenceVeiled => 'The light is veiled. It never goes out.';
 
   @override
-  String get heartSentenceGentle => 'A gentle light is gathering.';
+  String get heartSentenceClearing => 'The veil is clearing, little by little.';
 
   @override
-  String get heartSentenceGrowing => 'The light is growing, little by little.';
+  String get heartSentenceClear => 'The light is clear today.';
 
   @override
-  String get heartSentenceBright => 'The light is bright and clear today.';
+  String get heartSentenceShining => 'The light is shining today.';
 
   @override
-  String get heartSentenceRadiant => 'The light is radiant. May it stay with you.';
+  String get heartSentenceLuminous => 'The light is luminous. May it stay with you.';
 
   @override
   String get heartWelcome => 'Welcome back. The light was only resting.';
@@ -2924,9 +2913,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heartLast30 => 'Last 30 days';
-
-  @override
-  String get heart30Ago => '30 days ago';
 
   @override
   String get heartStripFirst => 'Your days will gather here.';
@@ -3029,6 +3015,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String semHeartStrip(String state) {
-    return 'Last 30 days of light. Today: $state.';
+    return 'Last 30 days, each day\'s light at its end. Today: $state.';
   }
+
+  @override
+  String get heartCalendarCaption => 'Each day\'s light at its end';
+
+  @override
+  String heartDayPrayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prayers',
+      one: '1 prayer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heartDayAdhkarMorning => 'morning adhkar';
+
+  @override
+  String get heartDayAdhkarEvening => 'evening adhkar';
+
+  @override
+  String get heartDayAdhkarBoth => 'morning and evening adhkar';
+
+  @override
+  String get heartDayAdhkarOther => 'adhkar';
+
+  @override
+  String get heartDayNothing => 'nothing noted';
 }

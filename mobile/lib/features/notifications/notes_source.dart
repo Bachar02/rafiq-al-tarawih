@@ -170,7 +170,7 @@ class NotesSource implements NotificationSource {
       final resume = _ref.read(resumeVerseProvider);
       final surah = _ref.read(surahNamesProvider).of(quran.verse(resume).surah);
       final page = quran.pageOf(resume);
-      final stats = ReadingStats(counted, pending, now, paused: _ref.read(notifyLogProvider).pauses);
+      final stats = ReadingStats(counted, pending, now);
       final run = stats.currentRun;
       if (!settings.reminderOn && run >= runAtStake && !stats.readToday && !quietToday) {
         final id = pick(Wordings.run, [on(today, runAt)]).single;

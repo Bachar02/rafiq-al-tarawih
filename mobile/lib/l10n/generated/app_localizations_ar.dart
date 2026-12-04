@@ -1170,7 +1170,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String readingBestRun(String days) {
-    return 'الأطول: $days';
+    return 'الأطول: $days على التوالي';
   }
 
   @override
@@ -2598,20 +2598,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myDayWeekLegend => 'النقطة الممتلئة: تمّ. الفارغة: مقرّر.';
 
   @override
-  String readingRunRest(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'مع $count يوم راحة',
-      many: 'مع $count يومًا للراحة',
-      few: 'مع $count أيام راحة',
-      two: 'مع يومَي راحة',
-      one: 'مع يوم راحة واحد',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get reminderLastTitle => 'متى شئت';
 
   @override
@@ -2917,34 +2903,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get heartTitle => 'نور اليوم';
 
   @override
-  String get heartStateResting => 'في سكون';
+  String get heartStateVeiled => 'محجوب';
 
   @override
-  String get heartStateGentle => 'لطيف';
+  String get heartStateClearing => 'ينجلي';
 
   @override
-  String get heartStateGrowing => 'يزداد';
+  String get heartStateClear => 'صافٍ';
 
   @override
-  String get heartStateBright => 'مشرق';
+  String get heartStateShining => 'ساطع';
 
   @override
-  String get heartStateRadiant => 'متلألئ';
+  String get heartStateLuminous => 'منير';
 
   @override
-  String get heartSentenceResting => 'النور في سكون، ولا ينطفئ أبدًا.';
+  String get heartSentenceVeiled => 'النور محجوب، ولا ينطفئ أبدًا.';
 
   @override
-  String get heartSentenceGentle => 'نورٌ لطيف يتجمّع.';
+  String get heartSentenceClearing => 'الحجاب ينجلي شيئًا فشيئًا.';
 
   @override
-  String get heartSentenceGrowing => 'النور يزداد شيئًا فشيئًا.';
+  String get heartSentenceClear => 'النور صافٍ اليوم.';
 
   @override
-  String get heartSentenceBright => 'النور مشرقٌ صافٍ اليوم.';
+  String get heartSentenceShining => 'النور ساطع اليوم.';
 
   @override
-  String get heartSentenceRadiant => 'النور متلألئ، أدامه الله عليك.';
+  String get heartSentenceLuminous => 'النور منير، أدامه الله عليك.';
 
   @override
   String get heartWelcome => 'أهلًا بعودتك. كان النور في سكونٍ فقط.';
@@ -2996,9 +2982,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get heartLast30 => 'آخر 30 يومًا';
-
-  @override
-  String get heart30Ago => 'قبل 30 يومًا';
 
   @override
   String get heartStripFirst => 'ستجتمع أيامك هنا.';
@@ -3101,6 +3084,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String semHeartStrip(String state) {
-    return 'نور آخر 30 يومًا. اليوم: $state.';
+    return 'آخر 30 يومًا، نور كل يوم عند نهايته. اليوم: $state.';
   }
+
+  @override
+  String get heartCalendarCaption => 'نور كل يوم عند نهايته';
+
+  @override
+  String heartDayPrayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صلاة',
+      few: '$count صلوات',
+      two: 'صلاتان',
+      one: 'صلاة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heartDayAdhkarMorning => 'أذكار الصباح';
+
+  @override
+  String get heartDayAdhkarEvening => 'أذكار المساء';
+
+  @override
+  String get heartDayAdhkarBoth => 'أذكار الصباح والمساء';
+
+  @override
+  String get heartDayAdhkarOther => 'أذكار';
+
+  @override
+  String get heartDayNothing => 'لم يُسجَّل شيء';
 }

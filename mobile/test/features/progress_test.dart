@@ -59,7 +59,7 @@ void main() {
       await settle(tester);
       expect(find.byType(ProgressScreen), findsOneWidget);
       expect(find.text('2 days in a row'), findsOneWidget);
-      expect(find.text('Best: 2 days'), findsOneWidget);
+      expect(find.text('Longest: 2 days in a row'), findsOneWidget);
       expect(find.text('Wed, Nov 4: 0 pages'), findsOneWidget, reason: 'today, until another day is tapped');
     });
 

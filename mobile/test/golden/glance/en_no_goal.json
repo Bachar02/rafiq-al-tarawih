@@ -24,7 +24,7 @@
         "caption": "pages today",
         "done": false
       },
-      "run": "3 days in a row · with 1 day of rest",
+      "run": "2 days in a row",
       "bars": {
         "pages": [
           0,
@@ -208,7 +208,7 @@
         }
       ],
       "continue": "Continue · Ya-Sin, p. 440",
-      "say": "Your reading. 7 pages today. 3 days in a row · with 1 day of rest"
+      "say": "Your reading. 7 pages today. 2 days in a row"
     },
     {
       "date": "2026-12-04",
@@ -219,7 +219,7 @@
         "caption": "",
         "done": false
       },
-      "run": "3 days in a row · with 1 day of rest",
+      "run": "2 days in a row",
       "bars": {
         "pages": [
           0,
@@ -403,7 +403,7 @@
         }
       ],
       "continue": "Continue · Ya-Sin, p. 440",
-      "say": "Your reading. 3 days in a row · with 1 day of rest"
+      "say": "Your reading. 2 days in a row"
     },
     {
       "date": "2026-12-05",
@@ -414,7 +414,7 @@
         "caption": "",
         "done": false
       },
-      "run": "2 days in a row · with 1 day of rest",
+      "run": "Read a page today to start.",
       "bars": {
         "pages": [
           0,
@@ -598,7 +598,7 @@
         }
       ],
       "continue": "Continue · Ya-Sin, p. 440",
-      "say": "Your reading. 2 days in a row · with 1 day of rest"
+      "say": "Your reading. Read a page today to start."
     },
     {
       "date": "2026-12-06",

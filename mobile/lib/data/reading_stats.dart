@@ -31,13 +31,11 @@ typedef PauseSpan = ({DateTime from, DateTime to});
 /// A day's pages are those counted in the log plus those still waiting for
 /// review, once each: the same number as "Today" in the reader bar.
 ///
-/// A run (PLAN.md §44, D4) is days with reading, kept by one rest day in
-/// any seven: a day without reading does not end it unless another such
-/// day is within the six days around it. A day touched by a pause the user
-/// asked for ([paused]) is neither: the run passes over it. The run's
-/// length counts the days read; [currentRest] the rest days in it.
+/// A run is days with reading in a row, nothing else (the owner, PLAN.md
+/// §47.9): a day without reading ends it, whatever the reason. Today not
+/// read yet does not, as the day is not over.
 class ReadingStats {
-  ReadingStats(ReadingLog log, ReadingLog pending, DateTime now, {this.paused = const []}) : today = dateOnly(now) {
+  ReadingStats(ReadingLog log, ReadingLog pending, DateTime now) : today = dateOnly(now) {
     for (final source in [log, pending]) {
       for (final e in source.days.entries) {
         final day = ReadingLog.parseDay(e.key);
@@ -47,59 +45,38 @@ class ReadingStats {
   }
 
   final DateTime today;
-  final List<PauseSpan> paused;
   final _pages = <DateTime, Set<int>>{};
-
-  /// Two rest days are at least this many days apart ("one in any seven").
-  static const restEvery = 7;
 
   int pagesOn(DateTime day) => _pages[dateOnly(day)]?.length ?? 0;
 
   bool get readToday => pagesOn(today) > 0;
 
-  bool _pausedOn(DateTime day) => paused.any((p) => p.from.isBefore(nextDay(day)) && p.to.isAfter(day));
-
-  /// The run whose latest day is [end] (read, or a rest day): days read and
-  /// rest days in it.
-  ({int read, int rest, DateTime? start}) _runFrom(DateTime end) {
-    if (_pages.isEmpty) return (read: 0, rest: 0, start: null);
-    final first = _pages.keys.reduce((a, b) => a.isBefore(b) ? a : b);
-    var read = 0, rest = 0;
-    DateTime? lastRest, start;
-    final tentative = <DateTime>[];
-    for (var day = end; !day.isBefore(first); day = previousDay(day)) {
-      if (pagesOn(day) > 0) {
-        read++;
-        start = day;
-        rest += tentative.length;
-        if (tentative.isNotEmpty) lastRest = tentative.last;
-        tentative.clear();
-      } else if (!_pausedOn(day)) {
-        final later = tentative.isNotEmpty ? tentative.last : lastRest;
-        if (later != null && later.difference(day).inDays.abs() < restEvery) break;
-        tentative.add(day);
-      }
+  /// The run of days read in a row ending on [end]: its length and first day.
+  ({int read, DateTime? start}) _runFrom(DateTime end) {
+    var read = 0;
+    DateTime? start;
+    for (var day = end; pagesOn(day) > 0; day = previousDay(day)) {
+      read++;
+      start = day;
     }
-    return (read: read, rest: rest, start: start);
+    return (read: read, start: start);
   }
 
-  ({int read, int rest, DateTime? start}) get _current => _runFrom(readToday ? today : previousDay(today));
+  ({int read, DateTime? start}) get _current => _runFrom(readToday ? today : previousDay(today));
 
-  /// Days read in the run up to today. Today not read yet does not end the
-  /// run: the day is not over (and yesterday may be its rest day).
+  /// Days read in a row up to today. Today not read yet does not end the
+  /// run: the day is not over.
   int get currentRun => _current.read;
 
-  /// The first day read of the current run (null without one): with the
-  /// rest days, the run is no longer its length back from today.
+  /// The first day of the current run (null without one).
   DateTime? get currentRunStart => _current.start;
 
-  /// Rest days in the current run.
-  int get currentRest => _current.read == 0 ? 0 : _current.rest;
-
-  /// The longest run in the log (which keeps about a year), in days read.
+  /// The longest run in the log (which keeps about a year).
   int get bestRun {
     var best = 0;
     for (final day in _pages.keys) {
+      // Only from a run's last day: each run counted once.
+      if (pagesOn(nextDay(day)) > 0) continue;
       final run = _runFrom(day).read;
       if (run > best) best = run;
     }

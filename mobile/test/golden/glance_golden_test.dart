@@ -91,6 +91,14 @@ void main() {
       });
     }
 
+    testWidgets('after Isha: tomorrow\'s Fajr, then tomorrow\'s Dhuhr (PLAN.md §47.4), dark', (tester) async {
+      final (snapshot, _) = situation('en_goal');
+      final isha = snapshot.days.first.prayers!.last.at;
+      await pumpBoard(tester, snapshot, isha.add(const Duration(minutes: 30)), dark: true);
+      expect(tester.takeException(), isNull);
+      await expectLater(find.byKey(const ValueKey('board')), matchesGoldenFile('screens/glance_after_isha_dark.png'));
+    });
+
     testWidgets('past the last day: the idle face, light', (tester) async {
       final (snapshot, now) = situation('en_goal');
       await pumpBoard(tester, snapshot, now.add(const Duration(days: 9)), dark: false);

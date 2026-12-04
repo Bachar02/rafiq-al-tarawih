@@ -40,7 +40,7 @@ A schema change breaks a test on both sides.
 |------------|----------------|---------|
 | `date`     | string         | `yyyy-mm-dd`, the phone's local date. Android shows the entry whose date is today. |
 | `ring`     | Ring           | Today's pages against today's target. |
-| `run`      | string         | The run, in the app's words: `7 days in a row · with 1 day of rest`, or `Read a page today to start.` |
+| `run`      | string         | The run, in the app's words: `7 days in a row` (days read in a row only, PLAN.md §47.9), or `Read a page today to start.` |
 | `bars`     | Bars           | The last 7 days ending on `date`. |
 | `grid`     | Grid           | 16 weeks ending with `date`'s week. |
 | `khatm`    | Khatm or null  | The khatm plan in progress; null without one. |
@@ -84,16 +84,18 @@ Both meters fill from the inline start: from the right in `rtl`.
    `glance_open` string).
 2. **The next prayer:** the first prayer of the entry with `at` > now; else the first prayer of the next entry (if
    any); else none. On the large widget it is drawn in ink, weight 500, the others in ink-secondary; the medium
-   widget shows its `next` text. After the entry's last prayer the next is tomorrow's Fajr: the medium widget says
-   so, and the large widget's row (today's five) marks none. Without `prayers`: `text.setPlace` (tap → Prayer times),
-   the place line hidden.
+   widget shows its `name` and `time` in ink, bold, then **the one after it** (the second prayer still to come,
+   counting the next entry's) in ink-secondary; the small widget shows the next one's `name` and `time` under the
+   ring in place of the `run` (PLAN.md §47.4). After the entry's last prayer the next is tomorrow's Fajr and the one
+   after it tomorrow's Dhuhr; the large widget's row (today's five) marks none. No countdown. Without `prayers`:
+   `text.setPlace` on the medium, the `run` on the small (tap → Prayer times), the place line hidden.
 3. **When to redraw:** at `min(next prayer's at, next local midnight)`, one non-waking inexact alarm, re-armed at
    each update and after a reboot.
 
 ## Sizes
 
-- **small** (2×2): the ring with `center`/`caption`, the `run` under it.
-- **medium** (4×2): the ring, the bars, the `run`, the next prayer, `continue`.
+- **small** (2×2): the ring with `center`/`caption`; under it the next prayer, or the `run` without `prayers`.
+- **medium** (4×2): the ring, the bars, the `run`, the next prayer and the one after it, `continue`.
 - **large** (4×3 and up): `text.title`, the ring, the bars, the grid, the khatm bar, the 5 prayers with the next
   marked and the `place`, the Taraweeh bar when present, `continue`.
 
