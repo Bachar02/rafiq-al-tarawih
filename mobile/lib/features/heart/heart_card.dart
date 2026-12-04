@@ -44,7 +44,7 @@ class _HeartCardState extends ConsumerState<HeartCard> {
     final view = PrayerDayView.of(ref.watch(prayerSettingsProvider), now, ref.watch(wallClockProvider));
     final noted = salah.on(view.day);
     final excused = salah.excusedOn(view.day);
-    final dhikr = ref.watch(adhkarHistoryProvider).on(now);
+    final dhikr = reading.today.remembrance;
     final quran = reading.today.quran >= 1
         ? MarkState.done
         : reading.today.quran > 0

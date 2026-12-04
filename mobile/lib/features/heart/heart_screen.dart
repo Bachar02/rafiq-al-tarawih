@@ -14,7 +14,6 @@ import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../data/light.dart';
-import '../../data/reading_store.dart' show ReadingLog;
 import '../../l10n/l10n.dart';
 import '../prayer/prayer_controller.dart' show prayerName;
 import '../prayer/prayer_screen.dart' show clockLabel;
@@ -36,7 +35,8 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
   /// Showing yesterday's prayers, to correct them.
   bool _yesterday = false;
 
-  LightReading _reading() => LightModel.compute(ref.read(lightInputsProvider), ref.read(clockProvider)());
+  LightReading _reading() => readHeart(ref.read(lightInputsProvider), ref.read(prayerSettingsProvider),
+      ref.read(clockProvider)(), ref.read(wallClockProvider));
 
   Future<void> _note(DateTime day, Prayer prayer, bool noted) async {
     final l = context.l10n;
@@ -80,7 +80,8 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
     final noted = salah.on(view.day);
     final excused = salah.excusedSpanOn(view.day);
     final noPlace = settings.place == null;
-    final dhikr = ref.watch(adhkarHistoryProvider).on(now);
+    // The rows say what the light holds today, on the light's own day.
+    final dhikr = reading.today.remembrance;
     final inputs = ref.watch(lightInputsProvider);
     final word = lightStateWord(l, reading.state);
     final sentence = lightSentence(l, reading);
@@ -224,11 +225,11 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
                 icon: HeartMark.book(color: reading.today.quran >= 1 ? c.nur : c.inkSecondary),
                 title: l.heartQuran,
                 value: Text(
-                  inputs.taraweehNights.contains(ReadingLog.dayKey(now))
+                  reading.today.taraweeh
                       ? l.heartTaraweeh
-                      : _pages(inputs, now) >= inputs.quranTarget
-                          ? l.pagesCount(_pages(inputs, now))
-                          : l.heartPages(_pages(inputs, now), inputs.quranTarget),
+                      : reading.today.pages >= inputs.quranTarget
+                          ? l.pagesCount(reading.today.pages)
+                          : l.heartPages(reading.today.pages, inputs.quranTarget),
                   style: caption,
                 ),
                 onTap: () => AppRoutes.reading(context),
@@ -307,8 +308,6 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
     return Text(prayerName(context.l10n, p),
         textAlign: TextAlign.center, style: RubricText.caption.copyWith(color: color));
   }
-
-  static int _pages(LightInputs inputs, DateTime now) => {...inputs.log.on(now), ...inputs.pending.on(now)}.length;
 }
 
 extension on String {

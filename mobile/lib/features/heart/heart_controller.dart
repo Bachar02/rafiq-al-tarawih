@@ -96,9 +96,19 @@ final lightInputsProvider = Provider<LightInputs>((ref) {
   );
 });
 
-/// The light now.
-LightReading heartReadingOf(WidgetRef ref) =>
-    LightModel.compute(ref.watch(lightInputsProvider), ref.read(clockProvider)());
+/// The light now, on the prayer day (PLAN.md §47.1).
+LightReading heartReadingOf(WidgetRef ref) => readHeart(
+      ref.watch(lightInputsProvider),
+      ref.watch(prayerSettingsProvider),
+      ref.read(clockProvider)(),
+      ref.watch(wallClockProvider),
+    );
+
+/// The light at [now], its day the prayer day [now] is in: the same day the
+/// prayers are noted on, so a tap moves it the same at any hour.
+LightReading readHeart(
+        LightInputs inputs, PrayerSettings settings, DateTime now, DateTime Function(DateTime) wallClock) =>
+    LightModel.compute(inputs, now, day: PrayerDayView.of(settings, now, wallClock).day);
 
 /// The five prayers of a prayer day on the phone's clock (null times
 /// without a place), and which of them may be noted at [now].

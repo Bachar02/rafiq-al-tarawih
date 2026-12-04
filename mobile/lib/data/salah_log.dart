@@ -52,7 +52,7 @@ class ExcusedSpan {
 /// Prayers noted by prayer day, and the excused spans. Immutable.
 @immutable
 class SalahLog {
-  const SalahLog({this.days = const {}, this.excused = const []});
+  const SalahLog({this.days = const {}, this.excused = const [], this.since});
 
   static const empty = SalahLog();
 
@@ -62,10 +62,16 @@ class SalahLog {
   final Map<String, Set<Prayer>> days;
   final List<ExcusedSpan> excused;
 
+  /// The day the user first noted a prayer (PLAN.md §47.1): the salah
+  /// counts in the light after it. Set once, by that first note, and never
+  /// cleared by unchecking, so taking a note back cannot leave the light
+  /// brighter than before. Null until then.
+  final DateTime? since;
+
   Set<Prayer> on(DateTime day) => days[ReadingLog.dayKey(day)] ?? const {};
 
-  /// The first day a prayer was noted: the salah counts in the light from
-  /// then on (not noting is never read as not praying). Null before.
+  /// The earliest day with a prayer noted now; [since] for a record saved
+  /// before it was stored.
   DateTime? get firstNoted {
     DateTime? first;
     for (final e in days.entries) {
@@ -87,7 +93,8 @@ class SalahLog {
   bool excusedOn(DateTime day) => excusedSpanOn(day) != null;
 
   /// [prayer] noted (or not) on [day]; days older than [keepDays] before
-  /// [today] dropped.
+  /// [today] dropped. The first note ever sets [since] to [today]'s date, the
+  /// day it was made, whichever day it is for.
   SalahLog noting(DateTime day, Prayer prayer, bool noted, {required DateTime today}) {
     assert(prayer.isCalled);
     final key = ReadingLog.dayKey(day);
@@ -100,6 +107,7 @@ class SalahLog {
         if (now.isNotEmpty) key: Set.unmodifiable(now),
       },
       excused: excused,
+      since: since ?? (noted ? dateOnly(today) : null),
     );
   }
 
@@ -114,6 +122,7 @@ class SalahLog {
           if (!s.covers(start)) s,
         ExcusedSpan(start, until == null ? null : dateOnly(until)),
       ],
+      since: since,
     );
   }
 
@@ -127,6 +136,7 @@ class SalahLog {
         for (final s in excused)
           if (!s.covers(day)) s else if (s.from.isBefore(day)) ExcusedSpan(s.from, previousDay(day)),
       ],
+      since: since,
     );
   }
 
@@ -145,6 +155,7 @@ class SalahLog {
             ],
         },
         'excused': [for (final s in excused) s.toJson()],
+        if (since != null) 'since': ReadingLog.dayKey(since!),
       };
 
   /// Null if [json] is not a salah log; [dropped] is called when some
@@ -179,7 +190,12 @@ class SalahLog {
     } else if (raw != null) {
       dropped?.call();
     }
-    return SalahLog(days: Map.unmodifiable(days), excused: List.unmodifiable(excused));
+    final rawSince = json['since'];
+    final since = rawSince == null ? null : parseDayKey(rawSince);
+    if (rawSince != null && since == null) dropped?.call();
+    final log = SalahLog(days: Map.unmodifiable(days), excused: List.unmodifiable(excused));
+    // A record from before [since] was stored: its first note stands for it.
+    return SalahLog(days: log.days, excused: log.excused, since: since ?? log.firstNoted);
   }
 
   @override
@@ -187,10 +203,11 @@ class SalahLog {
       other is SalahLog &&
       mapEquals(days.map((k, v) => MapEntry(k, v.length)), other.days.map((k, v) => MapEntry(k, v.length))) &&
       days.entries.every((e) => setEquals(e.value, other.days[e.key])) &&
-      listEquals(excused, other.excused);
+      listEquals(excused, other.excused) &&
+      other.since == since;
 
   @override
-  int get hashCode => Object.hash(days.length, excused.length);
+  int get hashCode => Object.hash(days.length, excused.length, since);
 }
 
 /// The prayer day [now] is in: before today's Fajr it is still yesterday's.

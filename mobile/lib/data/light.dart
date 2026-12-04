@@ -11,13 +11,19 @@
 /// of a full day: the first prayer noted already shows, and a full day ends
 /// where the day's step puts it. It only brightens; a quieter day shows the
 /// next morning. Excused days and the user's pauses hold it where it was.
+///
+/// The light's day is the prayer day, Fajr to Fajr (PLAN.md §47.1), so a
+/// prayer noted after midnight moves the light as it would in the evening.
+/// Noting a deed never dims it, taking it back returns it exactly where it
+/// was, and the order of notes does not matter (the invariant tests in
+/// `test/data/light_test.dart`).
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import 'adhkar.dart' show AdhkarHistory;
+import 'adhkar.dart' show AdhkarHistory, DhikrDay;
 import 'khatm.dart' show dateOnly, daysBetween, parseDayKey;
 import 'reading_stats.dart' show PauseSpan, nextDay, previousDay;
 import 'reading_store.dart' show ReadingLog;
@@ -45,11 +51,25 @@ enum LightState {
 /// What one day held.
 @immutable
 class DayDeeds {
-  const DayDeeds({this.salah, this.quran = 0, this.dhikr = 0, this.held = false});
+  const DayDeeds({
+    this.salah = 0,
+    this.salahOptional = false,
+    this.quran = 0,
+    this.dhikr = 0,
+    this.held = false,
+    this.pages = 0,
+    this.taraweeh = false,
+    this.remembrance = DhikrDay.none,
+  });
 
-  /// Prayers noted of five; null before the user ever noted one (then the
-  /// other two share its weight).
-  final double? salah;
+  /// Prayers noted of five.
+  final double salah;
+
+  /// On and before the day the user first noted a prayer ([SalahLog.since]):
+  /// the day counts the better of with and without the salah, so not noting
+  /// is never read as not praying, and the first prayer noted (or taken
+  /// back) can never dim the light (PLAN.md §47.1).
+  final bool salahOptional;
 
   /// Pages against the day's target, or a Taraweeh night (1).
   final double quran;
@@ -60,13 +80,21 @@ class DayDeeds {
   /// Excused, or a pause the user asked for: the light holds.
   final bool held;
 
+  /// What the screens say of the day: the pages read, a Taraweeh night, the
+  /// adhkar ([quran] and [dhikr] are worked out from them).
+  final int pages;
+  final bool taraweeh;
+  final DhikrDay remembrance;
+
   static const wSalah = 0.55, wQuran = 0.30, wDhikr = 0.15;
 
-  double get score => salah == null
-      ? (wQuran * quran + wDhikr * dhikr) / (wQuran + wDhikr)
-      : wSalah * salah! + wQuran * quran + wDhikr * dhikr;
+  double get score {
+    final full = wSalah * salah + wQuran * quran + wDhikr * dhikr;
+    if (!salahOptional) return full;
+    return math.max(full, (wQuran * quran + wDhikr * dhikr) / (wQuran + wDhikr));
+  }
 
-  bool get any => (salah ?? 0) > 0 || quran > 0 || dhikr > 0;
+  bool get any => salah > 0 || quran > 0 || dhikr > 0;
 }
 
 /// Everything the light is made from, as the app holds it.
@@ -99,18 +127,36 @@ class LightInputs {
   /// The user's pauses of reminders.
   final List<PauseSpan> paused;
 
-  DayDeeds deedsOn(DateTime day) => _deedsOn(day, salah.firstNoted);
-
-  /// [deedsOn], with the first prayer noted worked out once by the caller.
-  DayDeeds _deedsOn(DateTime day, DateTime? first) {
-    final key = ReadingLog.dayKey(day);
-    final pages = {...log.on(day), ...pending.on(day)}.length;
+  /// The deeds of the light's [day]: its prayers (a prayer day), and the
+  /// Quran and adhkar of that date. With [night] (the date after midnight,
+  /// before Fajr), what was read and said since midnight shows in it too:
+  /// they keep their own date and count there again once Fajr opens it.
+  DayDeeds deedsOn(DateTime day, {DateTime? night}) {
+    final dates = [day, if (night != null && night != day) night];
+    final pages = {
+      for (final d in dates) ...[...log.on(d), ...pending.on(d)],
+    }.length;
+    final taraweeh = dates.any((d) => taraweehNights.contains(ReadingLog.dayKey(d)));
+    var said = adhkar.on(day);
+    for (final d in dates.skip(1)) {
+      final more = adhkar.on(d);
+      said = DhikrDay(
+        morning: math.max(said.morning, more.morning),
+        evening: math.max(said.evening, more.evening),
+        other: said.other || more.other,
+      );
+    }
     final paused = this.paused.any((p) => p.from.isBefore(nextDay(day)) && p.to.isAfter(day));
+    final since = salah.since;
     return DayDeeds(
-      salah: first == null || day.isBefore(first) ? null : salah.on(day).length / 5,
-      quran: taraweehNights.contains(key) ? 1 : math.min(1, pages / math.max(1, quranTarget)),
-      dhikr: adhkar.on(day).score,
+      salah: salah.on(day).length / 5,
+      salahOptional: since == null || !day.isAfter(since),
+      quran: taraweeh ? 1 : math.min(1, pages / math.max(1, quranTarget)),
+      dhikr: said.score,
       held: salah.excusedOn(day) || paused,
+      pages: pages,
+      taraweeh: taraweeh,
+      remembrance: said,
     );
   }
 
@@ -139,7 +185,9 @@ class LightReading {
   const LightReading({
     required this.level,
     required this.from,
+    required this.day,
     required this.today,
+    required this.ends,
     required this.days,
     required this.firstDay,
     required this.welcomeBack,
@@ -152,7 +200,15 @@ class LightReading {
   /// Where today started (yesterday's end): today only brightens from it.
   final double from;
 
+  /// The light's day: the prayer day (Fajr to Fajr) when prayer times are
+  /// known, else the date.
+  final DateTime day;
+
   final DayDeeds today;
+
+  /// Each day's light at its end, from the first computed day to [day] (as
+  /// of now). A day before the records is absent.
+  final Map<DateTime, double> ends;
 
   /// The last [LightModel.stripDays] days, oldest first, today last: each
   /// day's light at its end (today's as of now), null before the records.
@@ -203,26 +259,28 @@ abstract final class LightModel {
     return math.max(floor, level + (gap >= 0 ? up : down) * gap);
   }
 
-  static LightReading compute(LightInputs inputs, DateTime now) {
-    final today = dateOnly(now);
+  /// The light at [now]. [day] is the light's day, the prayer day the
+  /// caller worked out ([prayerDayOf]); by default the date of [now].
+  static LightReading compute(LightInputs inputs, DateTime now, {DateTime? day}) {
+    final date = dateOnly(now);
+    final today = day == null ? date : dateOnly(day);
     final firstData = inputs.firstData;
     final windowStart = today.subtract(const Duration(days: window));
     final start = firstData == null || firstData.isAfter(today)
         ? today
         : (firstData.isBefore(windowStart) ? dateOnly(windowStart) : firstData);
 
-    final first = inputs.salah.firstNoted;
     final ends = <DateTime, double>{};
     final quiet = <DateTime, bool>{};
     var level = floor;
     for (var day = start; day.isBefore(today); day = nextDay(day)) {
-      final deeds = inputs._deedsOn(day, first);
+      final deeds = inputs.deedsOn(day);
       level = step(level, deeds);
       ends[day] = level;
       quiet[day] = !deeds.any && !deeds.held;
     }
     final from = level;
-    final deeds = inputs._deedsOn(today, first);
+    final deeds = inputs.deedsOn(today, night: today.isBefore(date) ? date : null);
     final current = LightModel.today(from, deeds);
     ends[today] = current;
 
@@ -240,7 +298,9 @@ abstract final class LightModel {
     return LightReading(
       level: current,
       from: from,
+      day: today,
       today: deeds,
+      ends: Map.unmodifiable(ends),
       days: List.unmodifiable(days),
       firstDay: !start.isBefore(today),
       welcomeBack: welcome,
