@@ -11,6 +11,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'khatm.dart' show dateOnly, parseDayKey;
@@ -272,6 +273,101 @@ class AdhkarDay {
   }
 }
 
+/// What a day of adhkar came to, for the heart's light (PLAN.md §46): the
+/// share of the morning and of the evening collections said (0–1), and
+/// whether any other dhikr was said.
+@immutable
+class DhikrDay {
+  const DhikrDay({this.morning = 0, this.evening = 0, this.other = false});
+
+  static const none = DhikrDay();
+
+  final double morning;
+  final double evening;
+  final bool other;
+
+  /// The day's dhikr score: morning 0.4, evening 0.4, anything else 0.2.
+  double get score => (0.4 * morning + 0.4 * evening + (other ? 0.2 : 0)).clamp(0.0, 1.0);
+
+  bool get any => morning > 0 || evening > 0 || other;
+
+  /// [day]'s counts summed up against the bundled [adhkar].
+  factory DhikrDay.of(AdhkarDay day, Adhkar adhkar) {
+    double share(AdhkarCollection c) {
+      final items = adhkar.of(c);
+      final total = items.fold(0, (n, d) => n + d.count);
+      return total == 0 ? 0 : items.fold(0, (n, d) => n + day.countOf(c, d)) / total;
+    }
+
+    final others = [AdhkarCollection.prayer, AdhkarCollection.sleep, AdhkarCollection.anytime];
+    return DhikrDay(
+      morning: share(AdhkarCollection.morning),
+      evening: share(AdhkarCollection.evening),
+      other: others.any((c) => adhkar.of(c).any((d) => day.countOf(c, d) > 0)),
+    );
+  }
+
+  Map<String, Object> toJson() => {
+        'm': double.parse(morning.toStringAsFixed(3)),
+        'e': double.parse(evening.toStringAsFixed(3)),
+        'o': other,
+      };
+
+  static DhikrDay? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final m = json['m'], e = json['e'], o = json['o'];
+    if (m is! num || e is! num || o is! bool || m < 0 || m > 1 || e < 0 || e > 1) return null;
+    return DhikrDay(morning: m.toDouble(), evening: e.toDouble(), other: o);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is DhikrDay && other.morning == morning && other.evening == evening && other.other == this.other;
+
+  @override
+  int get hashCode => Object.hash(morning, evening, other);
+}
+
+/// The adhkar of past days, one [DhikrDay] each, kept as long as the
+/// reading log.
+@immutable
+class AdhkarHistory {
+  const AdhkarHistory([this.days = const {}]);
+
+  static const empty = AdhkarHistory();
+  static const keepDays = 400;
+
+  final Map<String, DhikrDay> days;
+
+  DhikrDay on(DateTime day) => days[ReadingLog.dayKey(day)] ?? DhikrDay.none;
+
+  /// [summary] for [day]; days older than [keepDays] before it dropped; a
+  /// day with nothing said is not kept.
+  AdhkarHistory withDay(DateTime day, DhikrDay summary) {
+    final key = ReadingLog.dayKey(day);
+    final cutoff = ReadingLog.dayKey(day.subtract(const Duration(days: keepDays)));
+    return AdhkarHistory({
+      for (final e in days.entries)
+        if (e.key != key && e.key.compareTo(cutoff) > 0) e.key: e.value,
+      if (summary.any) key: summary,
+    });
+  }
+
+  Map<String, Object> toJson() => {
+        'v': 1,
+        'days': {for (final e in days.entries) e.key: e.value.toJson()},
+      };
+
+  static AdhkarHistory? fromJson(Object? json) {
+    if (json is! Map || json['v'] != 1 || json['days'] is! Map) return null;
+    return AdhkarHistory({
+      for (final e in (json['days'] as Map).entries)
+        if (e.key is String && parseDayKey(e.key) != null && DhikrDay.fromJson(e.value) != null)
+          e.key as String: DhikrDay.fromJson(e.value)!,
+    });
+  }
+}
+
 /// Keeps today's counts on the phone. Losing them is harmless (they are one
 /// day's ticks), so an unreadable record is simply started again.
 class AdhkarStore {
@@ -280,6 +376,21 @@ class AdhkarStore {
   final SharedPreferences _prefs;
 
   static const key = 'adhkar_day.v1';
+  static const historyKey = 'adhkar_days.v1';
+
+  /// The days before, for the heart's light. An unreadable record starts
+  /// again: a light that dims a little is the worst it can do.
+  AdhkarHistory history() {
+    final raw = _prefs.getString(historyKey);
+    if (raw == null) return AdhkarHistory.empty;
+    try {
+      return AdhkarHistory.fromJson(jsonDecode(raw)) ?? AdhkarHistory.empty;
+    } on FormatException {
+      return AdhkarHistory.empty;
+    }
+  }
+
+  Future<bool> saveHistory(AdhkarHistory history) => _prefs.setString(historyKey, jsonEncode(history.toJson()));
 
   AdhkarDay? load() {
     final raw = _prefs.getString(key);

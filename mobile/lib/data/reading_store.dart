@@ -22,6 +22,7 @@ import 'note.dart';
 import 'notify_log.dart';
 import 'quran.dart';
 import 'reading_times.dart';
+import 'salah_log.dart';
 import 'taraweeh_khatm.dart';
 import 'taraweeh_ledger.dart';
 
@@ -127,6 +128,10 @@ abstract interface class ReadingStore {
   /// When reading sessions began ([ReadingTimes], PLAN.md §44).
   ReadingTimes readingTimes();
   Future<bool> saveReadingTimes(ReadingTimes times);
+
+  /// The prayers noted and the excused days ([SalahLog], PLAN.md §46).
+  SalahLog salahLog();
+  Future<bool> saveSalahLog(SalahLog log);
 }
 
 /// Pages by day: the confirmed reading log (the daily goal), or the pages
@@ -230,6 +235,7 @@ class PrefsReadingStore implements ReadingStore {
   static const dayTasksKey = 'day_tasks.v1';
   static const notifyLogKey = 'notify_log.v1';
   static const readingTimesKey = 'reading_times.v1';
+  static const salahKey = 'salah_log.v1';
 
   /// The prefix of the keys an unreadable record is copied to, untouched
   /// (one per occurrence, suffixed with the time it was found).
@@ -316,6 +322,20 @@ class PrefsReadingStore implements ReadingStore {
 
   @override
   Future<bool> saveReadingTimes(ReadingTimes times) => _write(readingTimesKey, times.toJson());
+
+  @override
+  SalahLog salahLog() {
+    final json = _readJson(salahKey);
+    if (json == null) return SalahLog.empty;
+    var dropped = false;
+    final log = SalahLog.fromJson(json, dropped: () => dropped = true);
+    // Unreadable, whole or in part: the original is kept before any write.
+    if (log == null || dropped) _setAside(salahKey);
+    return log ?? SalahLog.empty;
+  }
+
+  @override
+  Future<bool> saveSalahLog(SalahLog log) => _write(salahKey, log.toJson());
 
   @override
   List<Bookmark> bookmarks() {
