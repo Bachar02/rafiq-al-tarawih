@@ -2,17 +2,18 @@
 
 The source is data/adhan/adhan.mp3, the recording the app's owner chose for
 every prayer (SHA-1 pinned below; its origin is in
-mobile/assets/adhan/NOTICE.txt): MP3, 16 kHz mono, 2 min 32 s, twelve
-phrases.
+mobile/assets/adhan/NOTICE.txt): MP3, 44.1 kHz stereo, 3 min 33 s, of
+which the first 8.7 s are silence; it peaks above full scale.
 
 Two files are made from it, in mobile/android/app/src/main/res/raw/ (Android
 plays a notification's sound from there, by name, so these names stay):
 
-    adhan_full.mp3    the whole adhan, raised to a peak of -1 dBFS: the
-                      recording peaks at -18 dBFS, too quiet for a phone
-                      (a notification plays at the notification volume)
-    adhan_takbir.mp3  its first two phrases, the four opening takbirs, cut
-                      in the silence that follows them, with a short fade
+    adhan_full.mp3    the whole adhan from its first sound (the leading
+                      silence would hold the notification mute for 9 s),
+                      mono 22.05 kHz, set to a peak of -1 dBFS
+    adhan_takbir.mp3  its opening, up to the silence after the second
+                      voiced phrase, with a short fade (the owner confirms
+                      by ear that this is the four takbirs)
 
 Usage:
     py data/build_adhan.py          # make both files from the source
@@ -31,17 +32,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "adhan" / "adhan.mp3"
-SHA1 = "db4e5f8390785e544bcdd2a317f68c1709de092e"
+SHA1 = "963d6696d2e33cce75c3d9bf7ddff2609e3d0ea8"
 RAW_DIR = ROOT / "mobile" / "android" / "app" / "src" / "main" / "res" / "raw"
 FULL = RAW_DIR / "adhan_full.mp3"
 TAKBIR = RAW_DIR / "adhan_takbir.mp3"
 
-# The second phrase ends at 24.5 s and the third begins at 27.4 s: the cut
-# falls in the silence between them.
-TAKBIR_SECONDS = 26.0
+# In the source's time: the first sound is at 8.7 s, so the files start
+# 0.3 s before it. The second voiced phrase ends at 45.8 s and the third
+# begins at 46.9 s: the takbir's cut falls in the silence between them.
+START_SECONDS = 8.4
+TAKBIR_SECONDS = 46.3
 FADE_SECONDS = 0.3
 PEAK_DBFS = -1.0
-BITRATE = 32_000
+RATE = 22_050
+BITRATE = 48_000
 
 
 class BuildError(Exception):
@@ -77,14 +81,17 @@ def build() -> None:
 
     with av.open(str(SOURCE)) as source:
         stream = source.streams.audio[0]
-        rate = stream.rate
+        rate = RATE
         resampler = av.AudioResampler(format="flt", layout="mono", rate=rate)
         chunks = [
             resampled.to_ndarray().reshape(-1)
             for frame in source.decode(stream)
             for resampled in resampler.resample(frame)
         ]
+        chunks += [flushed.to_ndarray().reshape(-1) for flushed in resampler.resample(None)]
     samples = np.concatenate(chunks).astype(np.float32)
+    takbir_end = int((TAKBIR_SECONDS - START_SECONDS) * rate)
+    samples = samples[int(START_SECONDS * rate) :]
     peak = float(np.abs(samples).max())
     if peak <= 0:
         raise BuildError(f"{SOURCE.name} is silent")
@@ -104,7 +111,7 @@ def build() -> None:
         print(f"{path.name}: {path.stat().st_size:,} bytes, {len(x) / rate:.1f} s")
 
     write(FULL, samples)
-    takbir = samples[: int(TAKBIR_SECONDS * rate)].copy()
+    takbir = samples[:takbir_end].copy()
     fade = int(FADE_SECONDS * rate)
     takbir[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
     write(TAKBIR, takbir)
