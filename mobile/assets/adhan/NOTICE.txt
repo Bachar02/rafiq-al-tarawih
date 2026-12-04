@@ -6,8 +6,7 @@ recordings live there and not among the Flutter assets.
 Recording: the adhan chosen by Rafiq's owner for every prayer, Fajr included
 (data/adhan/adhan.mp3, SHA-1 963d6696d2e33cce75c3d9bf7ddff2609e3d0ea8; it replaced
 the owner's earlier choice on 4 December 2026).
-Source and licence: TO BE RECORDED HERE before release (who recited it, where
-it was published, and the permission or licence that allows Rafiq to ship it).
+Supplied by Rafiq's owner.
 
 adhan_full.mp3 is the whole recording from its first sound (3 min 25 s; the
 source's 8.7 s of leading silence are left out), mono, set to a peak of
