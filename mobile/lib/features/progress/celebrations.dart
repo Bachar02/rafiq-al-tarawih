@@ -10,7 +10,6 @@ import '../../data/milestones.dart';
 import '../../data/study_text.dart';
 import '../../l10n/l10n.dart';
 import '../adhkar/adhkar_screen.dart' show QuranPassageText;
-import '../notifications/notify_journal.dart' show notifyLogProvider;
 
 /// The milestones reached and not celebrated yet (PLAN.md §42, F3).
 ///
@@ -38,8 +37,8 @@ class Celebrations {
   /// reached is marked celebrated without a word. A long run or a past
   /// khatm is history, not news.
   ///
-  /// The same, once, for the runs when runs began to keep rest days
-  /// (PLAN.md §44, P3): marked without a word.
+  /// The same, once, for the runs when their rule changes (last: days in a
+  /// row only, PLAN.md §47.9): marked without a word.
   Future<void> start() => _then(() async {
         final store = _ref.read(celebrationStoreProvider);
         if (!store.started) {
@@ -48,9 +47,9 @@ class Celebrations {
           await store.add([for (final m in _reached()) m.id]);
           return;
         }
-        if (store.runsWithRest) return;
+        if (store.runsMarked) return;
         final runs = [for (final m in _reached().whereType<RunMilestone>()) m.id];
-        if (runs.isEmpty || await store.add(runs)) await store.markRunsWithRest();
+        if (runs.isEmpty || await store.add(runs)) await store.markRuns();
       });
 
   Future<List<Milestone>> take() => _then(_take);
@@ -59,7 +58,6 @@ class Celebrations {
         _ref.read(clockProvider)(),
         counted: _ref.read(readingProgressProvider),
         khatm: _ref.read(khatmProvider),
-        paused: _ref.read(notifyLogProvider).pauses,
       );
 
   Future<List<Milestone>> _take() async {

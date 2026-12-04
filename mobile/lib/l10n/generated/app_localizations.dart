@@ -1878,7 +1878,7 @@ abstract class AppLocalizations {
   /// No description provided for @readingBestRun.
   ///
   /// In en, this message translates to:
-  /// **'Best: {days}'**
+  /// **'Longest: {days} in a row'**
   String readingBestRun(String days);
 
   /// No description provided for @daysCount.
@@ -4214,12 +4214,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A filled dot: done. An empty one: planned.'**
   String get myDayWeekLegend;
-
-  /// After the run (PLAN.md §44, D4): one day without reading in any seven keeps a run, and is said as rest, never as missed.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{with 1 day of rest} other{with {count} days of rest}}'**
-  String readingRunRest(int count);
 
   /// The reading reminder's last word, nine days after the app was last opened (D3); after it, nothing until the app is opened. No guilt.
   ///

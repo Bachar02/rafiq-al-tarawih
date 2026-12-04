@@ -21,13 +21,10 @@ String dayPagesLabel(BuildContext context, DateTime day, int pages) {
   return l.dayPages(DateFormat.MMMEd(l.localeName).format(day), l.pagesCount(pages));
 }
 
-/// The run of days, or how to start one.
-/// Rest days in it are said as such (PLAN.md §44, D4).
-String runLabel(AppLocalizations l, ReadingStats stats) => switch ((stats.currentRun, stats.currentRest)) {
-      (0, _) => l.readingRunNone,
-      (final run, 0) => l.readingRun(run),
-      (final run, final rest) => '${l.readingRun(run)} · ${l.readingRunRest(rest)}',
-    };
+/// The run of days read in a row ("8 days in a row"), or how to start one
+/// (PLAN.md §47.9).
+String runLabel(AppLocalizations l, ReadingStats stats) =>
+    stats.currentRun == 0 ? l.readingRunNone : l.readingRun(stats.currentRun);
 
 /// The Reading screen: a year of days, the last week against the goal, the
 /// run and the totals, and the daily reminder. Consistency, not pressure:

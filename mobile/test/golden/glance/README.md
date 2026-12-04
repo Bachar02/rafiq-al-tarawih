@@ -40,7 +40,7 @@ A schema change breaks a test on both sides.
 |------------|----------------|---------|
 | `date`     | string         | `yyyy-mm-dd`, the phone's local date. Android shows the entry whose date is today. |
 | `ring`     | Ring           | Today's pages against today's target. |
-| `run`      | string         | The run, in the app's words: `7 days in a row · with 1 day of rest`, or `Read a page today to start.` |
+| `run`      | string         | The run, in the app's words: `7 days in a row` (days read in a row only, PLAN.md §47.9), or `Read a page today to start.` |
 | `bars`     | Bars           | The last 7 days ending on `date`. |
 | `grid`     | Grid           | 16 weeks ending with `date`'s week. |
 | `khatm`    | Khatm or null  | The khatm plan in progress; null without one. |

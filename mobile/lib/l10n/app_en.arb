@@ -843,7 +843,7 @@
     }
   },
   "readingRunNone": "Read a page today to start.",
-  "readingBestRun": "Best: {days}",
+  "readingBestRun": "Longest: {days} in a row",
   "@readingBestRun": {
     "placeholders": {
       "days": {
@@ -1628,8 +1628,6 @@
   "@myDayWeekPlanned": {"description": "An empty dot: the task was planned that day and not ticked. Neutral, never \"missed\".", "placeholders": {"day": {"type": "String"}}},
   "myDayWeekLegend": "A filled dot: done. An empty one: planned.",
   "@myDayWeekLegend": {"description": "Under the week: what the dots mean."},
-  "readingRunRest": "{count, plural, =1{with 1 day of rest} other{with {count} days of rest}}",
-  "@readingRunRest": {"description": "After the run (PLAN.md §44, D4): one day without reading in any seven keeps a run, and is said as rest, never as missed.", "placeholders": {"count": {"type": "int"}}},
   "reminderLastTitle": "Whenever you are ready",
   "@reminderLastTitle": {"description": "The reading reminder's last word, nine days after the app was last opened (D3); after it, nothing until the app is opened. No guilt."},
   "reminderLastBody": "Your place is kept: {surah}, page {page}. Rafiq will not remind you again until you open it.",

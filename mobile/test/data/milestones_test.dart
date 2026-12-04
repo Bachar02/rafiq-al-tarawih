@@ -93,10 +93,9 @@ void main() {
       expect(milestonesOn(evening, counted: log, khatm: noKhatm), isEmpty);
     });
 
-    test('one day of rest keeps it (PLAN.md §44, D4): the run still began on its first day', () {
+    test('a day without reading ends it: no rest days (PLAN.md §47.9)', () {
       final log = daysRead(DateTime(2026, 10, 20), DateTime(2026, 11, 2));
-      final m = milestonesOn(evening, counted: log, khatm: noKhatm).single as RunMilestone;
-      expect((m.days, m.threshold, m.startedOn), (14, 14, DateTime(2026, 10, 20)));
+      expect(milestonesOn(evening, counted: log, khatm: noKhatm), isEmpty);
     });
 
     test('runs cross the month end and daylight saving', () {

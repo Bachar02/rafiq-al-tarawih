@@ -325,7 +325,6 @@ class GlanceInputs {
     required this.now,
     required this.log,
     required this.pending,
-    this.paused = const [],
     required this.dailyGoal,
     this.plan,
     required this.quran,
@@ -342,7 +341,6 @@ class GlanceInputs {
   /// Pages counted, and those still waiting for review (counted once).
   final ReadingLog log;
   final ReadingLog pending;
-  final List<PauseSpan> paused;
 
   /// Pages a day without a khatm plan; 0 = no goal.
   final int dailyGoal;
@@ -366,7 +364,6 @@ class GlanceInputs {
         now: now,
         log: log,
         pending: pending,
-        paused: paused,
         dailyGoal: dailyGoal,
         plan: plan,
         quran: quran,
@@ -510,7 +507,7 @@ class GlanceSnapshot {
     final plan = inputs.plan;
     // As the reader bar counts: a khatm sets the target and counts its own
     // pages; otherwise the daily goal and every page read.
-    final stats = ReadingStats(inputs.log, inputs.pending, day, paused: inputs.paused);
+    final stats = ReadingStats(inputs.log, inputs.pending, day);
     final target = plan != null ? plan.todayTarget(day) : inputs.dailyGoal;
     final read = day != today
         ? 0

@@ -424,7 +424,7 @@
         "caption": "21 pages",
         "done": false
       },
-      "run": "13 days in a row · with 1 day of rest",
+      "run": "Read a page today to start.",
       "bars": {
         "pages": [
           23,
@@ -613,7 +613,7 @@
         }
       ],
       "continue": "Continue · Al-Kahf, p. 293",
-      "say": "Your reading. Khatm: 0 of 21 pages read today. 13 days in a row · with 1 day of rest. Khatm: 300 of 604 pages read"
+      "say": "Your reading. Khatm: 0 of 21 pages read today. Read a page today to start.. Khatm: 300 of 604 pages read"
     },
     {
       "date": "2026-12-06",

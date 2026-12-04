@@ -1170,7 +1170,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String readingBestRun(String days) {
-    return 'الأطول: $days';
+    return 'الأطول: $days على التوالي';
   }
 
   @override
@@ -2596,20 +2596,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get myDayWeekLegend => 'النقطة الممتلئة: تمّ. الفارغة: مقرّر.';
-
-  @override
-  String readingRunRest(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'مع $count يوم راحة',
-      many: 'مع $count يومًا للراحة',
-      few: 'مع $count أيام راحة',
-      two: 'مع يومَي راحة',
-      one: 'مع يوم راحة واحد',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get reminderLastTitle => 'متى شئت';

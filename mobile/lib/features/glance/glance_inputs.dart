@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../l10n/l10n.dart';
-import '../notifications/notify_journal.dart' show notifyLogProvider;
 import 'glance_snapshot.dart';
 
 /// The inputs of [GlanceSnapshot.build] and [GlanceSnapshot.dayFor]; any
@@ -18,8 +17,6 @@ final glanceInputsProvider = Provider<GlanceInputs>(
     now: ref.read(clockProvider)(),
     log: ref.watch(readingProgressProvider),
     pending: ref.watch(readingSessionProvider.select((s) => s.pending)),
-    // A run passes over the user's pauses (PLAN.md §44, D4).
-    paused: ref.watch(notifyLogProvider.select((l) => l.pauses)),
     dailyGoal: ref.watch(settingsProvider.select((s) => s.dailyGoalPages)),
     plan: ref.watch(khatmProvider.select((b) => b.active)),
     quran: ref.watch(quranProvider),

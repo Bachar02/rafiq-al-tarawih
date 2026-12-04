@@ -1138,7 +1138,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String readingBestRun(String days) {
-    return 'Best: $days';
+    return 'Longest: $days in a row';
   }
 
   @override
@@ -2543,17 +2543,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDayWeekLegend => 'A filled dot: done. An empty one: planned.';
-
-  @override
-  String readingRunRest(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'with $count days of rest',
-      one: 'with 1 day of rest',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get reminderLastTitle => 'Whenever you are ready';

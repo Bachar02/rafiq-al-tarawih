@@ -28,7 +28,6 @@ import '../data/surah_names.dart';
 import '../data/taraweeh_khatm.dart';
 import '../data/taraweeh_ledger.dart';
 import '../l10n/l10n.dart';
-import '../features/notifications/notify_journal.dart' show notifyLogProvider;
 import '../features/adhkar/adhkar_controller.dart';
 import '../features/khatm/khatm_controller.dart';
 import '../features/myday/my_day_controller.dart';
@@ -158,8 +157,6 @@ final readingStatsProvider = Provider<ReadingStats>(
     ref.watch(readingProgressProvider),
     ref.watch(readingSessionProvider.select((s) => s.pending)),
     ref.read(clockProvider)(),
-    // A run passes over the user's pauses (PLAN.md §44, D4).
-    paused: ref.watch(notifyLogProvider.select((l) => l.pauses)),
   ),
 );
 

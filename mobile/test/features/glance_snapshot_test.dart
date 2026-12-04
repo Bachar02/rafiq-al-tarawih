@@ -44,15 +44,13 @@ void main() {
       expect(today.say, startsWith('Your reading. 3 of 5 pages read today. '));
     });
 
-    test('a rest day keeps the run, said as such', () {
+    test('the run is the days in a row, nothing about rest (PLAN.md §47.9)', () {
       final s = build('en_goal');
-      expect(s.days.first.run, '8 days in a row · with 1 day of rest');
-      // Nothing more read: tomorrow keeps the run (today read); the day
-      // after, tomorrow is a rest day too close to Monday's, so the run is
-      // the three days since; then a second day without reading ends it.
-      expect(s.days[1].run, '8 days in a row · with 1 day of rest');
-      expect(s.days[2].run, '3 days in a row · with 1 day of rest');
-      expect(s.days[3].run, 'Read a page today to start.');
+      expect(s.days.first.run, '3 days in a row');
+      // Nothing more read: tomorrow keeps the run (the day is not over);
+      // the day after, a day without reading has ended it.
+      expect(s.days[1].run, '3 days in a row');
+      expect(s.days[2].run, 'Read a page today to start.');
     });
 
     test('the days ahead: nothing more read, an empty ring with the target', () {
