@@ -40,7 +40,8 @@ void main() {
     return (s.build(), tunisClock(s.inputs.now));
   }
 
-  Future<void> pumpBoard(WidgetTester tester, GlanceSnapshot snapshot, DateTime now, {required bool dark}) async {
+  Future<void> pumpBoard(WidgetTester tester, GlanceSnapshot snapshot, DateTime now,
+      {required bool dark, bool countdown = false}) async {
     tester.view.physicalSize = board * ratio;
     tester.view.devicePixelRatio = ratio;
     addTearDown(tester.view.reset);
@@ -59,7 +60,7 @@ void main() {
               children: [
                 GlanceSmallPreview(snapshot: snapshot, now: now),
                 const SizedBox(width: gap),
-                GlanceMediumPreview(snapshot: snapshot, now: now),
+                GlanceMediumPreview(snapshot: snapshot, now: now, countdown: countdown),
                 const SizedBox(width: gap),
                 GlanceLargePreview(snapshot: snapshot, now: now),
               ],
@@ -90,6 +91,13 @@ void main() {
         await expectLater(find.byKey(const ValueKey('board')), matchesGoldenFile('screens/glance_$file.png'));
       });
     }
+
+    testWidgets('the countdown variant, for the owner to compare (PLAN.md §47.4), light', (tester) async {
+      final (snapshot, now) = situation('en_goal');
+      await pumpBoard(tester, snapshot, now, dark: false, countdown: true);
+      expect(tester.takeException(), isNull);
+      await expectLater(find.byKey(const ValueKey('board')), matchesGoldenFile('screens/glance_countdown_light.png'));
+    });
 
     testWidgets('past the last day: the idle face, light', (tester) async {
       final (snapshot, now) = situation('en_goal');
