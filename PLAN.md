@@ -2042,3 +2042,38 @@ Owner decision 5.
 Order: 47.1 (P0), 47.2 (P0), then 47.3, 47.4 (P1), then 47.5 (P2). The widget mocks and the new screens are shown as goldens for approval before the native widget work.
 
 **Not regressed:** everything listed in §46.3, plus the widget's existing sizes and its refresh budget.
+
+### 47.9 Runs are days in a row, nothing else (the owner, 2026-12-04, during the round)
+
+**The owner's rule:** a day without reading ends a run. No rest days ("8 days in a row", never "· with 1 day of rest"), and, asked, **no pause exception either**: a reminder pause no longer keeps a run. This withdraws §44 D4 and the run part of D5. Today not read yet still does not end the run (the day is not over). The longest run is said plainly on the Reading screen: "Longest: 12 days in a row".
+
+Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance snapshot and its fixtures (Android reads the same JSON), milestones. Celebrations: the runs reached under the new rule are marked once, silently (`celebrated.runs_in_a_row`), so a run that now starts on another day is history, not news.
+
+### 47.10 Results (2026-12-04)
+
+| Item | Commit | What |
+|---|---|---|
+| plan | `309e36c` | §47 and the owner's answers |
+| 47.1 (P0) | `23a87f8` | `SalahLog.since` stored, set by the first note, never cleared; the light's day is the prayer day; night reading shows in that night's light |
+| 47.2 (P0) | `d6aae73` | the calendar: five weeks, weekday initials by locale, RTL, a `nur` dot per day by its end light, today ringed, outlines before the heart began, a tapped day in one line |
+| 47.3 (P1) | `2aaff51` | set C: Veiled · Clearing · Clear · Shining · Luminous; the sentences follow; states renamed in code (`luminousRun`) |
+| 47.4 (P1) | `e75d50d` mocks, `ef8d563` Android | small: the next prayer under the ring; medium: the next (ink, bold) and the one after (ink-secondary); **no countdown** (owner's choice) |
+| 47.9 | `66dd191` | runs in a row only, the longest said |
+| 47.5 (P2) | `dcdafb9` | the beat and the motes, screen only, `HEART_MOTION` |
+| 47.6 | — | not done: the owner keeps the duas as they are for now |
+
+**Decisions taken while building:**
+- **47.1, the first day of salah.** The invariants could not hold with "salah counts from its first day": the first prayer noted on a day with Quran read *lowered* the light (0.67 Quran-only became 0.41 with one prayer of five). So on and before `since` a day counts **the better** of with and without the salah; after it, the salah always counts. Every invariant then holds exactly, the first note included. A mutation check (the old rule put back) fails three tests.
+- **47.1, night reading.** The light's day ends at Fajr, but pages and adhkar keep their date. Between midnight and Fajr, what was read or said since midnight already shows in that night's light; at Fajr it belongs to the new day (counted there), and the night's day closes without it.
+- **47.2.** The day of the month under each dot (dots alone did not say which date was which; the owner approved). The heading stays "Last 30 days" over five weeks (29 to 35 days).
+- **47.4.** A `Chronometer` countdown could only tick H:MM:SS each second and runs below zero until the widget is redrawn (up to 10 minutes after the prayer); the owner chose none. One rule on both sides, `upcomingPrayers` (the day's, then the next entry's): after Isha the pair is tomorrow's Fajr then Dhuhr (the first mock repeated Fajr). No new alarm.
+- **47.5.** Tests and goldens draw the motion still at 270 ms into a beat (`test/flutter_test_config.dart`, the golden config), so frames settle; `heart_motion_test` lets it run and checks where it stops (below 0.7, the card, a covered route, reduced motion).
+
+**Checks (each commit):** `dart format` clean, `flutter analyze` clean, all tests pass (1237, +12 over §46), Kotlin unit tests pass, goldens 79/79 in Docker (new: `heart_calendar`, `ar_heart_calendar`, `glance_after_isha_dark`; re-rendered: the heart screens, More, the reading chart, the widget boards).
+
+**APK for the phone:** `mobile/build/app/outputs/flutter-apk/app-arm64-v8a-sideload-release.apk` (89.3 MB, version 0.9.0+9 unchanged, sha256 `75fc3e01eaf29e60…`), symbols in `mobile/build/symbols`. Installs over 0.9.0-heart.
+
+**Not yet:**
+- The emulator pass: no emulator on this machine today, and C: has under 3 GB free. That leaves the motion's frame cost (< 2 ms a frame), the widget's two new rows on a launcher (light, dark, Arabic, the turn at a prayer and at midnight), the calendar's taps, and the Fajr boundary on a real clock. All are for the phone pass on 8–9 Dec.
+- Native fr/ar review: the new words and sentences, the calendar line, "Longest: … in a row".
+- `data/adhan/adhan.mp3` has an uncommitted change (307 KB → 3.6 MB) that is not part of this round: the owner's to keep or drop.
