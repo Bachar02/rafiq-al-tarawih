@@ -226,7 +226,9 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
                 value: Text(
                   inputs.taraweehNights.contains(ReadingLog.dayKey(now))
                       ? l.heartTaraweeh
-                      : l.heartPages(_pages(inputs, now), inputs.quranTarget),
+                      : _pages(inputs, now) >= inputs.quranTarget
+                          ? l.pagesCount(_pages(inputs, now))
+                          : l.heartPages(_pages(inputs, now), inputs.quranTarget),
                   style: caption,
                 ),
                 onTap: () => AppRoutes.reading(context),
@@ -269,7 +271,7 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
                     children: [
                       Expanded(child: Text(l.heart30Ago, style: caption)),
                       const SizedBox(width: RubricSpace.s2),
-                      Flexible(child: Text(l.heartToday, textAlign: TextAlign.end, style: caption)),
+                      Text(l.heartToday, style: caption),
                     ],
                   ),
           ),
@@ -336,6 +338,7 @@ class LightStrip extends StatelessWidget {
     return SizedBox(
       height: 24,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (i, level) in days.indexed) ...[
             if (i > 0) const SizedBox(width: 2),

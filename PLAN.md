@@ -1914,3 +1914,13 @@ TaraweehLedger nights, notify pauses     ─┘          │ LightReading {level
 4. Emulator pass, PLAN §46 results, release build.
 
 **Not regressed:** the adhan, the planner and alarm budget, the reading run and milestones, the TodayCard and the widget, backup/restore, Taraweeh mode.
+
+### 46.4 Results, day 1 (2026-12-04)
+
+**Built:** the records (`salah_log.v1`, `adhkar_days.v1`), the light model, the heart drawn to the spec's six layers, the card at the top of More, the heart's screen (prayers, yesterday, before Fajr, no place, excused, the strip), the leading check on Prayer times, the Settings switch, the one-time introduction, `nur`/`onNur`, 56 strings in en/fr/ar (fr/ar for native review), the kill switch `--dart-define=HEART=false`.
+
+**Decisions taken while building:** during the day each deed adds its share (46.1, rule 3), else most single checks were invisible; the excused choice uses the app's own choice sheet (a tap chooses, as everywhere in Settings) rather than radios and Done; past a day's target the Quran row says "4 pages", not "4 of 2"; the design files moved to `mobile/docs/heart/`. Tests that open a lower row of More now scroll to it (`openMoreRow`): the list is lazy and the heart card pushed those rows past what is built.
+
+**Checks:** `dart format` clean, `flutter analyze` clean, 1225 tests pass (+37), goldens 76/76 in Docker (5 new: `more_heart`, `heart`, `heart_dark`, `ar_heart`, `heart_intro`; re-rendered: `more`, `more_today`, `ar_more_today`, `prayer_times`, `ar_prayer_times`, `prayer_alert`, `settings`, `fr_settings`).
+
+**Not yet:** the owner's approval of the goldens; the emulator pass (the brighten on a device, Arabic, the intro once, a restore); native fr/ar review of the 56 strings; the closing caption's second sentence to be confirmed by the owner.
