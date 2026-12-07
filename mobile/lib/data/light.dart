@@ -5,8 +5,10 @@
 ///
 /// A day's deeds give a score from 0 to 1 (salah 55%, Quran 30%, dhikr
 /// 15%); a day's Quran counts against the target it had that day
-/// (PLAN.md §52), so a goal raised later dims no earlier day. At the end of a day the light moves toward that day's score: up by
-/// half the gap, down by a fifth, never below [LightModel.floor].
+/// (PLAN.md §52.1), so a goal raised later dims no earlier day. At the end
+/// of a day the light moves toward that day's score: up by a quarter of the
+/// gap, down by 15% of it, never below [LightModel.floor]: slow to rise,
+/// gentle to fall (PLAN.md §52.2).
 ///
 /// During the day ([LightModel.today]) every deed adds to it, by its share
 /// of a full day: the first prayer noted already shows, and a full day ends
@@ -46,7 +48,7 @@ enum LightState {
           ? clearing
           : level < 0.7
               ? clear
-              : level < 0.9
+              : level < LightModel.luminous
                   ? shining
                   : luminous;
 }
@@ -257,8 +259,15 @@ abstract final class LightModel {
   /// The light never goes out.
   static const floor = 0.15;
 
-  /// Share of the gap closed in a day: quickly up, slowly down.
-  static const up = 0.5, down = 0.2;
+  /// Share of the gap closed in a day: slow to rise, gentler to fall
+  /// (PLAN.md §52.2, the owner's pace). From the floor, full days reach clear
+  /// on the 2nd, shining on the 4th, luminous on the 8th; prayers and Quran
+  /// alone (0.85) never reach luminous. [today] uses [up] too.
+  static const up = 0.25, down = 0.15;
+
+  /// Where luminous begins: the heart's fullest look; above it every level
+  /// looks the same (PLAN.md §52.3).
+  static const luminous = 0.9;
 
   /// Days computed back: past this, the start no longer shows.
   static const window = 90;
@@ -319,7 +328,7 @@ abstract final class LightModel {
       welcome = quiet[_daysBefore(today, i)] ?? false;
     }
     var run = 0;
-    for (var day = today; (ends[day] ?? 0) >= 0.9; day = previousDay(day)) {
+    for (var day = today; (ends[day] ?? 0) >= luminous; day = previousDay(day)) {
       run++;
     }
     return LightReading(

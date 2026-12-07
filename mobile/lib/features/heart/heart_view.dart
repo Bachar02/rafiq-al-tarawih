@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 
 import '../../app/theme.dart';
+import '../../data/light.dart' show LightModel;
 
 /// The heart's outline in its 100 × 100 box: lobes of radius 20 at (32, 40)
 /// and (68, 40), the point at (50, 88).
@@ -20,6 +21,8 @@ Path heartPath() => Path()
   ..close();
 
 /// Every layer's value for a light [level] (spec §1.3), in box units (0–100).
+/// The look runs from the floor to [LightModel.luminous]: luminous is the
+/// heart's fullest look, the same at any level above it (PLAN.md §52.3).
 @immutable
 class HeartLayers {
   const HeartLayers._({
@@ -35,7 +38,7 @@ class HeartLayers {
   });
 
   factory HeartLayers.at(double level, {double boost = 0}) {
-    final t = ((level - 0.15) / 0.85).clamp(0.0, 1.0);
+    final t = ((level - LightModel.floor) / (LightModel.luminous - LightModel.floor)).clamp(0.0, 1.0);
     return HeartLayers._(
       veilOpacity: 0.60 * math.pow(1 - t, 1.3),
       veilBlur: 6 + 8 * t,
@@ -77,7 +80,7 @@ class HeartMotion {
 
   /// How alive the heart is at [level]: none below shining (0.7), softly
   /// from there, fully when luminous (0.9).
-  static double strengthAt(double level) => ((level - 0.7) / 0.2).clamp(0.0, 1.0);
+  static double strengthAt(double level) => ((level - 0.7) / (LightModel.luminous - 0.7)).clamp(0.0, 1.0);
 
   /// The motion at [elapsed] since it began, at [level].
   factory HeartMotion.at(Duration elapsed, double level) {

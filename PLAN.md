@@ -1881,7 +1881,7 @@ The lead (the main conversation) owns the contract, integration, every build and
    - Salah: prayers noted of 5. Counted only from the first day the user notes a prayer: not noting is never read as not praying; until then the other two share the weight.
    - Quran: pages that day against the day's target (the khatm's, else the daily goal, else 2), capped at 1; a Taraweeh night counts as a full day.
    - Dhikr: morning 0.4 and evening 0.4 (each by the share of its collection said), any other dhikr 0.2.
-3. **The light:** at the end of a day it moves toward that day's score, up by half the gap, down by a fifth; never below 0.15. **During the day every deed adds its share** of what a full day adds (`from + ½ × score × (1 − from)`), so the first prayer noted already shows and a full day ends where the day's step puts it; it only brightens (a quieter day shows the next morning). *Found while building:* moving toward the score during the day too left most single checks invisible (one prayer is 11% of a day, below the light). Excused days and the user's notification pauses hold it steady. Computed from the records over the last 90 days, never stored, so a restore is right at once and nothing drifts.
+3. **The light:** at the end of a day it moves toward that day's score, up by half the gap, down by a fifth; never below 0.15. *(From 1.0.1+12: up by a quarter, down by 15%, §52.2.)* **During the day every deed adds its share** of what a full day adds (`from + ½ × score × (1 − from)`), so the first prayer noted already shows and a full day ends where the day's step puts it; it only brightens (a quieter day shows the next morning). *Found while building:* moving toward the score during the day too left most single checks invisible (one prayer is 11% of a day, below the light). Excused days and the user's notification pauses hold it steady. Computed from the records over the last 90 days, never stored, so a restore is right at once and nothing drifts.
 4. **The prayer day runs from Fajr to Fajr** (Isha after midnight is yesterday's). Only a prayer whose time has begun can be noted; without a place, all five. Yesterday can be corrected. A second tap undoes.
 5. **Excused** (today, or until ended): no reason asked, only the dates stored; it holds the light. Sensitive data: on the phone and in the user's own backup only (Data safety).
 6. **Silent:** no notification, nothing in Taraweeh mode, nothing in the widget (a later phase, owner's approval).
@@ -2125,3 +2125,26 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
   - Limits: a khatm already finished before 1.0.1 left no plan to rebuild from, so its days take the goal. A khatm whose end date was changed rebuilds with the new end.
 - Tests: `test/features/heart_targets_test.dart` (goal raised, khatm started, the first start, a backup with and without the record, the record's JSON and set-aside), `light_test` (the day's own target, today's live target, the invariants now with random per-day targets). With the old rule put back, three tests fail.
 - Golden `ar_more_today` re-rendered: its fixture reads before a khatm begun on 1 November, and those days now count against the goal, not the khatm's 21 pages a day, so the heart on More is clearer.
+
+### 52.2 Harder to rise, gentler to fall (the owner's decision; nothing says it to the user)
+
+- `LightModel.up` 0.5 → **0.25**, `LightModel.down` 0.2 → **0.15**. The thresholds, the floor (0.15) and the score's weights are unchanged. `LightModel.today` still uses `up`, so a full day during the day ends where the night's step puts it.
+- What it gives, from the floor, with full days (five prayers, the day's pages, morning, evening and other dhikr):
+
+  | Day | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+  |---|---|---|---|---|---|---|---|---|
+  | Level | 0.363 | 0.522 | 0.641 | 0.731 | 0.798 | 0.849 | 0.887 | 0.915 |
+  | State | clearing | **clear** | clear | **shining** | shining | shining | shining | **luminous** |
+
+  Prayers and Quran alone score 0.85, so they never reach luminous. From luminous, one empty day falls to shining (×0.85: 0.765 at least). Three full days at most bring it back: exactly three from day 8's level, two from a level held long near 1.
+- Other dhikr still counts as it did: 20% of the dhikr share, part of a full day (the owner, item 4).
+- Tests (`light_test`, "the pace"): the eight days' states, prayers and Quran over 89 days, the empty day and the way back (from every luminous level in steps of 0.005), the in-day glow against the step. The old pace's numbers in the earlier tests are rewritten for the new one; the invariants are unchanged and pass.
+
+### 52.3 Luminous is the heart's fullest look
+
+- `HeartLayers.at` maps the floor to 0.9 (was the floor to 1.0) onto the spec's layers. So the spec's fullest values (the L = 1.00 row of heart-spec.md §1.3) are reached at 0.9 and held above it. Below 0.9 the heart is a little clearer than before at the same level: the same ramp, over a shorter span.
+- The motion already reached full strength at 0.9 (`HeartMotion.strengthAt`), and the calendar's dot is at full strength for any luminous day (`LightCalendar.alphaOf`). The home-screen widget does not show the light (§46.1, rule 6), so it has nothing to match.
+- A note taken while luminous still swells the halo once (the 600 ms brighten), as an acknowledgement; the look it settles to is the same.
+- No new words: nothing explains the rules or "a full day".
+- `test/features/heart_look_test.dart`: the layers, the motion and the dot are the same at 0.9, 0.93, 0.97, 0.999 and 1; the layers at 0.9 are the spec's fullest; below it the heart still grows.
+- Goldens re-rendered: `heart`, `heart_dark`, `ar_heart`, `heart_calendar`, `ar_heart_calendar`, `heart_intro` (its sample heart at a fixed 0.62 is a little clearer), `more_heart`, `more_today`, `ar_more_today`. Before and after, side by side: `C:\Users\bacha\rafiq-releases\1.0.1+12\goldens-before-after\`.
