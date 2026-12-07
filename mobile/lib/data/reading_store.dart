@@ -21,6 +21,7 @@ import 'khatm.dart';
 import 'note.dart';
 import 'notify_log.dart';
 import 'quran.dart';
+import 'quran_targets.dart';
 import 'reading_times.dart';
 import 'salah_log.dart';
 import 'taraweeh_khatm.dart';
@@ -132,6 +133,11 @@ abstract interface class ReadingStore {
   /// The prayers noted and the excused days ([SalahLog], PLAN.md §46).
   SalahLog salahLog();
   Future<bool> saveSalahLog(SalahLog log);
+
+  /// Each day's Quran target for the heart's light ([QuranTargets], PLAN.md
+  /// §52); null until it is first kept.
+  QuranTargets? quranTargets();
+  Future<bool> saveQuranTargets(QuranTargets targets);
 }
 
 /// Pages by day: the confirmed reading log (the daily goal), or the pages
@@ -236,6 +242,7 @@ class PrefsReadingStore implements ReadingStore {
   static const notifyLogKey = 'notify_log.v1';
   static const readingTimesKey = 'reading_times.v1';
   static const salahKey = 'salah_log.v1';
+  static const quranTargetsKey = 'quran_targets.v1';
 
   /// The prefix of the keys an unreadable record is copied to, untouched
   /// (one per occurrence, suffixed with the time it was found).
@@ -336,6 +343,20 @@ class PrefsReadingStore implements ReadingStore {
 
   @override
   Future<bool> saveSalahLog(SalahLog log) => _write(salahKey, log.toJson());
+
+  @override
+  QuranTargets? quranTargets() {
+    final json = _readJson(quranTargetsKey);
+    if (json == null) return null;
+    var dropped = false;
+    final targets = QuranTargets.fromJson(json, dropped: () => dropped = true);
+    // Unreadable, whole or in part: the original is kept before any write.
+    if (targets == null || dropped) _setAside(quranTargetsKey);
+    return targets;
+  }
+
+  @override
+  Future<bool> saveQuranTargets(QuranTargets targets) => _write(quranTargetsKey, targets.toJson());
 
   @override
   List<Bookmark> bookmarks() {

@@ -2108,6 +2108,20 @@ Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance sn
   - The widget's update on Android: an exception on its thread could crash the app and leave Dart's queue waiting; it is caught and answered.
   - A widget or notification tap could open its screen again when Android brought the app back (configuration change, process ended); a restored activity no longer takes the launch tap.
 - Left as they are: a tap from the widget or a notification keeps an open sheet (as the reading reminder always did).
-- Open, the owner to decide: the light scores every past day's Quran against today's target (the khatm's or the daily goal), so raising the goal dims past days. A fix keeps each day's target.
+- Open, the owner to decide: the light scores every past day's Quran against today's target (the khatm's or the daily goal), so raising the goal dims past days. A fix keeps each day's target. *Fixed in 1.0.1+12, §52.1.*
 - `docs/release/checklist.md`: the phone check before Closed testing.
 - Version 1.0.0+11. The testers' builds: the Play bundle (Internal testing first, then Closed testing) and, for people given the app by hand, the sideload APKs for arm64 and 32-bit arm phones.
+
+## 52. The heart in update 1.0.1+12: each day's own target, harder to rise, luminous the most (7 December 2026)
+
+Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These changes ship to the testers as update 1.0.1+12.
+
+### 52.1 Each day keeps the Quran target it had (the bug left open in §51)
+
+- **Was:** every past day's Quran was scored against today's target (`lightInputsProvider` → `quranTarget`), so raising the goal or starting a khatm dimmed the days before.
+- **Now:** a new record, `quran_targets.v1` in the reading store (`lib/data/quran_targets.dart`): each date's target, kept 400 days like the reading log, and `before`. A backup carries it like every stored value.
+  - Today's target stays live: the khatm's for today, else the daily goal, else 2. Once today has pages, it is written, and written again whenever it changes, so a day ends with the target it had at its end; once past, it never moves. `quranTargetsProvider` does this, kept alive by the home shell, so it runs whether the heart is shown or not.
+  - The first start of 1.0.1 (or a restored backup made before it) fills in past days with pages from the best the app knows. Within the active khatm, the khatm's target that morning (`KhatmPlan.targetOn`, rebuilt from the dates its pages were read). Before it, or without one, the daily goal at that moment. `before` is that goal, for any day still without a target. A past day never falls back to today's target.
+  - Limits: a khatm already finished before 1.0.1 left no plan to rebuild from, so its days take the goal. A khatm whose end date was changed rebuilds with the new end.
+- Tests: `test/features/heart_targets_test.dart` (goal raised, khatm started, the first start, a backup with and without the record, the record's JSON and set-aside), `light_test` (the day's own target, today's live target, the invariants now with random per-day targets). With the old rule put back, three tests fail.
+- Golden `ar_more_today` re-rendered: its fixture reads before a khatm begun on 1 November, and those days now count against the goal, not the khatm's 21 pages a day, so the heart on More is clearer.

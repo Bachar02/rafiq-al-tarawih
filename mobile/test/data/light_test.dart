@@ -213,6 +213,17 @@ void main() {
       expect(inputs.deedsOn(d(1)).quran, closeTo(0.6, 1e-9));
       expect(inputs.deedsOn(d(2)).quran, 1);
       expect(LightInputs(log: read({d(1): 30})).deedsOn(d(1)).quran, 1);
+      // Each earlier day keeps its own target (PLAN.md §52); today's is live.
+      final kept = LightInputs(
+        log: read({d(1): 3, d(2): 3, d(3): 3}),
+        quranTarget: 10,
+        targetDay: d(3),
+        quranTargets: {'2026-12-01': 3},
+        earlierTarget: 6,
+      );
+      expect(kept.deedsOn(d(1)).quran, 1, reason: 'its own target');
+      expect(kept.deedsOn(d(2)).quran, closeTo(0.5, 1e-9), reason: 'none kept: the earlier target');
+      expect(kept.deedsOn(d(3)).quran, closeTo(0.3, 1e-9), reason: "today's");
       // Pending pages count once with the counted ones.
       final log = read({d(1): 1});
       expect(LightInputs(log: log, pending: log).deedsOn(d(1)).quran, closeTo(0.5, 1e-9));
@@ -385,6 +396,13 @@ void main() {
         adhkar: adhkar,
         log: read(pages),
         quranTarget: 1 + r.nextInt(5),
+        // Earlier days keep their own targets (PLAN.md §52), some none.
+        targetDay: d(20),
+        quranTargets: {
+          for (var i = 6; i < 20; i++)
+            if (r.nextBool()) ReadingLog.dayKey(d(i)): 1 + r.nextInt(8),
+        },
+        earlierTarget: 1 + r.nextInt(5),
         paused: [if (r.nextInt(6) == 0) (from: d(10), to: d(12))],
       );
     }
@@ -422,6 +440,9 @@ void main() {
                   other: true)),
           log: inputs.log.adding(day, [600, 601]),
           quranTarget: inputs.quranTarget,
+          targetDay: inputs.targetDay,
+          quranTargets: inputs.quranTargets,
+          earlierTarget: inputs.earlierTarget,
           paused: inputs.paused,
         );
         expect(level(more), greaterThanOrEqualTo(level(inputs) - 1e-12), reason: 'seed $seed');
@@ -503,6 +524,9 @@ extension on LightInputs {
         log: log,
         pending: pending,
         quranTarget: quranTarget,
+        targetDay: targetDay,
+        quranTargets: quranTargets,
+        earlierTarget: earlierTarget,
         taraweehNights: taraweehNights,
         paused: paused,
       );

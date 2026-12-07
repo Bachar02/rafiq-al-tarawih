@@ -9,6 +9,7 @@ import '../features/bookmarks/bookmarks_screen.dart';
 import '../features/glance/glance_bridge.dart';
 import '../features/glance/glance_inputs.dart';
 import '../features/glance/glance_sync.dart';
+import '../features/heart/heart_controller.dart' show quranTargetsProvider;
 import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/more/more_screen.dart';
 import '../features/navigate/navigate_screen.dart';
@@ -300,6 +301,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     ref.listen(readingSessionProvider.select((s) => s.ask), (_, __) => _review());
     // What the home-screen widget shows changed: a new snapshot once it settles.
     ref.listen(glanceInputsProvider, (_, __) => ref.read(glanceSyncProvider).soon());
+    // Each day's Quran target is kept as the day goes, heart shown or not (PLAN.md §52).
+    ref.listen(quranTargetsProvider, (_, __) {});
     final l = context.l10n;
     final tab = ref.watch(homeTabProvider);
     final tabs = ref.read(homeTabProvider.notifier);

@@ -4,7 +4,8 @@
 /// backup is right at once.
 ///
 /// A day's deeds give a score from 0 to 1 (salah 55%, Quran 30%, dhikr
-/// 15%). At the end of a day the light moves toward that day's score: up by
+/// 15%); a day's Quran counts against the target it had that day
+/// (PLAN.md §52), so a goal raised later dims no earlier day. At the end of a day the light moves toward that day's score: up by
 /// half the gap, down by a fifth, never below [LightModel.floor].
 ///
 /// During the day ([LightModel.today]) every deed adds to it, by its share
@@ -108,6 +109,9 @@ class LightInputs {
     this.log = const ReadingLog(),
     this.pending = const ReadingLog(),
     this.quranTarget = LightModel.defaultTarget,
+    this.targetDay,
+    this.quranTargets = const {},
+    this.earlierTarget,
     this.taraweehNights = const {},
     this.paused = const [],
   });
@@ -119,9 +123,29 @@ class LightInputs {
   final ReadingLog log;
   final ReadingLog pending;
 
-  /// Pages that make a full day of Quran: the khatm's target for today,
-  /// else the daily goal, else [LightModel.defaultTarget].
+  /// Pages that make a full day of Quran on [targetDay] and after: the
+  /// khatm's target for that day, else the daily goal, else
+  /// [LightModel.defaultTarget].
   final int quranTarget;
+
+  /// The day [quranTarget] is for: each day before it keeps its own target
+  /// (PLAN.md §52), so raising the goal or starting a khatm never dims the
+  /// days before. Null: [quranTarget] is every day's.
+  final DateTime? targetDay;
+
+  /// The targets earlier days had ([QuranTargets.days]), by day key.
+  final Map<String, int> quranTargets;
+
+  /// An earlier day with no target kept: the best the app knows of it
+  /// ([QuranTargets.before]); null: [quranTarget].
+  final int? earlierTarget;
+
+  /// The pages that made a full day of Quran on [day].
+  int targetOn(DateTime day) {
+    final current = targetDay;
+    if (current != null && !dateOnly(day).isBefore(current)) return quranTarget;
+    return quranTargets[ReadingLog.dayKey(day)] ?? earlierTarget ?? quranTarget;
+  }
 
   /// Taraweeh nights with something heard or set (their date keys).
   final Set<String> taraweehNights;
@@ -153,7 +177,7 @@ class LightInputs {
     return DayDeeds(
       salah: salah.on(day).length / 5,
       salahOptional: since == null || !day.isAfter(since),
-      quran: taraweeh ? 1 : math.min(1, pages / math.max(1, quranTarget)),
+      quran: taraweeh ? 1 : math.min(1, pages / math.max(1, targetOn(day))),
       dhikr: said.score,
       held: salah.excusedOn(day) || paused,
       pages: pages,

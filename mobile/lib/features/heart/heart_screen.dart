@@ -228,9 +228,9 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
                 value: Text(
                   reading.today.taraweeh
                       ? l.heartTaraweeh
-                      : reading.today.pages >= inputs.quranTarget
+                      : reading.today.pages >= inputs.targetOn(reading.day)
                           ? l.pagesCount(reading.today.pages)
-                          : l.heartPages(reading.today.pages, inputs.quranTarget),
+                          : l.heartPages(reading.today.pages, inputs.targetOn(reading.day)),
                   style: caption,
                 ),
                 onTap: () => AppRoutes.reading(context),
