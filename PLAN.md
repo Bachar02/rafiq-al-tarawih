@@ -2087,7 +2087,9 @@ Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance sn
 ## 49. Release prep: the signing key, version 1.0.0 (7 December 2026)
 
 - One release key for every build: `C:\Users\bacha\rafiq-signing\rafiq-release.jks` (alias `rafiq`, RSA 4096, valid to 2056, certificate SHA-256 `1A:C4:97:F1:83:22:73:C7:D0:ED:EC:A5:17:7F:59:3D:69:F7:C2:2B:63:E1:CF:B8:A7:C7:4E:EE:D4:84:C1:14`). The build reads it through `mobile/android/key.properties` (git-ignored; it holds the password). Without that file a release build falls back to the debug key and warns. Backed up outside this PC by the owner: losing the key or its password means no more updates to the sideload APK.
-- Google Play: the same key is given to Play as the app signing key on the first upload ("Use a key from another repository", the Console's PEPK export), so Play installs and the APK are signed alike.
+- Google Play: **Play App Signing is Google-managed.** Google holds the app signing key and signs what Play installs; our key is the **upload key**, which Play checks on every bundle we upload. *(Corrected 7 December 2026: the plan here was to give Play our own key as the app signing key; that is not how it was set up.)*
+  - A Play install and the sideload APK are signed by different keys, so neither installs over the other. Moving between them takes a backup in the app, an uninstall, the install and a restore.
+  - A lost upload key can be replaced through Play's support, so Play updates do not depend on our key's backup. The sideload APK still does: losing our key or its password means no more updates to it.
 - Version 1.0.0+10. The arm64 APK from `--split-per-abi` gets versionCode 2010; a phone with it must uninstall it before installing from Play (Play's 10 is lower).
 - Builds go in `C:\Users\bacha\rafiq-releases\<version>\`, with their debug symbols, which are needed to read crash stacks from Play:
   - `flutter build appbundle --release --flavor play --split-debug-info=<release folder>\symbols-play`
@@ -2148,3 +2150,22 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 - No new words: nothing explains the rules or "a full day".
 - `test/features/heart_look_test.dart`: the layers, the motion and the dot are the same at 0.9, 0.93, 0.97, 0.999 and 1; the layers at 0.9 are the spec's fullest; below it the heart still grows.
 - Goldens re-rendered: `heart`, `heart_dark`, `ar_heart`, `heart_calendar`, `ar_heart_calendar`, `heart_intro` (its sample heart at a fixed 0.62 is a little clearer), `more_heart`, `more_today`, `ar_more_today`. Before and after, side by side: `C:\Users\bacha\rafiq-releases\1.0.1+12\goldens-before-after\`.
+
+### 52.4 Play App Signing, version 1.0.1+12, the builds
+
+- §49 corrected: Play App Signing is Google-managed; our key is the upload key.
+- Version **1.0.1+12**. In `C:\Users\bacha\rafiq-releases\1.0.1+12\`, built with the commands of §49 (Windows paths for `--split-debug-info`), the speech model current (`install_model.py --check`):
+
+  | File | Bytes | SHA-256 (start) | Version code |
+  |---|---|---|---|
+  | `rafiq-1.0.1-play.aab` | 160,055,620 | `e1459b2f85c554a5` | 12 |
+  | `rafiq-1.0.1-arm64.apk` | 94,568,283 | `5935a6d2e51f3343` | 2012 |
+  | `rafiq-1.0.1-arm32.apk` | 83,905,353 | `ad02bec7923655ef` | 1012 |
+
+  Debug symbols are in `symbols-play` and `symbols-sideload`. The before/after goldens are in `goldens-before-after`.
+- Signatures:
+  - `apksigner verify --print-certs`: both APKs verify (v2), one signer, certificate SHA-256 `1ac497f1…d484c114`, our key.
+  - The bundle: `jarsigner -verify` passes, signed with the same certificate, our upload key.
+- **Checks:** `dart format` clean, `flutter analyze` clean, all tests pass (1261, +11), goldens 79/79 in Docker.
+- **For the testers:** the bundle goes to the Closed testing track as an update. Testers who installed the sideload APK update it with the new APK (signed with the same key). They cannot move to Play without a backup, an uninstall and a restore (§49).
+- **Not yet:** the phone pass of the new pace over several days (it is slow by design: a tester sees clear on the 2nd full day at the earliest). The first start on a phone that has a khatm and older reading: check that the earlier days in the calendar do not change at the update.
