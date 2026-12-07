@@ -643,6 +643,74 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rafiq est un lecteur du Coran qui peut suivre l’imam pendant les Tarawih et afficher la sourate et le verset récités.';
 
   @override
+  String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get privacyRowDetail => 'Ce que Rafiq conserve et ce qu’il n’envoie jamais';
+
+  @override
+  String get privacyEffective => 'En vigueur le 7 décembre 2026. Publiée par BACHAR BOUGUERRA ZINA.';
+
+  @override
+  String get privacyShort =>
+      'Rafiq n’a ni compte, ni publicité, ni mesure d’audience, ni traceur. Le développeur ne collecte, ne reçoit, ne vend et ne partage aucune de vos données. Ce dont l’application a besoin est traité et conservé sur votre téléphone.';
+
+  @override
+  String get privacyMicTitle => 'Microphone';
+
+  @override
+  String get privacyMic =>
+      'En mode Tarawih, Rafiq écoute la récitation pour trouver la sourate et le verset. Le son est traité sur votre téléphone pendant l’écoute. Il n’est ni enregistré ni envoyé où que ce soit. Le microphone n’est utilisé que si vous l’autorisez, et seulement pour cela.';
+
+  @override
+  String get privacyLocationTitle => 'Position';
+
+  @override
+  String get privacyLocation =>
+      'Pour les horaires de prière, Rafiq peut lire la position approximative de votre téléphone, seulement si vous l’autorisez. Elle sert sur le téléphone à trouver votre ville et à calculer les horaires, et y reste. Rafiq ne demande pas votre position précise et ne la suit pas en arrière-plan. Vous pouvez aussi choisir votre ville à la main.';
+
+  @override
+  String get privacyStoredTitle => 'Ce qui est conservé sur votre téléphone';
+
+  @override
+  String get privacyStored =>
+      'Vos réglages, votre progression de lecture, vos signets, vos notes, vos relevés d’invocations et de prières (y compris les jours marqués comme excusés), la ville choisie et vos rappels. Désinstaller l’application, ou effacer ses données dans les réglages d’Android, les supprime du téléphone.';
+
+  @override
+  String get privacyBackupTitle => 'Sauvegardes et partages que vous lancez';
+
+  @override
+  String get privacyBackup =>
+      'Vous pouvez exporter un fichier de sauvegarde, ou partager un verset ou une image, vers la destination de votre choix ; la politique de ce service s’y applique. Si la sauvegarde d’Android est activée, Android peut aussi inclure les données de l’application dans la sauvegarde de votre compte Google. Vous la gérez dans les réglages du téléphone, et le développeur n’y a pas accès.';
+
+  @override
+  String get privacyPermissionsTitle => 'Notifications et autres autorisations';
+
+  @override
+  String get privacyPermissions =>
+      'Les notifications, les alarmes, l’affichage par-dessus les autres applications et le lancement au démarrage servent uniquement à délivrer les rappels et l’adhan que vous activez. Ils ne collectent rien.';
+
+  @override
+  String get privacyPlayTitle => 'Google Play';
+
+  @override
+  String get privacyPlay =>
+      'Si vous installez Rafiq depuis Google Play, Google Play fournit l’application et son modèle vocal, selon la politique de confidentialité de Google.';
+
+  @override
+  String get privacyChildrenTitle => 'Enfants';
+
+  @override
+  String get privacyChildren =>
+      'Rafiq s’adresse aux personnes de 13 ans et plus. Il ne collecte de données personnelles sur personne.';
+
+  @override
+  String get privacyContactTitle => 'Contact';
+
+  @override
+  String get privacyOnline => 'Cette politique en ligne, où toute modification est publiée :';
+
+  @override
   String get textSizeSize => 'Taille';
 
   @override

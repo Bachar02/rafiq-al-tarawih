@@ -641,6 +641,73 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutLead => 'رفيق قارئ للقرآن يستطيع متابعة الإمام في صلاة التراويح وعرض السورة والآية المتلوّة.';
 
   @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get privacyRowDetail => 'ما يحفظه رفيق وما لا يرسله أبدًا';
+
+  @override
+  String get privacyEffective => 'سارية منذ 7 ديسمبر 2026. ينشرها BACHAR BOUGUERRA ZINA.';
+
+  @override
+  String get privacyShort =>
+      'ليس في رفيق حساب ولا إعلانات ولا تحليلات ولا أدوات تتبّع. لا يجمع المطوّر بياناتك ولا يستلمها ولا يبيعها ولا يشاركها. ما يحتاجه التطبيق يُعالَج ويُحفَظ على هاتفك.';
+
+  @override
+  String get privacyMicTitle => 'الميكروفون';
+
+  @override
+  String get privacyMic =>
+      'في وضع التراويح يستمع رفيق إلى التلاوة ليعرف السورة والآية. يُعالَج الصوت على هاتفك أثناء الاستماع، فلا يُحفَظ ولا يُرسَل إلى أي جهة. لا يُستعمَل الميكروفون إلا بإذنك، ولهذا الغرض وحده.';
+
+  @override
+  String get privacyLocationTitle => 'الموقع';
+
+  @override
+  String get privacyLocation =>
+      'لأوقات الصلاة يمكن لرفيق قراءة الموقع التقريبي لهاتفك، بإذنك فقط. يُستعمَل على الهاتف لمعرفة مدينتك وحساب الأوقات، ويبقى على الهاتف. لا يطلب رفيق موقعك الدقيق ولا يتتبّعه في الخلفية. ويمكنك اختيار مدينتك يدويًا.';
+
+  @override
+  String get privacyStoredTitle => 'ما يُحفَظ على هاتفك';
+
+  @override
+  String get privacyStored =>
+      'إعداداتك، وتقدّمك في القراءة، وعلاماتك، وملاحظاتك، وسجلّ أذكارك وصلواتك (ومنه الأيام التي تسجّلها أيام عذر)، ومدينتك المختارة، وتذكيراتك. حذف التطبيق أو مسح بياناته من إعدادات أندرويد يزيلها من الهاتف.';
+
+  @override
+  String get privacyBackupTitle => 'النسخ الاحتياطي والمشاركة التي تبدؤها';
+
+  @override
+  String get privacyBackup =>
+      'يمكنك تصدير ملف نسخة احتياطية، أو مشاركة آية أو صورة، إلى الوجهة التي تختارها، وتسري هناك سياسة تلك الخدمة. وإذا كان النسخ الاحتياطي في أندرويد مفعّلًا فقد يضمّ أندرويد بيانات التطبيق إلى نسخة حسابك في Google. تتحكّم في ذلك من إعدادات هاتفك، ولا يصل إليها المطوّر.';
+
+  @override
+  String get privacyPermissionsTitle => 'الإشعارات والأذونات الأخرى';
+
+  @override
+  String get privacyPermissions =>
+      'تُستعمَل الإشعارات والمنبّهات والظهور فوق التطبيقات والتشغيل عند الإقلاع لإيصال التذكيرات والأذان الذي تفعّله فقط، ولا تجمع شيئًا.';
+
+  @override
+  String get privacyPlayTitle => 'Google Play';
+
+  @override
+  String get privacyPlay =>
+      'إذا ثبّتَّ رفيق من Google Play فإن Google Play يوصل التطبيق ونموذج التعرّف الصوتي، وفق سياسة الخصوصية لدى Google.';
+
+  @override
+  String get privacyChildrenTitle => 'الأطفال';
+
+  @override
+  String get privacyChildren => 'رفيق موجَّه لمن بلغوا 13 عامًا فأكثر. ولا يجمع بيانات شخصية عن أحد.';
+
+  @override
+  String get privacyContactTitle => 'التواصل';
+
+  @override
+  String get privacyOnline => 'هذه السياسة على الإنترنت، وفيها يُنشَر كل تغيير:';
+
+  @override
   String get textSizeSize => 'الحجم';
 
   @override

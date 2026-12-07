@@ -2077,3 +2077,9 @@ Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance sn
 - The emulator pass: no emulator on this machine today, and C: has under 3 GB free. That leaves the motion's frame cost (< 2 ms a frame), the widget's two new rows on a launcher (light, dark, Arabic, the turn at a prayer and at midnight), the calendar's taps, and the Fajr boundary on a real clock. All are for the phone pass on 8–9 Dec.
 - Native fr/ar review: the new words and sentences, the calendar line, "Longest: … in a row".
 - `data/adhan/adhan.mp3`: the owner's new recording (3.6 MB, 44.1 kHz stereo, 3 min 33 s) is the app's adhan from 4 December. `data/build_adhan.py` pins it and now leaves out its 8.7 s of leading silence, makes mono 22.05 kHz at 48 kbps, and cuts the takbir in the silence after the second voiced phrase (46.3 s in the source; 37.9 s long). `adhan_full.mp3` 1.23 MB, `adhan_takbir.mp3` 228 KB. **The owner confirms by ear** that the takbir file holds exactly the four takbirs; the recording is the owner's own supply: no reciter credit is needed (owner, 4 December).
+
+## 48. Release prep: the privacy policy (7 December 2026)
+
+- Public page: `docs/privacy/index.html`, published from the repo `Bachar02/rafiq-privacy` (GitHub Pages). The same words are in the app (Settings → About → Privacy policy, `privacy_screen.dart`): change both together.
+- The `play` build hides Settings → Developer (and with it the word highlight experiment), always recognises on the phone, and forbids unencrypted traffic. The `sideload` build keeps all of it.
+- Console answers: no sign-in, no ads, 13 and over, no data collected or shared, not a government, financial or health app.
