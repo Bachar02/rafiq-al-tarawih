@@ -640,7 +640,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutLead =>
-      'Rafiq est un lecteur du Coran qui peut suivre l’imam pendant les Tarawih et afficher la sourate et le verset récités.';
+      'Rafiq vous accompagne au quotidien avec le Coran : le lire, suivre l’imam pendant les Tarawih, garder votre habitude et prier à l’heure.';
 
   @override
   String get privacyPolicy => 'Politique de confidentialité';
@@ -3130,4 +3130,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get heartDayNothing => 'rien de noté';
+
+  @override
+  String get aboutVersion => 'Version';
+
+  @override
+  String get aboutFeedback => 'Envoyer un avis';
+
+  @override
+  String get aboutFeedbackDetail => 'Une question, une erreur, une idée : écrivez au développeur';
+
+  @override
+  String aboutFeedbackNoApp(String email) {
+    return 'Aucune application d’e-mail sur ce téléphone. L’adresse est copiée : $email';
+  }
+
+  @override
+  String get aboutCredits => 'Sources et remerciements';
+
+  @override
+  String get aboutCreditsDetail => 'D’où viennent le texte du Coran, les traductions, les adhkar et les données';
+
+  @override
+  String get aboutLicences => 'Licences';
+
+  @override
+  String get aboutLicencesDetail => 'Les licences des polices, des données et des logiciels utilisés par Rafiq';
+
+  @override
+  String get developerShown => 'Réglages développeur affichés';
+
+  @override
+  String get developerHide => 'Masquer les réglages développeur';
+
+  @override
+  String get privacyContact => 'Si vous écrivez à cette adresse, votre message sert uniquement à vous répondre.';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
@@ -10,8 +11,9 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/recognition/endpoint.dart';
 import '../../data/settings.dart';
-import '../../data/study_text.dart';
+import '../../data/study_text.dart' show StudyKind;
 import '../../l10n/l10n.dart';
+import '../../services/app_info.dart';
 import '../../services/server_health.dart';
 import '../bench/asr_bench_screen.dart';
 import '../backup/backup_settings.dart';
@@ -19,6 +21,7 @@ import '../heart/heart_controller.dart' show heartBuilt;
 import '../notifications/notifications_screen.dart';
 import '../notifications/notify_log_screen.dart';
 import '../study/study_source_sheet.dart';
+import 'credits_screen.dart';
 import 'privacy_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -40,6 +43,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String? _addressError;
   ServerHealth? _health;
   bool _testing = false;
+
+  /// Taps on the version under About: seven show Settings → Developer, in
+  /// a build that has it (Android's own way to its developer options).
+  int _versionTaps = 0;
+
+  Future<void> _versionTapped() async {
+    if (!ref.read(developerBuildProvider) || ref.read(developerToolsProvider)) return;
+    if (++_versionTaps < 7) return;
+    _versionTaps = 0;
+    await ref.read(settingsProvider.notifier).update((s) => s.copyWith(developerShown: true));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.developerShown)));
+  }
+
+  /// An email to the developer, the version in its subject; with no email
+  /// app, the address copied instead.
+  Future<void> _writeFeedback() async {
+    final version = ref.read(appVersionProvider).value;
+    final opened = await ref.read(appInfoProvider).write(
+          to: PrivacyScreen.email,
+          subject: version == null ? 'Rafiq' : 'Rafiq $version',
+        );
+    if (opened || !mounted) return;
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(const ClipboardData(text: PrivacyScreen.email));
+    messenger.showSnackBar(SnackBar(content: Text(l.aboutFeedbackNoApp(PrivacyScreen.email))));
+  }
 
   @override
   void dispose() {
@@ -170,7 +200,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final ui = Localizations.localeOf(context).languageCode;
     final translation = ref.watch(studySourceProvider(StudyKind.translation));
     final tafsir = ref.watch(studySourceProvider(StudyKind.tafsir));
-    final texts = ref.watch(studyCatalogProvider).sources;
+    final version = ref.watch(appVersionProvider).value;
+    Widget chevron() => Icon(Icons.chevron_right, color: c.inkSecondary);
     return Scaffold(
       appBar: AppBar(title: Text(l.settings)),
       body: ListView(
@@ -340,6 +371,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       if (chosen != null) await update((s) => s.copyWith(wordStaleSeconds: chosen));
                     },
                   ),
+                RubricRow(
+                  label: l.developerHide,
+                  onTap: () => update((s) => s.copyWith(developerShown: false)),
+                ),
               ],
             ),
           // Development only: Taraweeh mode recognises on a computer.
@@ -394,15 +429,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           RubricGroup(
             label: l.groupAbout,
             children: [
+              Padding(
+                padding: const EdgeInsets.all(RubricSpace.s4),
+                child: Text(l.aboutLead, style: caption),
+              ),
+              RubricRow(
+                key: const ValueKey('about-version'),
+                label: l.aboutVersion,
+                value: version ?? '',
+                onTap: _versionTapped,
+              ),
+              RubricRow(
+                label: l.aboutFeedback,
+                detail: l.aboutFeedbackDetail,
+                trailing: chevron(),
+                onTap: _writeFeedback,
+              ),
               RubricRow(
                 label: l.privacyPolicy,
                 detail: l.privacyRowDetail,
-                trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
+                trailing: chevron(),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyScreen())),
               ),
-              Padding(
-                padding: const EdgeInsets.all(RubricSpace.s4),
-                child: Text('${l.aboutLead}\n\n$_attributions${textAttributions(texts)}', style: caption),
+              RubricRow(
+                label: l.aboutCredits,
+                detail: l.aboutCreditsDetail,
+                trailing: chevron(),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreditsScreen())),
+              ),
+              RubricRow(
+                label: l.aboutLicences,
+                detail: l.aboutLicencesDetail,
+                trailing: chevron(),
+                onTap: () => showLicensePage(context: context, applicationName: 'Rafiq', applicationVersion: version),
               ),
             ],
           ),
@@ -411,25 +470,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 }
-
-/// Licences, named as their authors publish them (not translated).
-const _attributions = 'Quran text: Tanzil Project (tanzil.net), Uthmani and Simple Clean v1.1, CC BY 3.0.\n'
-    'Fonts: Amiri Quran, Amiri, Newsreader, IBM Plex Sans and IBM Plex Sans Arabic, '
-    'SIL Open Font License 1.1.\n'
-    'Adhkar: chosen and worded after Hisn al-Muslim by Sa’id ibn Ali ibn Wahf al-Qahtani, '
-    'with their hadith sources; English and French meanings written for Rafiq.\n'
-    'Duas: the hadith duas after Hisn al-Muslim, with their sources, and duas from the Quran; '
-    'English and French meanings and transliterations written for Rafiq.\n'
-    'Prayer times: computed on the phone with adhan_dart (MIT), after Jean Meeus, Astronomical Algorithms.\n'
-    'Towns and countries: GeoNames (geonames.org), CC BY 4.0.\n'
-    'Speech model: Tarteel whisper-base-ar-quran, Apache 2.0.\n'
-    'On-device runtime: sherpa-onnx (k2-fsa), Apache 2.0.';
-
-/// QuranEnc's terms: name the publisher, QuranEnc.com and the version.
-String textAttributions(List<StudySource> texts) => texts.isEmpty
-    ? ''
-    : '\nTranslations and tafsir, unchanged, from QuranEnc.com (Encyclopedia of the Noble Quran): '
-        '${[for (final t in texts) '${t.name('en')} (${t.credit('en')}), version ${t.version}'].join('; ')}.';
 
 String appearanceLabel(AppLocalizations l, ThemeMode mode) => switch (mode) {
       ThemeMode.dark => l.themeDark,

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'app/app_scope.dart';
+import 'app/licences.dart';
 import 'app/providers.dart';
 import 'app/theme.dart';
 import 'data/adhkar.dart';
@@ -19,6 +20,7 @@ import 'data/surah_names.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerLicences();
   try {
     // ~1 MB of JSON: parse off the UI thread so startup never janks.
     final raw = await rootBundle.loadString('assets/quran/quran.json');

@@ -239,7 +239,7 @@ class _ListenScreenState extends ConsumerState<ListenScreen> with WidgetsBinding
     final tieSurah = place is InSurah ? place.surah : null;
     final currentWord = highlightedPiece(
       state,
-      enabled: settings.wordHighlight,
+      enabled: ref.watch(wordHighlightProvider),
       quran: quran,
       words: _words,
       now: now,
@@ -402,7 +402,7 @@ class _ListenScreenState extends ConsumerState<ListenScreen> with WidgetsBinding
                     ),
                   ),
                 ),
-                if (settings.showDiagnostics)
+                if (ref.watch(diagnosticsShownProvider))
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 160),
                     child: SingleChildScrollView(

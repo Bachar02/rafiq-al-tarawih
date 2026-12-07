@@ -111,6 +111,17 @@ flutter:
       flavors:
         - sideload
     - assets/brand/wordmark-ar-small.png
+    # Settings → About → Licences (lib/app/licences.dart): the texts the
+    # fonts', Quran text's, towns' and speech model's licences ask to travel
+    # with them.
+    - assets/fonts/OFL.txt
+    - assets/fonts/OFL-Amiri.txt
+    - assets/fonts/OFL-Newsreader.txt
+    - assets/fonts/OFL-IBMPlexSans.txt
+    - assets/fonts/OFL-IBMPlexSansArabic.txt
+    - assets/quran/NOTICE.txt
+    - assets/places/NOTICE.txt
+    - assets/licenses/APACHE-2.0.txt
 
   # Rubric identity (docs/DESIGN.md §2.3). Licences beside each file (OFL-*.txt).
   # The two variable fonts are renamed from the handoff's `Family[axes].ttf`:

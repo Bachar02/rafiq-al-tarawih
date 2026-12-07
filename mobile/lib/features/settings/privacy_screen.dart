@@ -45,6 +45,8 @@ class PrivacyScreen extends StatelessWidget {
               for (final (title, body) in sections) ...[heading(title), Text(body, style: text.bodyMedium)],
               heading(l.privacyContactTitle),
               address(email),
+              const SizedBox(height: RubricSpace.s2),
+              Text(l.privacyContact, style: text.bodyMedium),
               const SizedBox(height: RubricSpace.s3),
               Text(l.privacyOnline, style: text.bodyMedium),
               address(url),

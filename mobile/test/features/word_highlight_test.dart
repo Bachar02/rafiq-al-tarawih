@@ -45,7 +45,7 @@ void main() {
         );
 
     Future<void> session({required bool on}) async {
-      h = await Harness.create(prefs: {'word_highlight': on});
+      h = await Harness.create(prefs: {'word_highlight': on, 'developer_shown': true});
       container = h.container();
       await controller().start();
       h.engine.emit(const EngineReady());
@@ -120,7 +120,7 @@ void main() {
     });
 
     test('the threshold is a developer setting', () async {
-      h = await Harness.create(prefs: {'word_highlight': true, 'word_stale_seconds': 3.0});
+      h = await Harness.create(prefs: {'word_highlight': true, 'word_stale_seconds': 3.0, 'developer_shown': true});
       container = h.container();
       expect(container.read(settingsProvider).wordStaleSeconds, 3.0);
     });

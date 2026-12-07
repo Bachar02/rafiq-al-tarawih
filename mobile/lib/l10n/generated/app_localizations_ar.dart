@@ -638,7 +638,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupAbout => 'حول التطبيق';
 
   @override
-  String get aboutLead => 'رفيق قارئ للقرآن يستطيع متابعة الإمام في صلاة التراويح وعرض السورة والآية المتلوّة.';
+  String get aboutLead =>
+      'رفيق يصحبك في أيامك مع القرآن: تقرؤه، وتتابع الإمام في التراويح، وتحافظ على وردك اليومي، وتؤدي الصلاة في وقتها.';
 
   @override
   String get privacyPolicy => 'سياسة الخصوصية';
@@ -3184,4 +3185,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get heartDayNothing => 'لم يُسجَّل شيء';
+
+  @override
+  String get aboutVersion => 'الإصدار';
+
+  @override
+  String get aboutFeedback => 'أرسل ملاحظاتك';
+
+  @override
+  String get aboutFeedbackDetail => 'سؤال أو خطأ أو فكرة: راسل المطوّر';
+
+  @override
+  String aboutFeedbackNoApp(String email) {
+    return 'لا يوجد تطبيق بريد على هذا الهاتف. نُسخ العنوان: $email';
+  }
+
+  @override
+  String get aboutCredits => 'المصادر والشكر';
+
+  @override
+  String get aboutCreditsDetail => 'من أين جاء نص القرآن والترجمات والأذكار والبيانات';
+
+  @override
+  String get aboutLicences => 'التراخيص';
+
+  @override
+  String get aboutLicencesDetail => 'تراخيص الخطوط والبيانات والبرامج التي يستخدمها رفيق';
+
+  @override
+  String get developerShown => 'ظهرت إعدادات المطوّر';
+
+  @override
+  String get developerHide => 'إخفاء إعدادات المطوّر';
+
+  @override
+  String get privacyContact => 'إذا راسلتَ هذا العنوان، فلا تُستخدم رسالتك إلا للرد عليك.';
 }

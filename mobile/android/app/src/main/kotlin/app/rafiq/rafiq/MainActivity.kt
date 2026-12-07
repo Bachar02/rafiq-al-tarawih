@@ -1,7 +1,9 @@
 package app.rafiq.rafiq
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -39,6 +41,30 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(backupFiles)
         // The speech model from Google Play (the `play` build; nothing in `sideload`).
         ModelPackChannel.register(flutterEngine, this)
+        // Settings → About (PLAN.md §50): the version, and an email to the developer.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/about").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "version" -> {
+                    @Suppress("DEPRECATION")
+                    result.success(packageManager.getPackageInfo(packageName, 0).versionName)
+                }
+                // The email app, the address and subject filled in; false if the phone has none.
+                "write" -> {
+                    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+                        .putExtra(Intent.EXTRA_EMAIL, arrayOf(call.argument<String>("to")))
+                        .putExtra(Intent.EXTRA_SUBJECT, "${call.argument<String>("subject")} (Android ${Build.VERSION.RELEASE})")
+                    result.success(
+                        try {
+                            startActivity(intent)
+                            true
+                        } catch (e: ActivityNotFoundException) {
+                            false
+                        },
+                    )
+                }
+                else -> result.notImplemented()
+            }
+        }
         launchGlance = intent?.getStringExtra(GlanceWidgets.EXTRA_TAP)?.let { "glance:$it" }
         glance = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/glance").apply {
             setMethodCallHandler { call, result ->

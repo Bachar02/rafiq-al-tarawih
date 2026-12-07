@@ -639,7 +639,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutLead =>
-      'Rafiq is a Quran reader that can follow the imam during Taraweeh and show the surah and ayah being recited.';
+      'Rafiq is a companion for your days with the Quran: read it, follow the imam in Taraweeh, keep your daily habit and pray on time.';
 
   @override
   String get privacyPolicy => 'Privacy policy';
@@ -3114,4 +3114,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heartDayNothing => 'nothing noted';
+
+  @override
+  String get aboutVersion => 'Version';
+
+  @override
+  String get aboutFeedback => 'Send feedback';
+
+  @override
+  String get aboutFeedbackDetail => 'A question, a mistake, an idea: write to the developer';
+
+  @override
+  String aboutFeedbackNoApp(String email) {
+    return 'No email app on this phone. The address is copied: $email';
+  }
+
+  @override
+  String get aboutCredits => 'Sources and credits';
+
+  @override
+  String get aboutCreditsDetail => 'Where the Quran text, translations, adhkar and data come from';
+
+  @override
+  String get aboutLicences => 'Licences';
+
+  @override
+  String get aboutLicencesDetail => 'The licences of the fonts, data and software Rafiq uses';
+
+  @override
+  String get developerShown => 'Developer settings shown';
+
+  @override
+  String get developerHide => 'Hide developer settings';
+
+  @override
+  String get privacyContact => 'If you write to this address, your message is used only to answer you.';
 }

@@ -2093,3 +2093,9 @@ Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance sn
   - `flutter build appbundle --release --flavor play --split-debug-info=<release folder>\symbols-play`
   - `flutter build apk --release --flavor sideload --split-per-abi --target-platform android-arm64 --split-debug-info=<release folder>\symbols-sideload` (give a Windows path: Git Bash's `/c/...` after `=` loses the symbols)
 - The first properly signed build can't install over a debug-signed one: export a backup in the app, uninstall, install, restore.
+
+## 50. Release prep: About, and the developer settings out of sight (7 December 2026)
+
+- Settings → Developer is never in the Play build (`developerBuildProvider`), and in the sideload build only after seven taps on the version under About (`developer_shown`; a "Hide developer settings" row puts it away). While hidden, the stored developer settings are off (`developerToolsProvider`, `diagnosticsShownProvider`, `wordHighlightProvider`): a backup made with them on cannot turn them on in the Play build.
+- About: a lead for the whole app; the version (from Android, `app.rafiq.rafiq/about`); Send feedback (the email app, to the address of the privacy policy, subject "Rafiq <version> (Android <n>)"; no email app: the address copied); Privacy policy; Sources and credits (`credits_screen.dart`, the old paragraph, one heading per source); Licences (Flutter's page, plus the OFL texts of the fonts, Tanzil's and GeoNames' notices and Apache 2.0 for the speech model, `lib/app/licences.dart`).
+- The privacy policy says what an email to the developer is used for (the app, docs/privacy and the rafiq-privacy repo).

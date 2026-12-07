@@ -1158,7 +1158,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutLead.
   ///
   /// In en, this message translates to:
-  /// **'Rafiq is a Quran reader that can follow the imam during Taraweeh and show the surah and ayah being recited.'**
+  /// **'Rafiq is a companion for your days with the Quran: read it, follow the imam in Taraweeh, keep your daily habit and pray on time.'**
   String get aboutLead;
 
   /// No description provided for @privacyPolicy.
@@ -5102,6 +5102,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'nothing noted'**
   String get heartDayNothing;
+
+  /// Settings → About: the app's version (e.g. 1.0.0). Tapped seven times, it shows the developer settings (sideload build).
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get aboutVersion;
+
+  /// Settings → About: opens an email to the developer.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get aboutFeedback;
+
+  /// No description provided for @aboutFeedbackDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'A question, a mistake, an idea: write to the developer'**
+  String get aboutFeedbackDetail;
+
+  /// Shown when the phone has no email app; the address was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app on this phone. The address is copied: {email}'**
+  String aboutFeedbackNoApp(String email);
+
+  /// Settings → About: a page with the sources of the texts and data.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources and credits'**
+  String get aboutCredits;
+
+  /// No description provided for @aboutCreditsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the Quran text, translations, adhkar and data come from'**
+  String get aboutCreditsDetail;
+
+  /// Settings → About: Flutter's licence page.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get aboutLicences;
+
+  /// No description provided for @aboutLicencesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The licences of the fonts, data and software Rafiq uses'**
+  String get aboutLicencesDetail;
+
+  /// Snackbar after the seventh tap on the version.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer settings shown'**
+  String get developerShown;
+
+  /// No description provided for @developerHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide developer settings'**
+  String get developerHide;
+
+  /// Privacy policy, Contact section: what happens to an email sent to the developer.
+  ///
+  /// In en, this message translates to:
+  /// **'If you write to this address, your message is used only to answer you.'**
+  String get privacyContact;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

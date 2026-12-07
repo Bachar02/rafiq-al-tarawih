@@ -323,7 +323,7 @@ class ListenController extends Notifier<ListenState> {
     _wordTimer?.cancel();
     final settings = ref.read(settingsProvider);
     final word = heard.word;
-    if (!settings.wordHighlight || word == null) return null;
+    if (!ref.read(wordHighlightProvider) || word == null) return null;
     final live = LiveWord(word, now.subtract(Duration(milliseconds: heard.asrMs)));
     final stale = Duration(milliseconds: (settings.wordStaleSeconds * 1000).round());
     final left = live.heardAt.add(stale).difference(now);
