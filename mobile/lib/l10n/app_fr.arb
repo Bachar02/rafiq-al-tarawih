@@ -841,8 +841,6 @@
   "aboutFeedbackNoApp": "Aucune application d’e-mail sur ce téléphone. L’adresse est copiée : {email}",
   "aboutCredits": "Sources et remerciements",
   "aboutCreditsDetail": "D’où viennent le texte du Coran, les traductions, les adhkar et les données",
-  "aboutLicences": "Licences",
-  "aboutLicencesDetail": "Les licences des polices, des données et des logiciels utilisés par Rafiq",
   "developerShown": "Réglages développeur affichés",
   "developerHide": "Masquer les réglages développeur",
   "privacyContact": "Si vous écrivez à cette adresse, votre message sert uniquement à vous répondre."

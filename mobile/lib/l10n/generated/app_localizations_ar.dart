@@ -3207,12 +3207,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutCreditsDetail => 'من أين جاء نص القرآن والترجمات والأذكار والبيانات';
 
   @override
-  String get aboutLicences => 'التراخيص';
-
-  @override
-  String get aboutLicencesDetail => 'تراخيص الخطوط والبيانات والبرامج التي يستخدمها رفيق';
-
-  @override
   String get developerShown => 'ظهرت إعدادات المطوّر';
 
   @override

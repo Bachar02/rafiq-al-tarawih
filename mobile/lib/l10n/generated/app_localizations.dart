@@ -5139,18 +5139,6 @@ abstract class AppLocalizations {
   /// **'Where the Quran text, translations, adhkar and data come from'**
   String get aboutCreditsDetail;
 
-  /// Settings → About: Flutter's licence page.
-  ///
-  /// In en, this message translates to:
-  /// **'Licences'**
-  String get aboutLicences;
-
-  /// No description provided for @aboutLicencesDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'The licences of the fonts, data and software Rafiq uses'**
-  String get aboutLicencesDetail;
-
   /// Snackbar after the seventh tap on the version.
   ///
   /// In en, this message translates to:

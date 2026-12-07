@@ -111,9 +111,8 @@ flutter:
       flavors:
         - sideload
     - assets/brand/wordmark-ar-small.png
-    # Settings → About → Licences (lib/app/licences.dart): the texts the
-    # fonts', Quran text's, towns' and speech model's licences ask to travel
-    # with them.
+    # The texts the fonts', Quran text's, towns' and speech model's licences
+    # ask to travel with them: in the app, not shown (PLAN.md §52.5).
     - assets/fonts/OFL.txt
     - assets/fonts/OFL-Amiri.txt
     - assets/fonts/OFL-Newsreader.txt

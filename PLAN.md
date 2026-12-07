@@ -2099,7 +2099,7 @@ Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance sn
 ## 50. Release prep: About, and the developer settings out of sight (7 December 2026)
 
 - Settings → Developer is never in the Play build (`developerBuildProvider`), and in the sideload build only after seven taps on the version under About (`developer_shown`; a "Hide developer settings" row puts it away). While hidden, the stored developer settings are off (`developerToolsProvider`, `diagnosticsShownProvider`, `wordHighlightProvider`): a backup made with them on cannot turn them on in the Play build.
-- About: a lead for the whole app; the version (from Android, `app.rafiq.rafiq/about`); Send feedback (the email app, to the address of the privacy policy, subject "Rafiq <version> (Android <n>)"; no email app: the address copied); Privacy policy; Sources and credits (`credits_screen.dart`, the old paragraph, one heading per source); Licences (Flutter's page, plus the OFL texts of the fonts, Tanzil's and GeoNames' notices and Apache 2.0 for the speech model, `lib/app/licences.dart`).
+- About: a lead for the whole app; the version (from Android, `app.rafiq.rafiq/about`); Send feedback (the email app, to the address of the privacy policy, subject "Rafiq <version> (Android <n>)"; no email app: the address copied); Privacy policy; Sources and credits (`credits_screen.dart`, the old paragraph, one heading per source); Licences (Flutter's page, plus the OFL texts of the fonts, Tanzil's and GeoNames' notices and Apache 2.0 for the speech model, `lib/app/licences.dart`). *Removed in §52.5.*
 - The privacy policy says what an email to the developer is used for (the app, docs/privacy and the rafiq-privacy repo).
 
 ## 51. Release prep: the review of the branch, the testers' build (7 December 2026)
@@ -2169,3 +2169,8 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 - **Checks:** `dart format` clean, `flutter analyze` clean, all tests pass (1261, +11), goldens 79/79 in Docker.
 - **For the testers:** the bundle goes to the Closed testing track as an update. Testers who installed the sideload APK update it with the new APK (signed with the same key). They cannot move to Play without a backup, an uninstall and a restore (§49).
 - **Not yet:** the phone pass of the new pace over several days (it is slow by design: a tester sees clear on the 2nd full day at the earliest). The first start on a phone that has a khatm and older reading: check that the earlier days in the calendar do not change at the update.
+
+### 52.5 No licence page
+
+- The owner's decision: Settings → About no longer has "Licences" (Flutter's licence page); Sources and credits is enough for the user. The row, its two strings (en/fr/ar) and `lib/app/licences.dart` are gone.
+- The licence texts still travel inside the app (the OFL texts of the fonts, Tanzil's and GeoNames' notices, Apache 2.0 for the speech model), as those licences ask; `about_test` checks they stay bundled. They are simply not shown.

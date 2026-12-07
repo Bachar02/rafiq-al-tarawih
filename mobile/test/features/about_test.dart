@@ -1,4 +1,4 @@
-/// Settings → About (PLAN.md §50): the version, feedback, sources, licences;
+/// Settings → About (PLAN.md §50, §52.5): the version, feedback, sources;
 /// and Settings → Developer, hidden until the version is tapped seven times,
 /// never in the Play build, and not in effect while hidden.
 library;
@@ -10,7 +10,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq/app/app.dart';
-import 'package:rafiq/app/licences.dart';
 import 'package:rafiq/app/providers.dart';
 import 'package:rafiq/data/settings.dart';
 import 'package:rafiq/features/settings/credits_screen.dart';
@@ -135,25 +134,29 @@ void main() {
     });
   }
 
-  testWidgets('sources and credits, and the licence page', (tester) async {
+  testWidgets('sources and credits; no licence page', (tester) async {
     final h = await Harness.create(prefs: {'taraweeh_intro_seen': true});
     await toSettings(tester, h);
     await reveal(tester, find.text('Sources and credits'));
+    expect(find.text('Licences'), findsNothing);
     await tester.tap(find.text('Sources and credits'));
     await tester.pumpAndSettle();
     expect(find.byType(CreditsScreen), findsOneWidget);
     expect(find.textContaining('Tanzil Project'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await reveal(tester, find.text('Licences'));
-    await tester.tap(find.text('Licences'));
-    await tester.pumpAndSettle();
-    expect(find.byType(LicensePage), findsOneWidget);
   });
 
-  test('every licence the page adds is a bundled asset', () {
+  test('the licence texts still travel inside the app', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
-    for (final (_, path) in bundledLicences) {
+    for (final path in [
+      'assets/fonts/OFL.txt',
+      'assets/fonts/OFL-Amiri.txt',
+      'assets/fonts/OFL-Newsreader.txt',
+      'assets/fonts/OFL-IBMPlexSans.txt',
+      'assets/fonts/OFL-IBMPlexSansArabic.txt',
+      'assets/quran/NOTICE.txt',
+      'assets/places/NOTICE.txt',
+      'assets/licenses/APACHE-2.0.txt',
+    ]) {
       expect(File(path).existsSync(), isTrue, reason: path);
       expect(pubspec, contains('- $path'), reason: path);
     }

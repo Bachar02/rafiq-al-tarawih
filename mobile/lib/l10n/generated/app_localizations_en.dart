@@ -3136,12 +3136,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutCreditsDetail => 'Where the Quran text, translations, adhkar and data come from';
 
   @override
-  String get aboutLicences => 'Licences';
-
-  @override
-  String get aboutLicencesDetail => 'The licences of the fonts, data and software Rafiq uses';
-
-  @override
   String get developerShown => 'Developer settings shown';
 
   @override

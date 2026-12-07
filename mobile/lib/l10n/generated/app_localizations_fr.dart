@@ -3152,12 +3152,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutCreditsDetail => 'D’où viennent le texte du Coran, les traductions, les adhkar et les données';
 
   @override
-  String get aboutLicences => 'Licences';
-
-  @override
-  String get aboutLicencesDetail => 'Les licences des polices, des données et des logiciels utilisés par Rafiq';
-
-  @override
   String get developerShown => 'Réglages développeur affichés';
 
   @override

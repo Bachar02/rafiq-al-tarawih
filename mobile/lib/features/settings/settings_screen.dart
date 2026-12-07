@@ -457,12 +457,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 trailing: chevron(),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreditsScreen())),
               ),
-              RubricRow(
-                label: l.aboutLicences,
-                detail: l.aboutLicencesDetail,
-                trailing: chevron(),
-                onTap: () => showLicensePage(context: context, applicationName: 'Rafiq', applicationVersion: version),
-              ),
             ],
           ),
         ],
