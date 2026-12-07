@@ -75,6 +75,8 @@ States (used for words and screen readers): resting < 0.3 ≤ gentle < 0.5 ≤ g
 
 > **Changed 2026-12-04 (PLAN.md §47.3, the owner's set C):** the five states are now **veiled < 0.3 ≤ clearing < 0.5 ≤ clear < 0.7 ≤ shining < 0.9 ≤ luminous**, at the same thresholds. The words and sentences in §8 are replaced by those in `lib/l10n/app_*.arb` (`heartState*`, `heartSentence*`).
 
+> **Changed 2026-12-07 (PLAN.md §52.3, the owner):** luminous is the heart's fullest look. `t = clamp((L − 0.15) / 0.75, 0, 1)`, so the values of the L = 1.00 row are reached at 0.90 and held above it; at 0.30, 0.50 and 0.70, t is now 0.200, 0.467 and 0.733. The motion's strength already reached 1 at 0.90; the calendar's dot is at full strength from luminous.
+
 ### 1.4 Sizes
 
 | Place | Heart box | Halo overflow |

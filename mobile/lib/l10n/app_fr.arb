@@ -177,7 +177,7 @@
   "asrBench": "Test de reconnaissance sur l’appareil",
   "asrBenchDetail": "La vitesse de reconnaissance de ce téléphone. Pour le développement : les extraits de test viennent du serveur.",
   "groupAbout": "À propos",
-  "aboutLead": "Rafiq est un lecteur du Coran qui peut suivre l’imam pendant les Tarawih et afficher la sourate et le verset récités.",
+  "aboutLead": "Rafiq vous accompagne au quotidien avec le Coran : le lire, suivre l’imam pendant les Tarawih, garder votre habitude et prier à l’heure.",
   "privacyPolicy": "Politique de confidentialité",
   "privacyRowDetail": "Ce que Rafiq conserve et ce qu’il n’envoie jamais",
   "privacyEffective": "En vigueur le 7 décembre 2026. Publiée par BACHAR BOUGUERRA ZINA.",
@@ -834,5 +834,16 @@
   "heartDayAdhkarEvening": "adhkar du soir",
   "heartDayAdhkarBoth": "adhkar du matin et du soir",
   "heartDayAdhkarOther": "adhkar",
-  "heartDayNothing": "rien de noté"
+  "heartDayNothing": "rien de noté",
+  "aboutVersion": "Version",
+  "aboutFeedback": "Envoyer un avis",
+  "aboutFeedbackDetail": "Une question, une erreur, une idée : écrivez au développeur",
+  "aboutFeedbackNoApp": "Aucune application d’e-mail sur ce téléphone. L’adresse est copiée : {email}",
+  "aboutCredits": "Sources et remerciements",
+  "aboutCreditsDetail": "D’où viennent le texte du Coran, les traductions, les adhkar et les données",
+  "aboutLicences": "Licences",
+  "aboutLicencesDetail": "Les licences des polices, des données et des logiciels utilisés par Rafiq",
+  "developerShown": "Réglages développeur affichés",
+  "developerHide": "Masquer les réglages développeur",
+  "privacyContact": "Si vous écrivez à cette adresse, votre message sert uniquement à vous répondre."
 }

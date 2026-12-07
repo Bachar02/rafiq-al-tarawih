@@ -75,6 +75,7 @@ class AppSettings {
     this.wordStaleSeconds = defaultWordStaleSeconds,
     this.heartShown = true,
     this.heartIntroSeen = false,
+    this.developerShown = false,
   });
 
   /// The daily reading goals offered, in pages; 0 is off. 20 pages is a juz
@@ -97,6 +98,12 @@ class AppSettings {
   /// [wordStaleSeconds].
   final bool wordHighlight;
   final double wordStaleSeconds;
+
+  /// Settings → Developer shown: hidden until the version under About is
+  /// tapped seven times (the sideload build only; never in the Play build,
+  /// see `developerToolsProvider`). While hidden, the developer settings
+  /// above are not in effect.
+  final bool developerShown;
 
   /// The heart (PLAN.md §46) at the top of More and the prayer checks on
   /// Prayer times. On by default; off hides both, the records stay.
@@ -248,6 +255,7 @@ class AppSettings {
     bool? wordHighlight,
     double? wordStaleSeconds,
     bool? heartShown,
+    bool? developerShown,
     bool? heartIntroSeen,
   }) =>
       AppSettings(
@@ -285,6 +293,7 @@ class AppSettings {
         wordStaleSeconds: wordStaleSeconds ?? this.wordStaleSeconds,
         heartShown: heartShown ?? this.heartShown,
         heartIntroSeen: heartIntroSeen ?? this.heartIntroSeen,
+        developerShown: developerShown ?? this.developerShown,
       );
 }
 
@@ -328,6 +337,7 @@ class SettingsStore {
   static const _wordStale = 'word_stale_seconds';
   static const _heartShown = 'heart_shown';
   static const _heartIntroSeen = 'heart_intro_seen';
+  static const _developerShown = 'developer_shown';
 
   AppSettings load() {
     const d = AppSettings();
@@ -369,6 +379,7 @@ class SettingsStore {
       wordStaleSeconds: _knownStale(_prefs.getDouble(_wordStale)) ?? d.wordStaleSeconds,
       heartShown: _prefs.getBool(_heartShown) ?? d.heartShown,
       heartIntroSeen: _prefs.getBool(_heartIntroSeen) ?? d.heartIntroSeen,
+      developerShown: _prefs.getBool(_developerShown) ?? d.developerShown,
     );
   }
 
@@ -407,6 +418,7 @@ class SettingsStore {
     await _prefs.setDouble(_wordStale, s.wordStaleSeconds);
     await _prefs.setBool(_heartShown, s.heartShown);
     await _prefs.setBool(_heartIntroSeen, s.heartIntroSeen);
+    await _prefs.setBool(_developerShown, s.developerShown);
   }
 
   static int? _validAdjustment(int? days) => days != null && days.abs() <= maxHijriAdjustment ? days : null;

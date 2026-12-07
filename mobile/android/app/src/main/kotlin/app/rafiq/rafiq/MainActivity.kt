@@ -1,9 +1,13 @@
 package app.rafiq.rafiq
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.Bundle
+import android.util.Log
 import android.provider.Settings
 import app.rafiq.rafiq.glance.GlanceClock
 import app.rafiq.rafiq.glance.GlanceStore
@@ -30,6 +34,18 @@ class MainActivity : FlutterActivity() {
     /** Waiting for the user to come back from the "Appear on top" setting. */
     private var onScreenResult: MethodChannel.Result? = null
 
+    /**
+     * Brought back by Android (after a configuration change, or its process
+     * ended): the intent still carries the tap that first opened the app,
+     * already handled then.
+     */
+    private var restored = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        restored = savedInstanceState != null
+        super.onCreate(savedInstanceState)
+    }
+
     /** A backup saved to, or opened from, a file the user picks. */
     private val backupFiles = BackupFiles(this)
 
@@ -39,7 +55,31 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(backupFiles)
         // The speech model from Google Play (the `play` build; nothing in `sideload`).
         ModelPackChannel.register(flutterEngine, this)
-        launchGlance = intent?.getStringExtra(GlanceWidgets.EXTRA_TAP)?.let { "glance:$it" }
+        // Settings → About (PLAN.md §50): the version, and an email to the developer.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/about").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "version" -> {
+                    @Suppress("DEPRECATION")
+                    result.success(packageManager.getPackageInfo(packageName, 0).versionName)
+                }
+                // The email app, the address and subject filled in; false if the phone has none.
+                "write" -> {
+                    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+                        .putExtra(Intent.EXTRA_EMAIL, arrayOf(call.argument<String>("to")))
+                        .putExtra(Intent.EXTRA_SUBJECT, "${call.argument<String>("subject")} (Android ${Build.VERSION.RELEASE})")
+                    result.success(
+                        try {
+                            startActivity(intent)
+                            true
+                        } catch (e: ActivityNotFoundException) {
+                            false
+                        },
+                    )
+                }
+                else -> result.notImplemented()
+            }
+        }
+        launchGlance = if (restored) null else intent?.getStringExtra(GlanceWidgets.EXTRA_TAP)?.let { "glance:$it" }
         glance = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/glance").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -48,11 +88,21 @@ class MainActivity : FlutterActivity() {
                     "update" -> {
                         val json = call.arguments as? String
                         val app = applicationContext
+                        // Whatever fails, the app stays up and Dart hears back
+                        // (its queue waits for the answer).
                         Thread {
-                            if (json != null) GlanceStore.save(app, json)
-                            GlanceWidgets.drawAll(app)
-                            GlanceClock.arm(app)
-                            Handler(Looper.getMainLooper()).post { result.success(null) }
+                            val error = try {
+                                if (json != null) GlanceStore.save(app, json)
+                                GlanceWidgets.drawAll(app)
+                                GlanceClock.arm(app)
+                                null
+                            } catch (e: Exception) {
+                                Log.w("Glance", "update failed", e)
+                                e
+                            }
+                            Handler(Looper.getMainLooper()).post {
+                                if (error == null) result.success(null) else result.error("update", error.message, null)
+                            }
                         }.start()
                     }
                     "placed" -> result.success(GlanceWidgets.placed(applicationContext))
@@ -65,7 +115,7 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
-        launchOpen = intent?.getStringExtra(DhikrNotification.EXTRA_OPEN)
+        launchOpen = if (restored) null else intent?.getStringExtra(DhikrNotification.EXTRA_OPEN)
         // The dhikr's notification tapped: it was seen, its card goes too.
         if (launchOpen == DHIKR_OPEN) DhikrCard.hide(applicationContext)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/dhikr").apply {

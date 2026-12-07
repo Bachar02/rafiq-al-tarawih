@@ -112,14 +112,15 @@ class SalahLog {
   }
 
   /// Excused from [from] (a prayer day) through [until] inclusive, or until
-  /// ended when null. A span already covering [from] is replaced.
+  /// ended when null. A span already covering [from] ends the day before (its
+  /// earlier days stay excused), or goes if it began that day.
   SalahLog excusing(DateTime from, {DateTime? until}) {
     final start = dateOnly(from);
     return SalahLog(
       days: days,
       excused: [
         for (final s in excused)
-          if (!s.covers(start)) s,
+          if (!s.covers(start)) s else if (s.from.isBefore(start)) ExcusedSpan(s.from, previousDay(start)),
         ExcusedSpan(start, until == null ? null : dateOnly(until)),
       ],
       since: since,

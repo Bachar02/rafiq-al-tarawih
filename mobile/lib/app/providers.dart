@@ -275,9 +275,24 @@ final modelPackStateProvider = StreamProvider.autoDispose<PackState>((ref) async
 /// The speech model for this build: from the asset pack (play) or the bundle.
 Future<ModelPaths> prepareModel(ModelPack? pack) => pack == null ? ModelStore.prepare() : ModelStore.fromPack(pack);
 
-/// Settings → Developer: not in the Google Play build, which recognises on
-/// the phone only, whatever a restored backup says (the privacy policy).
-final developerToolsProvider = Provider<bool>((ref) => appFlavor != 'play');
+/// Whether this build has developer tools at all: never the Google Play
+/// build, which recognises on the phone only, whatever a restored backup
+/// says (the privacy policy).
+final developerBuildProvider = Provider<bool>((ref) => appFlavor != 'play');
+
+/// Settings → Developer, and the developer settings in effect: in a build
+/// that has them ([developerBuildProvider]), once the version under About
+/// was tapped seven times. Hidden, they are all off, whatever is stored.
+final developerToolsProvider = Provider<bool>(
+    (ref) => ref.watch(developerBuildProvider) && ref.watch(settingsProvider.select((s) => s.developerShown)));
+
+/// The recognition transcript under Taraweeh mode (Settings → Developer).
+final diagnosticsShownProvider = Provider<bool>(
+    (ref) => ref.watch(developerToolsProvider) && ref.watch(settingsProvider.select((s) => s.showDiagnostics)));
+
+/// The experimental word highlight (Settings → Developer, PLAN.md §33).
+final wordHighlightProvider = Provider<bool>(
+    (ref) => ref.watch(developerToolsProvider) && ref.watch(settingsProvider.select((s) => s.wordHighlight)));
 
 /// Recognition on the phone (the default), or on the development server
 /// when Settings → Developer says so.
@@ -286,7 +301,7 @@ final engineFactoryProvider = Provider<RecognitionEngineFactory>((ref) {
     return (address) => ServerRecognitionEngine(address);
   }
   final quran = ref.watch(quranProvider);
-  final words = ref.watch(settingsProvider.select((s) => s.wordHighlight));
+  final words = ref.watch(wordHighlightProvider);
   final pack = ref.watch(modelPackProvider);
   return (_) => OnDeviceRecognitionEngine(
         quran: quran,

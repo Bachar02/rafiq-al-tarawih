@@ -312,7 +312,8 @@ void main() {
       final onPhone = (await container({})).read(engineFactoryProvider)('10.0.2.2:8765');
       expect(onPhone, isA<OnDeviceRecognitionEngine>());
       await onPhone.dispose();
-      final server = (await container({'recognition_server': true})).read(engineFactoryProvider)('10.0.2.2:8765');
+      final server = (await container({'recognition_server': true, 'developer_shown': true}))
+          .read(engineFactoryProvider)('10.0.2.2:8765');
       expect(server, isA<ServerRecognitionEngine>());
       await server.dispose();
     });

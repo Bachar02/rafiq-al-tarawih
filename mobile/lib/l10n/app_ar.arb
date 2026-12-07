@@ -177,7 +177,7 @@
   "asrBench": "اختبار التعرّف على الجهاز",
   "asrBenchDetail": "سرعة تعرّف هذا الهاتف على التلاوة. للتطوير: مقاطع الاختبار من الخادم.",
   "groupAbout": "حول التطبيق",
-  "aboutLead": "رفيق قارئ للقرآن يستطيع متابعة الإمام في صلاة التراويح وعرض السورة والآية المتلوّة.",
+  "aboutLead": "رفيق يصحبك في أيامك مع القرآن: تقرؤه، وتتابع الإمام في التراويح، وتحافظ على وردك اليومي، وتؤدي الصلاة في وقتها.",
   "privacyPolicy": "سياسة الخصوصية",
   "privacyRowDetail": "ما يحفظه رفيق وما لا يرسله أبدًا",
   "privacyEffective": "سارية منذ 7 ديسمبر 2026. ينشرها BACHAR BOUGUERRA ZINA.",
@@ -834,5 +834,16 @@
   "heartDayAdhkarEvening": "أذكار المساء",
   "heartDayAdhkarBoth": "أذكار الصباح والمساء",
   "heartDayAdhkarOther": "أذكار",
-  "heartDayNothing": "لم يُسجَّل شيء"
+  "heartDayNothing": "لم يُسجَّل شيء",
+  "aboutVersion": "الإصدار",
+  "aboutFeedback": "أرسل ملاحظاتك",
+  "aboutFeedbackDetail": "سؤال أو خطأ أو فكرة: راسل المطوّر",
+  "aboutFeedbackNoApp": "لا يوجد تطبيق بريد على هذا الهاتف. نُسخ العنوان: {email}",
+  "aboutCredits": "المصادر والشكر",
+  "aboutCreditsDetail": "من أين جاء نص القرآن والترجمات والأذكار والبيانات",
+  "aboutLicences": "التراخيص",
+  "aboutLicencesDetail": "تراخيص الخطوط والبيانات والبرامج التي يستخدمها رفيق",
+  "developerShown": "ظهرت إعدادات المطوّر",
+  "developerHide": "إخفاء إعدادات المطوّر",
+  "privacyContact": "إذا راسلتَ هذا العنوان، فلا تُستخدم رسالتك إلا للرد عليك."
 }

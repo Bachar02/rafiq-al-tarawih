@@ -76,6 +76,15 @@ class KhatmPlan {
   /// left. Reading today does not shrink today's target.
   int todayTarget(DateTime today) => ((remaining + readOn(today)) / daysLeft(today)).ceil();
 
+  /// The target [day] had, as the plan stands now: the pages not yet read
+  /// that morning, over the days left from it ([todayTarget] on today). For
+  /// a day before the light kept its own target (PLAN.md §52).
+  int targetOn(DateTime day) {
+    final key = ReadingLog.dayKey(day);
+    final before = pages.values.where((d) => d.compareTo(key) < 0).length;
+    return ((Quran.pageCount - before) / daysLeft(day)).ceil();
+  }
+
   /// The first unread page in reading order, or null when every page is read.
   int? get nextPage => nextPageCounting(const []);
 

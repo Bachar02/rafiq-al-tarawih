@@ -283,7 +283,8 @@ void main() {
   group('in the app', () {
     testWidgets('a tapped reminder opens the reader and is logged; Developer → Notification log shows it',
         (tester) async {
-      h = await Harness.create(prefs: {'note_kahf': false, 'note_encouragement': false, ...reminderOn});
+      h = await Harness.create(
+          prefs: {'note_kahf': false, 'note_encouragement': false, 'developer_shown': true, ...reminderOn});
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -306,7 +307,8 @@ void main() {
     });
 
     testWidgets('a button pressed is shown with its own word (P2)', (tester) async {
-      h = await Harness.create(prefs: {'note_kahf': false, 'note_encouragement': false, ...reminderOn});
+      h = await Harness.create(
+          prefs: {'note_kahf': false, 'note_encouragement': false, 'developer_shown': true, ...reminderOn});
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);

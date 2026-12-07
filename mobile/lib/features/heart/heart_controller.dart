@@ -10,9 +10,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/prayer/prayer_times.dart';
 import '../../data/adhkar.dart';
-import '../../data/khatm.dart' show dateOnly;
+import '../../data/khatm.dart' show KhatmPlan, dateOnly;
 import '../../data/light.dart';
 import '../../data/prayer_settings.dart';
+import '../../data/quran_targets.dart';
 import '../../data/reading_stats.dart' show previousDay;
 import '../../data/salah_log.dart';
 import '../notifications/notify_journal.dart' show notifyLogProvider;
@@ -75,9 +76,41 @@ class AdhkarHistoryController extends Notifier<AdhkarHistory> {
 
 final adhkarHistoryProvider = NotifierProvider<AdhkarHistoryController, AdhkarHistory>(AdhkarHistoryController.new);
 
+/// Each day's Quran target (PLAN.md §52). Once today has pages, its target
+/// ([todayQuranTarget]) is written, and again whenever it changes, so a day
+/// keeps the target it had once it is past. The first time, past days get
+/// the best the app knows ([QuranTargets.begin]). Kept alive by the home
+/// shell, heart shown or not. Losing a write to a full disk is harmless: the
+/// next change writes again.
+final quranTargetsProvider = Provider<QuranTargets>((ref) {
+  final plan = ref.watch(khatmProvider.select((b) => b.active));
+  final goal = ref.watch(settingsProvider.select((s) => s.dailyGoalPages));
+  final log = ref.watch(readingProgressProvider);
+  final pending = ref.watch(readingSessionProvider.select((s) => s.pending));
+  final today = dateOnly(ref.read(clockProvider)());
+  final store = ref.read(readingStoreProvider);
+  final kept = store.quranTargets();
+  var next = kept ?? QuranTargets.begin(log: log, pending: pending, khatm: plan, goal: goalPages(goal), today: today);
+  if (log.on(today).isNotEmpty || pending.on(today).isNotEmpty) {
+    next = next.keeping(today, todayQuranTarget(plan, goal, today));
+  }
+  // Nothing read yet, ever: nothing to keep.
+  if (next != kept && (kept != null || next.days.isNotEmpty)) unawaited(store.saveQuranTargets(next));
+  return next;
+});
+
+/// The daily goal as the light counts it: [LightModel.defaultTarget] without one.
+int goalPages(int dailyGoal) => dailyGoal > 0 ? dailyGoal : LightModel.defaultTarget;
+
+/// The pages that make a full day of Quran on [today]: the khatm's target,
+/// else the daily goal.
+int todayQuranTarget(KhatmPlan? plan, int dailyGoal, DateTime today) =>
+    plan != null ? plan.todayTarget(today) : goalPages(dailyGoal);
+
 /// What the light is made from. The clock is read, not watched: the light is
 /// computed for "now" each time it is shown ([heartReadingOf]).
 final lightInputsProvider = Provider<LightInputs>((ref) {
+  final targets = ref.watch(quranTargetsProvider);
   final plan = ref.watch(khatmProvider.select((b) => b.active));
   final goal = ref.watch(settingsProvider.select((s) => s.dailyGoalPages));
   final today = dateOnly(ref.read(clockProvider)());
@@ -87,7 +120,10 @@ final lightInputsProvider = Provider<LightInputs>((ref) {
     adhkar: ref.watch(adhkarHistoryProvider),
     log: ref.watch(readingProgressProvider),
     pending: ref.watch(readingSessionProvider.select((s) => s.pending)),
-    quranTarget: plan != null ? plan.todayTarget(today) : (goal > 0 ? goal : LightModel.defaultTarget),
+    quranTarget: todayQuranTarget(plan, goal, today),
+    targetDay: today,
+    quranTargets: targets.days,
+    earlierTarget: targets.before,
     taraweehNights: {
       for (final n in ledger.nights)
         if (n.runs.isNotEmpty || n.fixed != null) n.key,

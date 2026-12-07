@@ -51,9 +51,9 @@ void main() {
   });
 
   group('LightModel.step', () {
-    test('up by half the gap, down by a fifth, never below the floor', () {
-      expect(LightModel.step(0.5, const DayDeeds(salah: 1, quran: 1, dhikr: 1)), closeTo(0.75, 1e-9));
-      expect(LightModel.step(0.9, const DayDeeds(salah: 0)), closeTo(0.72, 1e-9));
+    test('up by a quarter of the gap, down by 15%, never below the floor', () {
+      expect(LightModel.step(0.5, const DayDeeds(salah: 1, quran: 1, dhikr: 1)), closeTo(0.625, 1e-9));
+      expect(LightModel.step(0.9, const DayDeeds(salah: 0)), closeTo(0.765, 1e-9));
       expect(LightModel.step(0.16, const DayDeeds(salah: 0)), LightModel.floor);
     });
 
@@ -82,18 +82,18 @@ void main() {
       expect(r.from, greaterThan(0.7));
     });
 
-    test('a day ends half the gap closer; a quiet day shows the next morning', () {
+    test('a day ends a quarter of the gap closer; a quiet day shows the next morning', () {
       final inputs = LightInputs(salah: prayed({d(1): 5, d(2): 5}), log: read({d(1): 2, d(2): 2}));
       final day2 = LightModel.compute(inputs, d(2).add(const Duration(hours: 22)));
-      // Day 1 from the floor: 0.15 + 0.5 × (0.85 − 0.15) = 0.5 (no dhikr).
-      expect(day2.from, closeTo(0.5, 1e-9));
-      // During day 2, its deeds add their share: 0.5 + 0.5 × 0.85 × 0.5.
-      expect(day2.level, closeTo(0.7125, 1e-9));
-      // The night settles day 2 by the step: 0.5 + 0.5 × (0.85 − 0.5).
+      // Day 1 from the floor: 0.15 + 0.25 × (0.85 − 0.15) = 0.325 (no dhikr).
+      expect(day2.from, closeTo(0.325, 1e-9));
+      // During day 2, its deeds add their share: 0.325 + 0.25 × 0.85 × 0.675.
+      expect(day2.level, closeTo(0.4684375, 1e-9));
+      // The night settles day 2 by the step: 0.325 + 0.25 × (0.85 − 0.325).
       final day3 = LightModel.compute(inputs, d(3).add(const Duration(hours: 8)));
-      expect(day3.level, closeTo(0.675, 1e-9), reason: 'day 3 has not dimmed yet');
+      expect(day3.level, closeTo(0.45625, 1e-9), reason: 'day 3 has not dimmed yet');
       final day4 = LightModel.compute(inputs, d(4).add(const Duration(hours: 8)));
-      expect(day4.level, closeTo(0.675 * 0.8, 1e-9), reason: 'day 3 was quiet');
+      expect(day4.level, closeTo(0.45625 * 0.85, 1e-9), reason: 'day 3 was quiet');
     });
 
     test('every deed shows the day it is noted, even the first prayer', () {
@@ -115,13 +115,13 @@ void main() {
       }
       final before = LightModel.compute(
           LightInputs(salah: prayed(full), log: read(pages), adhkar: dhikr), d(15).add(const Duration(hours: 8)));
-      expect(before.level, greaterThan(0.99));
+      expect(before.level, greaterThan(0.98));
       expect(before.state, LightState.luminous);
-      expect(before.luminousRun, greaterThanOrEqualTo(10));
+      expect(before.luminousRun, 8, reason: 'luminous from the 8th, to today, the 15th');
 
       final away = LightModel.compute(
           LightInputs(salah: prayed(full), log: read(pages), adhkar: dhikr), d(18).add(const Duration(hours: 8)));
-      expect(away.level, closeTo(before.level * 0.512, 0.01));
+      expect(away.level, closeTo(before.level * 0.85 * 0.85 * 0.85, 1e-9));
       expect(away.welcomeBack, isTrue);
       expect(away.luminousRun, 0);
 
@@ -130,7 +130,7 @@ void main() {
         d(18).add(const Duration(hours: 22)),
       );
       expect(back.welcomeBack, isFalse, reason: 'something noted today');
-      expect(back.level, closeTo(away.level + 0.5 * 0.85 * (1 - away.level), 1e-9));
+      expect(back.level, closeTo(away.level + LightModel.up * 0.85 * (1 - away.level), 1e-9));
     });
 
     test('excused days and pauses hold the light', () {
@@ -213,6 +213,17 @@ void main() {
       expect(inputs.deedsOn(d(1)).quran, closeTo(0.6, 1e-9));
       expect(inputs.deedsOn(d(2)).quran, 1);
       expect(LightInputs(log: read({d(1): 30})).deedsOn(d(1)).quran, 1);
+      // Each earlier day keeps its own target (PLAN.md §52); today's is live.
+      final kept = LightInputs(
+        log: read({d(1): 3, d(2): 3, d(3): 3}),
+        quranTarget: 10,
+        targetDay: d(3),
+        quranTargets: {'2026-12-01': 3},
+        earlierTarget: 6,
+      );
+      expect(kept.deedsOn(d(1)).quran, 1, reason: 'its own target');
+      expect(kept.deedsOn(d(2)).quran, closeTo(0.5, 1e-9), reason: 'none kept: the earlier target');
+      expect(kept.deedsOn(d(3)).quran, closeTo(0.3, 1e-9), reason: "today's");
       // Pending pages count once with the counted ones.
       final log = read({d(1): 1});
       expect(LightInputs(log: log, pending: log).deedsOn(d(1)).quran, closeTo(0.5, 1e-9));
@@ -230,6 +241,79 @@ void main() {
       final old = {for (var i = 0; i < 200; i++) DateTime(2026, 1, 1).add(Duration(days: i)): 2};
       final r = LightModel.compute(LightInputs(log: read(old)), d(20));
       expect(r.days.every((x) => x != null), isTrue);
+    });
+  });
+
+  group("the pace (PLAN.md §52.2, the owner's)", () {
+    /// Full days: five prayers, the day's pages, morning, evening and other dhikr.
+    LightInputs fullDays(Iterable<int> days, {bool dhikr = true}) {
+      var adhkar = AdhkarHistory.empty;
+      if (dhikr) {
+        for (final i in days) {
+          adhkar = adhkar.withDay(d(i), const DhikrDay(morning: 1, evening: 1, other: true));
+        }
+      }
+      return LightInputs(
+        salah: prayed({for (final i in days) d(i): 5}),
+        log: read({for (final i in days) d(i): 2}),
+        adhkar: adhkar,
+      );
+    }
+
+    test('from the floor, full days: clear on the 2nd, shining on the 4th, luminous on the 8th', () {
+      final r = LightModel.compute(fullDays([for (var i = 1; i <= 8; i++) i]), d(9).add(const Duration(hours: 8)));
+      final states = [for (var i = 1; i <= 8; i++) LightState.of(r.ends[d(i)]!)];
+      expect(states, [
+        LightState.clearing,
+        LightState.clear,
+        LightState.clear,
+        LightState.shining,
+        LightState.shining,
+        LightState.shining,
+        LightState.shining,
+        LightState.luminous,
+      ]);
+    });
+
+    test('prayers and Quran alone never reach luminous', () {
+      final days = [for (var i = 1; i <= 89; i++) i];
+      final inputs = LightInputs(
+        salah: prayed({for (final i in days) DateTime(2026, 9, 1 + i): 5}),
+        log: read({for (final i in days) DateTime(2026, 9, 1 + i): 2}),
+      );
+      final r = LightModel.compute(inputs, DateTime(2026, 11, 30, 8));
+      expect(r.ends.values.every((v) => v < LightModel.luminous), isTrue);
+      expect(r.state, LightState.shining);
+    });
+
+    test('from luminous, one empty day is shining; three full days bring it back', () {
+      final r = LightModel.compute(
+          fullDays([
+            for (var i = 1; i <= 12; i++)
+              if (i != 9) i
+          ]),
+          d(13).add(const Duration(hours: 8)));
+      expect(LightState.of(r.ends[d(8)]!), LightState.luminous);
+      expect(LightState.of(r.ends[d(9)]!), LightState.shining, reason: 'the empty day');
+      expect(LightState.of(r.ends[d(11)]!), LightState.shining);
+      expect(LightState.of(r.ends[d(12)]!), LightState.luminous, reason: 'the third full day');
+      // From any luminous level: one empty day is shining, three full days at most bring it back.
+      const full = DayDeeds(salah: 1, quran: 1, dhikr: 1);
+      for (var l = LightModel.luminous; l < 1; l += 0.005) {
+        var level = LightModel.step(l, const DayDeeds());
+        expect(LightState.of(level), LightState.shining, reason: 'from $l');
+        for (var i = 0; i < 3; i++) {
+          level = LightModel.step(level, full);
+        }
+        expect(LightState.of(level), LightState.luminous, reason: 'from $l');
+      }
+    });
+
+    test('within a day, a full day ends where the step puts it', () {
+      const full = DayDeeds(salah: 1, quran: 1, dhikr: 1);
+      for (final from in [0.15, 0.4, 0.8, 0.95]) {
+        expect(LightModel.today(from, full), closeTo(LightModel.step(from, full), 1e-12));
+      }
     });
   });
 
@@ -291,6 +375,17 @@ void main() {
       expect(log.excusedOn(d(12)), isFalse);
       // Resumed the day it began: the span goes.
       expect(SalahLog.empty.excusing(d(4)).resuming(d(4)).excused, isEmpty);
+    });
+
+    test('excused again inside a span: its earlier days stay excused', () {
+      // Until ended from the 1st; on the 5th, "today" chosen.
+      final log = SalahLog.empty.excusing(d(1)).excusing(d(5), until: d(5));
+      for (final day in [1, 4, 5]) {
+        expect(log.excusedOn(d(day)), isTrue, reason: 'day $day');
+      }
+      expect(log.excusedOn(d(6)), isFalse);
+      // Chosen again the day the span began: it is replaced.
+      expect(SalahLog.empty.excusing(d(5)).excusing(d(5), until: d(5)).excused, [ExcusedSpan(d(5), d(5))]);
     });
 
     test('JSON round trip; bad entries reported', () {
@@ -374,6 +469,13 @@ void main() {
         adhkar: adhkar,
         log: read(pages),
         quranTarget: 1 + r.nextInt(5),
+        // Earlier days keep their own targets (PLAN.md §52), some none.
+        targetDay: d(20),
+        quranTargets: {
+          for (var i = 6; i < 20; i++)
+            if (r.nextBool()) ReadingLog.dayKey(d(i)): 1 + r.nextInt(8),
+        },
+        earlierTarget: 1 + r.nextInt(5),
         paused: [if (r.nextInt(6) == 0) (from: d(10), to: d(12))],
       );
     }
@@ -411,6 +513,9 @@ void main() {
                   other: true)),
           log: inputs.log.adding(day, [600, 601]),
           quranTarget: inputs.quranTarget,
+          targetDay: inputs.targetDay,
+          quranTargets: inputs.quranTargets,
+          earlierTarget: inputs.earlierTarget,
           paused: inputs.paused,
         );
         expect(level(more), greaterThanOrEqualTo(level(inputs) - 1e-12), reason: 'seed $seed');
@@ -492,6 +597,9 @@ extension on LightInputs {
         log: log,
         pending: pending,
         quranTarget: quranTarget,
+        targetDay: targetDay,
+        quranTargets: quranTargets,
+        earlierTarget: earlierTarget,
         taraweehNights: taraweehNights,
         paused: paused,
       );

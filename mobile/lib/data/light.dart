@@ -4,8 +4,11 @@
 /// backup is right at once.
 ///
 /// A day's deeds give a score from 0 to 1 (salah 55%, Quran 30%, dhikr
-/// 15%). At the end of a day the light moves toward that day's score: up by
-/// half the gap, down by a fifth, never below [LightModel.floor].
+/// 15%); a day's Quran counts against the target it had that day
+/// (PLAN.md §52.1), so a goal raised later dims no earlier day. At the end
+/// of a day the light moves toward that day's score: up by a quarter of the
+/// gap, down by 15% of it, never below [LightModel.floor]: slow to rise,
+/// gentle to fall (PLAN.md §52.2).
 ///
 /// During the day ([LightModel.today]) every deed adds to it, by its share
 /// of a full day: the first prayer noted already shows, and a full day ends
@@ -45,7 +48,7 @@ enum LightState {
           ? clearing
           : level < 0.7
               ? clear
-              : level < 0.9
+              : level < LightModel.luminous
                   ? shining
                   : luminous;
 }
@@ -108,6 +111,9 @@ class LightInputs {
     this.log = const ReadingLog(),
     this.pending = const ReadingLog(),
     this.quranTarget = LightModel.defaultTarget,
+    this.targetDay,
+    this.quranTargets = const {},
+    this.earlierTarget,
     this.taraweehNights = const {},
     this.paused = const [],
   });
@@ -119,9 +125,29 @@ class LightInputs {
   final ReadingLog log;
   final ReadingLog pending;
 
-  /// Pages that make a full day of Quran: the khatm's target for today,
-  /// else the daily goal, else [LightModel.defaultTarget].
+  /// Pages that make a full day of Quran on [targetDay] and after: the
+  /// khatm's target for that day, else the daily goal, else
+  /// [LightModel.defaultTarget].
   final int quranTarget;
+
+  /// The day [quranTarget] is for: each day before it keeps its own target
+  /// (PLAN.md §52), so raising the goal or starting a khatm never dims the
+  /// days before. Null: [quranTarget] is every day's.
+  final DateTime? targetDay;
+
+  /// The targets earlier days had ([QuranTargets.days]), by day key.
+  final Map<String, int> quranTargets;
+
+  /// An earlier day with no target kept: the best the app knows of it
+  /// ([QuranTargets.before]); null: [quranTarget].
+  final int? earlierTarget;
+
+  /// The pages that made a full day of Quran on [day].
+  int targetOn(DateTime day) {
+    final current = targetDay;
+    if (current != null && !dateOnly(day).isBefore(current)) return quranTarget;
+    return quranTargets[ReadingLog.dayKey(day)] ?? earlierTarget ?? quranTarget;
+  }
 
   /// Taraweeh nights with something heard or set (their date keys).
   final Set<String> taraweehNights;
@@ -153,7 +179,7 @@ class LightInputs {
     return DayDeeds(
       salah: salah.on(day).length / 5,
       salahOptional: since == null || !day.isAfter(since),
-      quran: taraweeh ? 1 : math.min(1, pages / math.max(1, quranTarget)),
+      quran: taraweeh ? 1 : math.min(1, pages / math.max(1, targetOn(day))),
       dhikr: said.score,
       held: salah.excusedOn(day) || paused,
       pages: pages,
@@ -233,8 +259,15 @@ abstract final class LightModel {
   /// The light never goes out.
   static const floor = 0.15;
 
-  /// Share of the gap closed in a day: quickly up, slowly down.
-  static const up = 0.5, down = 0.2;
+  /// Share of the gap closed in a day: slow to rise, gentler to fall
+  /// (PLAN.md §52.2, the owner's pace). From the floor, full days reach clear
+  /// on the 2nd, shining on the 4th, luminous on the 8th; prayers and Quran
+  /// alone (0.85) never reach luminous. [today] uses [up] too.
+  static const up = 0.25, down = 0.15;
+
+  /// Where luminous begins: the heart's fullest look; above it every level
+  /// looks the same (PLAN.md §52.3).
+  static const luminous = 0.9;
 
   /// Days computed back: past this, the start no longer shows.
   static const window = 90;
@@ -267,7 +300,8 @@ abstract final class LightModel {
     final date = dateOnly(now);
     final today = day == null ? date : dateOnly(day);
     final firstData = inputs.firstData;
-    final windowStart = today.subtract(const Duration(days: window));
+    // Calendar days, not 24-hour blocks: a day is 23 hours when the clocks go forward.
+    final windowStart = _daysBefore(today, window);
     final start = firstData == null || firstData.isAfter(today)
         ? today
         : (firstData.isBefore(windowStart) ? dateOnly(windowStart) : firstData);
@@ -287,14 +321,14 @@ abstract final class LightModel {
     ends[today] = current;
 
     final days = [
-      for (var i = stripDays - 1; i >= 0; i--) ends[dateOnly(today.subtract(Duration(days: i)))],
+      for (var i = stripDays - 1; i >= 0; i--) ends[_daysBefore(today, i)],
     ];
     var welcome = !deeds.any && daysBetween(start, today) >= quietDays;
     for (var i = 1; welcome && i <= quietDays; i++) {
-      welcome = quiet[dateOnly(today.subtract(Duration(days: i)))] ?? false;
+      welcome = quiet[_daysBefore(today, i)] ?? false;
     }
     var run = 0;
-    for (var day = today; (ends[day] ?? 0) >= 0.9; day = previousDay(day)) {
+    for (var day = today; (ends[day] ?? 0) >= luminous; day = previousDay(day)) {
       run++;
     }
     return LightReading(
@@ -310,3 +344,6 @@ abstract final class LightModel {
     );
   }
 }
+
+/// The date [n] calendar days before [day].
+DateTime _daysBefore(DateTime day, int n) => DateTime(day.year, day.month, day.day - n);

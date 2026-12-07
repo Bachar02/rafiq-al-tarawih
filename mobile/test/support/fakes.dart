@@ -24,6 +24,7 @@ import 'package:rafiq/data/notify_inbox.dart';
 import 'package:rafiq/data/notify_log.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/quran.dart';
+import 'package:rafiq/data/quran_targets.dart';
 import 'package:rafiq/data/reading_store.dart';
 import 'package:rafiq/data/reading_times.dart';
 import 'package:rafiq/data/salah_log.dart';
@@ -495,6 +496,10 @@ class FailingStore implements ReadingStore {
   SalahLog salahLog() => _inner.salahLog();
   @override
   Future<bool> saveSalahLog(SalahLog log) async => !failing && await _inner.saveSalahLog(log);
+  @override
+  QuranTargets? quranTargets() => _inner.quranTargets();
+  @override
+  Future<bool> saveQuranTargets(QuranTargets t) async => !failing && await _inner.saveQuranTargets(t);
 }
 
 Quran? _quran;

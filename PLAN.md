@@ -1881,7 +1881,7 @@ The lead (the main conversation) owns the contract, integration, every build and
    - Salah: prayers noted of 5. Counted only from the first day the user notes a prayer: not noting is never read as not praying; until then the other two share the weight.
    - Quran: pages that day against the day's target (the khatm's, else the daily goal, else 2), capped at 1; a Taraweeh night counts as a full day.
    - Dhikr: morning 0.4 and evening 0.4 (each by the share of its collection said), any other dhikr 0.2.
-3. **The light:** at the end of a day it moves toward that day's score, up by half the gap, down by a fifth; never below 0.15. **During the day every deed adds its share** of what a full day adds (`from + ½ × score × (1 − from)`), so the first prayer noted already shows and a full day ends where the day's step puts it; it only brightens (a quieter day shows the next morning). *Found while building:* moving toward the score during the day too left most single checks invisible (one prayer is 11% of a day, below the light). Excused days and the user's notification pauses hold it steady. Computed from the records over the last 90 days, never stored, so a restore is right at once and nothing drifts.
+3. **The light:** at the end of a day it moves toward that day's score, up by half the gap, down by a fifth; never below 0.15. *(From 1.0.1+12: up by a quarter, down by 15%, §52.2.)* **During the day every deed adds its share** of what a full day adds (`from + ½ × score × (1 − from)`), so the first prayer noted already shows and a full day ends where the day's step puts it; it only brightens (a quieter day shows the next morning). *Found while building:* moving toward the score during the day too left most single checks invisible (one prayer is 11% of a day, below the light). Excused days and the user's notification pauses hold it steady. Computed from the records over the last 90 days, never stored, so a restore is right at once and nothing drifts.
 4. **The prayer day runs from Fajr to Fajr** (Isha after midnight is yesterday's). Only a prayer whose time has begun can be noted; without a place, all five. Yesterday can be corrected. A second tap undoes.
 5. **Excused** (today, or until ended): no reason asked, only the dates stored; it holds the light. Sensitive data: on the phone and in the user's own backup only (Data safety).
 6. **Silent:** no notification, nothing in Taraweeh mode, nothing in the widget (a later phase, owner's approval).
@@ -2087,9 +2087,85 @@ Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance sn
 ## 49. Release prep: the signing key, version 1.0.0 (7 December 2026)
 
 - One release key for every build: `C:\Users\bacha\rafiq-signing\rafiq-release.jks` (alias `rafiq`, RSA 4096, valid to 2056, certificate SHA-256 `1A:C4:97:F1:83:22:73:C7:D0:ED:EC:A5:17:7F:59:3D:69:F7:C2:2B:63:E1:CF:B8:A7:C7:4E:EE:D4:84:C1:14`). The build reads it through `mobile/android/key.properties` (git-ignored; it holds the password). Without that file a release build falls back to the debug key and warns. Backed up outside this PC by the owner: losing the key or its password means no more updates to the sideload APK.
-- Google Play: the same key is given to Play as the app signing key on the first upload ("Use a key from another repository", the Console's PEPK export), so Play installs and the APK are signed alike.
+- Google Play: **Play App Signing is Google-managed.** Google holds the app signing key and signs what Play installs; our key is the **upload key**, which Play checks on every bundle we upload. *(Corrected 7 December 2026: the plan here was to give Play our own key as the app signing key; that is not how it was set up.)*
+  - A Play install and the sideload APK are signed by different keys, so neither installs over the other. Moving between them takes a backup in the app, an uninstall, the install and a restore.
+  - A lost upload key can be replaced through Play's support, so Play updates do not depend on our key's backup. The sideload APK still does: losing our key or its password means no more updates to it.
 - Version 1.0.0+10. The arm64 APK from `--split-per-abi` gets versionCode 2010; a phone with it must uninstall it before installing from Play (Play's 10 is lower).
 - Builds go in `C:\Users\bacha\rafiq-releases\<version>\`, with their debug symbols, which are needed to read crash stacks from Play:
   - `flutter build appbundle --release --flavor play --split-debug-info=<release folder>\symbols-play`
   - `flutter build apk --release --flavor sideload --split-per-abi --target-platform android-arm64 --split-debug-info=<release folder>\symbols-sideload` (give a Windows path: Git Bash's `/c/...` after `=` loses the symbols)
 - The first properly signed build can't install over a debug-signed one: export a backup in the app, uninstall, install, restore.
+
+## 50. Release prep: About, and the developer settings out of sight (7 December 2026)
+
+- Settings → Developer is never in the Play build (`developerBuildProvider`), and in the sideload build only after seven taps on the version under About (`developer_shown`; a "Hide developer settings" row puts it away). While hidden, the stored developer settings are off (`developerToolsProvider`, `diagnosticsShownProvider`, `wordHighlightProvider`): a backup made with them on cannot turn them on in the Play build.
+- About: a lead for the whole app; the version (from Android, `app.rafiq.rafiq/about`); Send feedback (the email app, to the address of the privacy policy, subject "Rafiq <version> (Android <n>)"; no email app: the address copied); Privacy policy; Sources and credits (`credits_screen.dart`, the old paragraph, one heading per source); Licences (Flutter's page, plus the OFL texts of the fonts, Tanzil's and GeoNames' notices and Apache 2.0 for the speech model, `lib/app/licences.dart`).
+- The privacy policy says what an email to the developer is used for (the app, docs/privacy and the rafiq-privacy repo).
+
+## 51. Release prep: the review of the branch, the testers' build (7 December 2026)
+
+- A review of everything since master found, and this round fixed:
+  - Excused again inside an open span ("until I end it", then "Today") deleted the earlier excused days; the span now ends the day before (`SalahLog.excusing`).
+  - The light's 30-day strip, its window and "Welcome back" counted days in 24-hour blocks: wrong dates after the clocks go forward. Calendar days now.
+  - The widget's update on Android: an exception on its thread could crash the app and leave Dart's queue waiting; it is caught and answered.
+  - A widget or notification tap could open its screen again when Android brought the app back (configuration change, process ended); a restored activity no longer takes the launch tap.
+- Left as they are: a tap from the widget or a notification keeps an open sheet (as the reading reminder always did).
+- Open, the owner to decide: the light scores every past day's Quran against today's target (the khatm's or the daily goal), so raising the goal dims past days. A fix keeps each day's target. *Fixed in 1.0.1+12, §52.1.*
+- `docs/release/checklist.md`: the phone check before Closed testing.
+- Version 1.0.0+11. The testers' builds: the Play bundle (Internal testing first, then Closed testing) and, for people given the app by hand, the sideload APKs for arm64 and 32-bit arm phones.
+
+## 52. The heart in update 1.0.1+12: each day's own target, harder to rise, luminous the most (7 December 2026)
+
+Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These changes ship to the testers as update 1.0.1+12.
+
+### 52.1 Each day keeps the Quran target it had (the bug left open in §51)
+
+- **Was:** every past day's Quran was scored against today's target (`lightInputsProvider` → `quranTarget`), so raising the goal or starting a khatm dimmed the days before.
+- **Now:** a new record, `quran_targets.v1` in the reading store (`lib/data/quran_targets.dart`): each date's target, kept 400 days like the reading log, and `before`. A backup carries it like every stored value.
+  - Today's target stays live: the khatm's for today, else the daily goal, else 2. Once today has pages, it is written, and written again whenever it changes, so a day ends with the target it had at its end; once past, it never moves. `quranTargetsProvider` does this, kept alive by the home shell, so it runs whether the heart is shown or not.
+  - The first start of 1.0.1 (or a restored backup made before it) fills in past days with pages from the best the app knows. Within the active khatm, the khatm's target that morning (`KhatmPlan.targetOn`, rebuilt from the dates its pages were read). Before it, or without one, the daily goal at that moment. `before` is that goal, for any day still without a target. A past day never falls back to today's target.
+  - Limits: a khatm already finished before 1.0.1 left no plan to rebuild from, so its days take the goal. A khatm whose end date was changed rebuilds with the new end.
+- Tests: `test/features/heart_targets_test.dart` (goal raised, khatm started, the first start, a backup with and without the record, the record's JSON and set-aside), `light_test` (the day's own target, today's live target, the invariants now with random per-day targets). With the old rule put back, three tests fail.
+- Golden `ar_more_today` re-rendered: its fixture reads before a khatm begun on 1 November, and those days now count against the goal, not the khatm's 21 pages a day, so the heart on More is clearer.
+
+### 52.2 Harder to rise, gentler to fall (the owner's decision; nothing says it to the user)
+
+- `LightModel.up` 0.5 → **0.25**, `LightModel.down` 0.2 → **0.15**. The thresholds, the floor (0.15) and the score's weights are unchanged. `LightModel.today` still uses `up`, so a full day during the day ends where the night's step puts it.
+- What it gives, from the floor, with full days (five prayers, the day's pages, morning, evening and other dhikr):
+
+  | Day | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+  |---|---|---|---|---|---|---|---|---|
+  | Level | 0.363 | 0.522 | 0.641 | 0.731 | 0.798 | 0.849 | 0.887 | 0.915 |
+  | State | clearing | **clear** | clear | **shining** | shining | shining | shining | **luminous** |
+
+  Prayers and Quran alone score 0.85, so they never reach luminous. From luminous, one empty day falls to shining (×0.85: 0.765 at least). Three full days at most bring it back: exactly three from day 8's level, two from a level held long near 1.
+- Other dhikr still counts as it did: 20% of the dhikr share, part of a full day (the owner, item 4).
+- Tests (`light_test`, "the pace"): the eight days' states, prayers and Quran over 89 days, the empty day and the way back (from every luminous level in steps of 0.005), the in-day glow against the step. The old pace's numbers in the earlier tests are rewritten for the new one; the invariants are unchanged and pass.
+
+### 52.3 Luminous is the heart's fullest look
+
+- `HeartLayers.at` maps the floor to 0.9 (was the floor to 1.0) onto the spec's layers. So the spec's fullest values (the L = 1.00 row of heart-spec.md §1.3) are reached at 0.9 and held above it. Below 0.9 the heart is a little clearer than before at the same level: the same ramp, over a shorter span.
+- The motion already reached full strength at 0.9 (`HeartMotion.strengthAt`), and the calendar's dot is at full strength for any luminous day (`LightCalendar.alphaOf`). The home-screen widget does not show the light (§46.1, rule 6), so it has nothing to match.
+- A note taken while luminous still swells the halo once (the 600 ms brighten), as an acknowledgement; the look it settles to is the same.
+- No new words: nothing explains the rules or "a full day".
+- `test/features/heart_look_test.dart`: the layers, the motion and the dot are the same at 0.9, 0.93, 0.97, 0.999 and 1; the layers at 0.9 are the spec's fullest; below it the heart still grows.
+- Goldens re-rendered: `heart`, `heart_dark`, `ar_heart`, `heart_calendar`, `ar_heart_calendar`, `heart_intro` (its sample heart at a fixed 0.62 is a little clearer), `more_heart`, `more_today`, `ar_more_today`. Before and after, side by side: `C:\Users\bacha\rafiq-releases\1.0.1+12\goldens-before-after\`.
+
+### 52.4 Play App Signing, version 1.0.1+12, the builds
+
+- §49 corrected: Play App Signing is Google-managed; our key is the upload key.
+- Version **1.0.1+12**. In `C:\Users\bacha\rafiq-releases\1.0.1+12\`, built with the commands of §49 (Windows paths for `--split-debug-info`), the speech model current (`install_model.py --check`):
+
+  | File | Bytes | SHA-256 (start) | Version code |
+  |---|---|---|---|
+  | `rafiq-1.0.1-play.aab` | 160,055,620 | `e1459b2f85c554a5` | 12 |
+  | `rafiq-1.0.1-arm64.apk` | 94,568,283 | `5935a6d2e51f3343` | 2012 |
+  | `rafiq-1.0.1-arm32.apk` | 83,905,353 | `ad02bec7923655ef` | 1012 |
+
+  Debug symbols are in `symbols-play` and `symbols-sideload`. The before/after goldens are in `goldens-before-after`.
+- Signatures:
+  - `apksigner verify --print-certs`: both APKs verify (v2), one signer, certificate SHA-256 `1ac497f1…d484c114`, our key.
+  - The bundle: `jarsigner -verify` passes, signed with the same certificate, our upload key.
+- **Checks:** `dart format` clean, `flutter analyze` clean, all tests pass (1261, +11), goldens 79/79 in Docker.
+- **For the testers:** the bundle goes to the Closed testing track as an update. Testers who installed the sideload APK update it with the new APK (signed with the same key). They cannot move to Play without a backup, an uninstall and a restore (§49).
+- **Not yet:** the phone pass of the new pace over several days (it is slow by design: a tester sees clear on the 2nd full day at the earliest). The first start on a phone that has a khatm and older reading: check that the earlier days in the calendar do not change at the update.

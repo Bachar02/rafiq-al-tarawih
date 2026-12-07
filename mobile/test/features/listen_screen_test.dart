@@ -343,6 +343,7 @@ void main() {
   });
 
   testWidgets('settings: the server is a developer option, off by default', (tester) async {
+    h = await Harness.create(prefs: {...introSeen, 'developer_shown': true});
     await launch(tester);
     await tester.tap(find.byTooltip('Settings'));
     await settle(tester);
@@ -416,7 +417,7 @@ void main() {
   });
 
   testWidgets('settings: test connection reports the server and model', (tester) async {
-    h = await Harness.create(prefs: {...introSeen, 'recognition_server': true});
+    h = await Harness.create(prefs: {...introSeen, 'recognition_server': true, 'developer_shown': true});
     await launch(tester);
     await tester.tap(find.byTooltip('Settings'));
     await settle(tester);
@@ -434,7 +435,7 @@ void main() {
   });
 
   testWidgets('settings: an invalid address is rejected and not saved', (tester) async {
-    h = await Harness.create(prefs: {...introSeen, 'recognition_server': true});
+    h = await Harness.create(prefs: {...introSeen, 'recognition_server': true, 'developer_shown': true});
     await launch(tester);
     await tester.tap(find.byTooltip('Settings'));
     await settle(tester);
