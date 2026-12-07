@@ -19,6 +19,7 @@ import '../heart/heart_controller.dart' show heartBuilt;
 import '../notifications/notifications_screen.dart';
 import '../notifications/notify_log_screen.dart';
 import '../study/study_source_sheet.dart';
+import 'privacy_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -163,6 +164,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final c = context.colors;
     final l = context.l10n;
     final settings = ref.watch(settingsProvider);
+    final developer = ref.watch(developerToolsProvider);
     final update = ref.read(settingsProvider.notifier).update;
     final caption = RubricText.caption.copyWith(color: c.inkSecondary);
     final ui = Localizations.localeOf(context).languageCode;
@@ -277,70 +279,71 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ],
           ),
-          RubricGroup(
-            label: l.groupDeveloper,
-            children: [
-              RubricRow(
-                label: l.showDiagnostics,
-                detail: l.showDiagnosticsDetail,
-                onTap: () => update((s) => s.copyWith(showDiagnostics: !s.showDiagnostics)),
-                trailing: Switch(
-                  value: settings.showDiagnostics,
-                  onChanged: (v) => update((s) => s.copyWith(showDiagnostics: v)),
-                ),
-              ),
-              RubricRow(
-                label: l.useServer,
-                detail: l.useServerDetail,
-                onTap: () => update((s) => s.copyWith(useServer: !s.useServer)),
-                trailing: Switch(
-                  value: settings.useServer,
-                  onChanged: (v) => update((s) => s.copyWith(useServer: v)),
-                ),
-              ),
-              RubricRow(
-                label: l.asrBench,
-                detail: l.asrBenchDetail,
-                trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AsrBenchScreen())),
-              ),
-              RubricRow(
-                label: l.notifyLog,
-                detail: l.notifyLogRowDetail,
-                trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotifyLogScreen())),
-              ),
-              // Experimental, off by default (PLAN.md §33): last, so the rows
-              // above keep their place.
-              RubricRow(
-                label: l.wordHighlight,
-                detail: l.wordHighlightDetail,
-                onTap: () => update((s) => s.copyWith(wordHighlight: !s.wordHighlight)),
-                trailing: Switch(
-                  value: settings.wordHighlight,
-                  onChanged: (v) => update((s) => s.copyWith(wordHighlight: v)),
-                ),
-              ),
-              if (settings.wordHighlight)
+          if (developer)
+            RubricGroup(
+              label: l.groupDeveloper,
+              children: [
                 RubricRow(
-                  label: l.wordStale,
-                  detail: l.wordStaleSeconds(_seconds(settings.wordStaleSeconds)),
-                  trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
-                  onTap: () async {
-                    final chosen = await showChoiceSheet<double>(
-                      context,
-                      title: l.wordStale,
-                      options: AppSettings.wordStaleChoices,
-                      current: settings.wordStaleSeconds,
-                      label: (s) => l.wordStaleSeconds(_seconds(s)),
-                    );
-                    if (chosen != null) await update((s) => s.copyWith(wordStaleSeconds: chosen));
-                  },
+                  label: l.showDiagnostics,
+                  detail: l.showDiagnosticsDetail,
+                  onTap: () => update((s) => s.copyWith(showDiagnostics: !s.showDiagnostics)),
+                  trailing: Switch(
+                    value: settings.showDiagnostics,
+                    onChanged: (v) => update((s) => s.copyWith(showDiagnostics: v)),
+                  ),
                 ),
-            ],
-          ),
+                RubricRow(
+                  label: l.useServer,
+                  detail: l.useServerDetail,
+                  onTap: () => update((s) => s.copyWith(useServer: !s.useServer)),
+                  trailing: Switch(
+                    value: settings.useServer,
+                    onChanged: (v) => update((s) => s.copyWith(useServer: v)),
+                  ),
+                ),
+                RubricRow(
+                  label: l.asrBench,
+                  detail: l.asrBenchDetail,
+                  trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AsrBenchScreen())),
+                ),
+                RubricRow(
+                  label: l.notifyLog,
+                  detail: l.notifyLogRowDetail,
+                  trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotifyLogScreen())),
+                ),
+                // Experimental, off by default (PLAN.md §33): last, so the rows
+                // above keep their place.
+                RubricRow(
+                  label: l.wordHighlight,
+                  detail: l.wordHighlightDetail,
+                  onTap: () => update((s) => s.copyWith(wordHighlight: !s.wordHighlight)),
+                  trailing: Switch(
+                    value: settings.wordHighlight,
+                    onChanged: (v) => update((s) => s.copyWith(wordHighlight: v)),
+                  ),
+                ),
+                if (settings.wordHighlight)
+                  RubricRow(
+                    label: l.wordStale,
+                    detail: l.wordStaleSeconds(_seconds(settings.wordStaleSeconds)),
+                    trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
+                    onTap: () async {
+                      final chosen = await showChoiceSheet<double>(
+                        context,
+                        title: l.wordStale,
+                        options: AppSettings.wordStaleChoices,
+                        current: settings.wordStaleSeconds,
+                        label: (s) => l.wordStaleSeconds(_seconds(s)),
+                      );
+                      if (chosen != null) await update((s) => s.copyWith(wordStaleSeconds: chosen));
+                    },
+                  ),
+              ],
+            ),
           // Development only: Taraweeh mode recognises on a computer.
-          if (settings.useServer)
+          if (developer && settings.useServer)
             RubricGroup(
               label: l.groupServer,
               children: [
@@ -391,6 +394,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           RubricGroup(
             label: l.groupAbout,
             children: [
+              RubricRow(
+                label: l.privacyPolicy,
+                detail: l.privacyRowDetail,
+                trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyScreen())),
+              ),
               Padding(
                 padding: const EdgeInsets.all(RubricSpace.s4),
                 child: Text('${l.aboutLead}\n\n$_attributions${textAttributions(texts)}', style: caption),

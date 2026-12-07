@@ -275,10 +275,16 @@ final modelPackStateProvider = StreamProvider.autoDispose<PackState>((ref) async
 /// The speech model for this build: from the asset pack (play) or the bundle.
 Future<ModelPaths> prepareModel(ModelPack? pack) => pack == null ? ModelStore.prepare() : ModelStore.fromPack(pack);
 
+/// Settings → Developer: not in the Google Play build, which recognises on
+/// the phone only, whatever a restored backup says (the privacy policy).
+final developerToolsProvider = Provider<bool>((ref) => appFlavor != 'play');
+
 /// Recognition on the phone (the default), or on the development server
 /// when Settings → Developer says so.
 final engineFactoryProvider = Provider<RecognitionEngineFactory>((ref) {
-  if (ref.watch(settingsProvider.select((s) => s.useServer))) return (address) => ServerRecognitionEngine(address);
+  if (ref.watch(developerToolsProvider) && ref.watch(settingsProvider.select((s) => s.useServer))) {
+    return (address) => ServerRecognitionEngine(address);
+  }
   final quran = ref.watch(quranProvider);
   final words = ref.watch(settingsProvider.select((s) => s.wordHighlight));
   final pack = ref.watch(modelPackProvider);

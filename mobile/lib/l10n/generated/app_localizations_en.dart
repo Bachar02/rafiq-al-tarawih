@@ -642,6 +642,74 @@ class AppLocalizationsEn extends AppLocalizations {
       'Rafiq is a Quran reader that can follow the imam during Taraweeh and show the surah and ayah being recited.';
 
   @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyRowDetail => 'What Rafiq keeps and what it never sends';
+
+  @override
+  String get privacyEffective => 'Effective 7 December 2026. Published by BACHAR BOUGUERRA ZINA.';
+
+  @override
+  String get privacyShort =>
+      'Rafiq has no account, no ads, no analytics and no trackers. The developer does not collect, receive, sell or share your data. What the app needs, it processes and keeps on your phone.';
+
+  @override
+  String get privacyMicTitle => 'Microphone';
+
+  @override
+  String get privacyMic =>
+      'In Taraweeh mode, Rafiq listens to the recitation to find the surah and ayah. The audio is processed on your phone while you listen. It is not saved and not sent anywhere. The microphone is used only if you allow it, and only for this.';
+
+  @override
+  String get privacyLocationTitle => 'Location';
+
+  @override
+  String get privacyLocation =>
+      'For prayer times, Rafiq can read your phone’s approximate location, only if you allow it. It is used on the phone to find your town and compute the times, and is kept on the phone. Rafiq does not ask for your precise location and does not follow your location in the background. You can choose your town by hand instead.';
+
+  @override
+  String get privacyStoredTitle => 'What is kept on your phone';
+
+  @override
+  String get privacyStored =>
+      'Your settings, reading progress, bookmarks, notes, remembrance and prayer records (including days you mark as excused), your chosen town and your reminders. Uninstalling the app, or clearing its data in Android’s settings, deletes them from the phone.';
+
+  @override
+  String get privacyBackupTitle => 'Backups and sharing you start';
+
+  @override
+  String get privacyBackup =>
+      'You can export a backup file, or share an ayah or an image, to a destination you choose; that service’s own policy applies there. If Android’s backup is on, Android may also include the app’s data in your Google account backup. You manage this in your phone’s settings, and the developer has no access to it.';
+
+  @override
+  String get privacyPermissionsTitle => 'Notifications and other permissions';
+
+  @override
+  String get privacyPermissions =>
+      'Notifications, alarms, “appear on top” and start-at-boot are used only to deliver the reminders and the adhan you turn on. They collect nothing.';
+
+  @override
+  String get privacyPlayTitle => 'Google Play';
+
+  @override
+  String get privacyPlay =>
+      'If you install Rafiq from Google Play, Google Play delivers the app and its speech model, under Google’s privacy policy.';
+
+  @override
+  String get privacyChildrenTitle => 'Children';
+
+  @override
+  String get privacyChildren =>
+      'Rafiq is intended for people aged 13 and over. It collects no personal data from anyone.';
+
+  @override
+  String get privacyContactTitle => 'Contact';
+
+  @override
+  String get privacyOnline => 'This policy online, where any change is published:';
+
+  @override
   String get textSizeSize => 'Size';
 
   @override
