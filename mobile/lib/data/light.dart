@@ -267,7 +267,8 @@ abstract final class LightModel {
     final date = dateOnly(now);
     final today = day == null ? date : dateOnly(day);
     final firstData = inputs.firstData;
-    final windowStart = today.subtract(const Duration(days: window));
+    // Calendar days, not 24-hour blocks: a day is 23 hours when the clocks go forward.
+    final windowStart = _daysBefore(today, window);
     final start = firstData == null || firstData.isAfter(today)
         ? today
         : (firstData.isBefore(windowStart) ? dateOnly(windowStart) : firstData);
@@ -287,11 +288,11 @@ abstract final class LightModel {
     ends[today] = current;
 
     final days = [
-      for (var i = stripDays - 1; i >= 0; i--) ends[dateOnly(today.subtract(Duration(days: i)))],
+      for (var i = stripDays - 1; i >= 0; i--) ends[_daysBefore(today, i)],
     ];
     var welcome = !deeds.any && daysBetween(start, today) >= quietDays;
     for (var i = 1; welcome && i <= quietDays; i++) {
-      welcome = quiet[dateOnly(today.subtract(Duration(days: i)))] ?? false;
+      welcome = quiet[_daysBefore(today, i)] ?? false;
     }
     var run = 0;
     for (var day = today; (ends[day] ?? 0) >= 0.9; day = previousDay(day)) {
@@ -310,3 +311,6 @@ abstract final class LightModel {
     );
   }
 }
+
+/// The date [n] calendar days before [day].
+DateTime _daysBefore(DateTime day, int n) => DateTime(day.year, day.month, day.day - n);

@@ -293,6 +293,17 @@ void main() {
       expect(SalahLog.empty.excusing(d(4)).resuming(d(4)).excused, isEmpty);
     });
 
+    test('excused again inside a span: its earlier days stay excused', () {
+      // Until ended from the 1st; on the 5th, "today" chosen.
+      final log = SalahLog.empty.excusing(d(1)).excusing(d(5), until: d(5));
+      for (final day in [1, 4, 5]) {
+        expect(log.excusedOn(d(day)), isTrue, reason: 'day $day');
+      }
+      expect(log.excusedOn(d(6)), isFalse);
+      // Chosen again the day the span began: it is replaced.
+      expect(SalahLog.empty.excusing(d(5)).excusing(d(5), until: d(5)).excused, [ExcusedSpan(d(5), d(5))]);
+    });
+
     test('JSON round trip; bad entries reported', () {
       final log = SalahLog.empty
           .noting(d(1), Prayer.fajr, true, today: d(2))

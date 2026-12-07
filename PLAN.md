@@ -2099,3 +2099,15 @@ Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance sn
 - Settings → Developer is never in the Play build (`developerBuildProvider`), and in the sideload build only after seven taps on the version under About (`developer_shown`; a "Hide developer settings" row puts it away). While hidden, the stored developer settings are off (`developerToolsProvider`, `diagnosticsShownProvider`, `wordHighlightProvider`): a backup made with them on cannot turn them on in the Play build.
 - About: a lead for the whole app; the version (from Android, `app.rafiq.rafiq/about`); Send feedback (the email app, to the address of the privacy policy, subject "Rafiq <version> (Android <n>)"; no email app: the address copied); Privacy policy; Sources and credits (`credits_screen.dart`, the old paragraph, one heading per source); Licences (Flutter's page, plus the OFL texts of the fonts, Tanzil's and GeoNames' notices and Apache 2.0 for the speech model, `lib/app/licences.dart`).
 - The privacy policy says what an email to the developer is used for (the app, docs/privacy and the rafiq-privacy repo).
+
+## 51. Release prep: the review of the branch, the testers' build (7 December 2026)
+
+- A review of everything since master found, and this round fixed:
+  - Excused again inside an open span ("until I end it", then "Today") deleted the earlier excused days; the span now ends the day before (`SalahLog.excusing`).
+  - The light's 30-day strip, its window and "Welcome back" counted days in 24-hour blocks: wrong dates after the clocks go forward. Calendar days now.
+  - The widget's update on Android: an exception on its thread could crash the app and leave Dart's queue waiting; it is caught and answered.
+  - A widget or notification tap could open its screen again when Android brought the app back (configuration change, process ended); a restored activity no longer takes the launch tap.
+- Left as they are: a tap from the widget or a notification keeps an open sheet (as the reading reminder always did).
+- Open, the owner to decide: the light scores every past day's Quran against today's target (the khatm's or the daily goal), so raising the goal dims past days. A fix keeps each day's target.
+- `docs/release/checklist.md`: the phone check before Closed testing.
+- Version 1.0.0+11. The testers' builds: the Play bundle (Internal testing first, then Closed testing) and, for people given the app by hand, the sideload APKs for arm64 and 32-bit arm phones.
