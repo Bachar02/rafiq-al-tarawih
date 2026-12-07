@@ -2083,3 +2083,13 @@ Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance sn
 - Public page: `docs/privacy/index.html`, published from the repo `Bachar02/rafiq-privacy` (GitHub Pages). The same words are in the app (Settings → About → Privacy policy, `privacy_screen.dart`): change both together.
 - The `play` build hides Settings → Developer (and with it the word highlight experiment), always recognises on the phone, and forbids unencrypted traffic. The `sideload` build keeps all of it.
 - Console answers: no sign-in, no ads, 13 and over, no data collected or shared, not a government, financial or health app.
+
+## 49. Release prep: the signing key, version 1.0.0 (7 December 2026)
+
+- One release key for every build: `C:\Users\bacha\rafiq-signing\rafiq-release.jks` (alias `rafiq`, RSA 4096, valid to 2056, certificate SHA-256 `1A:C4:97:F1:83:22:73:C7:D0:ED:EC:A5:17:7F:59:3D:69:F7:C2:2B:63:E1:CF:B8:A7:C7:4E:EE:D4:84:C1:14`). The build reads it through `mobile/android/key.properties` (git-ignored; it holds the password). Without that file a release build falls back to the debug key and warns. Backed up outside this PC by the owner: losing the key or its password means no more updates to the sideload APK.
+- Google Play: the same key is given to Play as the app signing key on the first upload ("Use a key from another repository", the Console's PEPK export), so Play installs and the APK are signed alike.
+- Version 1.0.0+10. The arm64 APK from `--split-per-abi` gets versionCode 2010; a phone with it must uninstall it before installing from Play (Play's 10 is lower).
+- Builds go in `C:\Users\bacha\rafiq-releases\<version>\`, with their debug symbols, which are needed to read crash stacks from Play:
+  - `flutter build appbundle --release --flavor play --split-debug-info=<release folder>\symbols-play`
+  - `flutter build apk --release --flavor sideload --split-per-abi --target-platform android-arm64 --split-debug-info=<release folder>\symbols-sideload` (give a Windows path: Git Bash's `/c/...` after `=` loses the symbols)
+- The first properly signed build can't install over a debug-signed one: export a backup in the app, uninstall, install, restore.
