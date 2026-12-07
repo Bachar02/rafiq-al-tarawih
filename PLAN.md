@@ -2158,9 +2158,9 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 
   | File | Bytes | SHA-256 (start) | Version code |
   |---|---|---|---|
-  | `rafiq-1.0.1-play.aab` | 160,055,620 | `e1459b2f85c554a5` | 12 |
-  | `rafiq-1.0.1-arm64.apk` | 94,568,283 | `5935a6d2e51f3343` | 2012 |
-  | `rafiq-1.0.1-arm32.apk` | 83,905,353 | `ad02bec7923655ef` | 1012 |
+  | `rafiq-1.0.1-play.aab` | 159,624,965 | `99781203d1371ac8` | 12 |
+  | `rafiq-1.0.1-arm64.apk` | 94,437,211 | `5014024c610a54e5` | 2012 |
+  | `rafiq-1.0.1-arm32.apk` | 83,725,129 | `d96102556e611441` | 1012 |
 
   Debug symbols are in `symbols-play` and `symbols-sideload`. The before/after goldens are in `goldens-before-after`.
 - Signatures:
@@ -2174,3 +2174,4 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 
 - The owner's decision: Settings → About no longer has "Licences" (Flutter's licence page); Sources and credits is enough for the user. The row, its two strings (en/fr/ar) and `lib/app/licences.dart` are gone.
 - The licence texts still travel inside the app (the OFL texts of the fonts, Tanzil's and GeoNames' notices, Apache 2.0 for the speech model), as those licences ask; `about_test` checks they stay bundled. They are simply not shown.
+- The three builds of §52.4 were made again from 61b403b (same version, 1.0.1+12; the table there is the new one), signatures verified again (same certificate). Checks: format and analyze clean, 1261 tests, goldens 79/79 (no golden shows the About group).
