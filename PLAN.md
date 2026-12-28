@@ -2209,3 +2209,8 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 - **Kept** in `my_duas.v1` (`MyDuasStore`, versioned JSON; a record or an entry that cannot be read is copied aside before the next write, the rule of `reading_store.dart`). A backup carries it with every other preference.
 - 16 strings (en, fr, ar). Tests: `test/features/my_duas_test.dart` (writing, the list, reading, editing, delete and undo, the discard question, Arabic, the backup, an unreadable record); golden `duas_mine`.
 
+### 53.5 Version 1.0.2+13 (test build)
+
+- Version **1.0.2+13**. A test APK for the owner's phone (arm64, sideload, signed with our key, versionCode 2013): `C:\Users\bacha\rafiq-releases\1.0.2+13-test\`. Not the release: the Play bundle and both APKs are built when the update is ready, after the phone pass.
+- **Phone pass, still to do:** the prayer times in the notification bar (collapsed and expanded, light and dark, Arabic; the countdown; moving on at a prayer with and without "Alarms & reminders"; after a restart); the vibration when a dhikr is complete, with the phone's touch vibration off; My duas; the sheets with the three-button bar.
+
