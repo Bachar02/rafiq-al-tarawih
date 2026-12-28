@@ -128,6 +128,8 @@ void main() {
       }
       await settle(tester);
       expect(saved()['counts'], {'prayer/pr04': 33});
+      // Felt without looking: a tick for each, two pulses on the 33rd (PLAN.md §53.2).
+      expect(h.haptics.felt, [...List.filled(32, 'tick'), 'done']);
       // The next one (الحمد لله) has come up to where this one was.
       expect(tester.getRect(card('pr05')).top, lessThanOrEqualTo(top), reason: 'scrolled to the next dhikr');
       expect(counter('pr05', '33'), findsOneWidget);
@@ -165,6 +167,20 @@ void main() {
       await openAdhkar(tester);
       expect(find.text('2 of 22 today'), findsNothing);
       expect(find.text('After Fajr'), findsOneWidget);
+    });
+
+    testWidgets('left open overnight: back the next day, the counts start from zero', (tester) async {
+      await launch(tester, counts);
+      await openAdhkar(tester);
+      expect(find.text('2 of 22 today'), findsOneWidget);
+      h.now = DateTime(2026, 11, 5, 7);
+      final binding = tester.binding;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+      expect(find.text('2 of 22 today'), findsNothing, reason: "yesterday's counts are gone");
     });
 
     testWidgets('a whole collection said: done today, and a closing word', (tester) async {

@@ -2186,6 +2186,12 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 - **Fix** in one place, `showRubricSheet` (every sheet of the app): the content sits in a `SafeArea` for the bottom only; the sheet's surface still reaches the edge. Where the phone reports no bar (Android 14 and older), nothing moves; with gestures, a thin strip.
 - `test/components/sheet_insets_test.dart`: the app's choice sheet with a 48 px bar, its last option above it (fails on the old code); with no bar, as before.
 
+### 53.2 Adhkar: a count complete is felt; a new day shows from zero
+
+- **The owner's idea:** when a dhikr's count is complete (the 33rd, the 100th), the phone vibrates so the user knows without looking. There was already a firmer `HapticFeedback` on the last tap, but Android plays touch feedback through the phone's "touch vibration" setting, very soft or off on many Samsung phones. Now two short pulses of its own (50 ms, 70 ms apart; `Haptics.kt` through `app.rafiq.rafiq/haptics`, the `VIBRATE` permission declared), not muted by that setting; the phone's silent and vibration modes still apply. Each count keeps its light tick. `Haptics` in Dart (`hapticsProvider`), a fake in the tests.
+- **A tester's "reset the counters each day":** they were already kept per day, but a screen left open overnight drew yesterday's counts again until the next tap. `AdhkarDayController.rollOver()` when the app is shown again: past midnight, the counts show from zero.
+- Tests (`adhkar_test`): 32 ticks and one "done" for a dhikr of 33; left open overnight, back the next day, yesterday's counts gone (fails without the roll-over).
+
 ### 53.3 Prayer times in the notification bar (a tester's request)
 
 - **Asked by** a tester: each prayer's time in the notification bar, with a countdown, so as not to search for the times. Off by default: Prayer times → **Notification bar** → "Prayer times in the notification bar" (`PrayerSettings.barOn`, `'bar'` in the record; a record from before reads off). Turning it on asks for permission to notify, as the adhan does.

@@ -85,6 +85,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// On screen again, perhaps in another town: a place that came from the
   /// phone's location follows it (which schedules the adhans again).
   void _shown({bool force = false}) {
+    // A new day since the adhkar were last counted: they show from zero.
+    ref.read(adhkarDayProvider.notifier).rollOver();
     _syncReminders(force: force);
     // The widget, if one is placed, as the app now stands; after a restore
     // from the restored data, at once.

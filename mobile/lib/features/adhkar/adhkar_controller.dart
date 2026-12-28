@@ -20,6 +20,14 @@ class AdhkarDayController extends Notifier<AdhkarDay> {
   /// The counts as of now: past midnight, a new day from zero.
   AdhkarDay get today => state.day == _today ? state : AdhkarDay(_today);
 
+  /// Past midnight, the counts on screen start the new day from zero. The
+  /// screens read [today] when they draw, but a screen left open overnight
+  /// would draw again only at the next tap: the app calls this when it is
+  /// shown again (PLAN.md §53.2).
+  void rollOver() {
+    if (state.day != _today) state = AdhkarDay(_today);
+  }
+
   /// One more time said.
   Future<void> count(AdhkarCollection collection, Dhikr dhikr) => _set(today.counted(collection, dhikr));
 
