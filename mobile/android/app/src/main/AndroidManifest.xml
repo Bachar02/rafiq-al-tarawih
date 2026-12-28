@@ -75,6 +75,17 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- The prayer times in the notification bar (PrayerBar.kt, PLAN.md §53.3): moved on at
+             each prayer, and drawn again after a restart, an app update or a change of the clock. -->
+        <receiver android:exported="false" android:name=".PrayerBarReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- The home-screen widget (PLAN.md §45, glance/RafiqGlance.kt): exported for the
              launcher's APPWIDGET_UPDATE only. glance_enabled (res/values/bools.xml) is its
              kill switch: false takes it out of the widget picker. -->

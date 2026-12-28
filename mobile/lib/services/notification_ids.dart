@@ -69,6 +69,11 @@ const taskIdCount = 64;
 const laterIdBase = 3300;
 const laterIdCount = 8;
 
+/// The prayer times in the notification bar (PLAN.md §53.3), posted by the
+/// app's own Android code (android/.../PrayerBar.kt, `PrayerBar.ID`): one,
+/// drawn again at each prayer.
+const prayerBarId = 3400;
+
 /// The table.
 const notificationIdRanges = [
   IdRange('reading', readingIdBase, readingIdCount),
@@ -79,4 +84,5 @@ const notificationIdRanges = [
   IdRange('ayah', ayahNoteId, 1),
   IdRange('tasks', taskIdBase, taskIdCount),
   IdRange('later', laterIdBase, laterIdCount),
+  IdRange('prayer bar', prayerBarId, 1),
 ];
