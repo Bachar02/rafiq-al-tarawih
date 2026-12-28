@@ -1989,6 +1989,54 @@ class AppLocalizationsFr extends AppLocalizations {
   String get duasNone => 'Aucune doua dans cette version de Rafiq.';
 
   @override
+  String get myDuas => 'Mes invocations';
+
+  @override
+  String get duasByPurpose => 'Par besoin';
+
+  @override
+  String get myDuaAdd => 'Écrire une invocation';
+
+  @override
+  String get myDuaAddDetail => 'Avec vos propres mots, gardée sur ce téléphone';
+
+  @override
+  String get myDuaNew => 'Nouvelle invocation';
+
+  @override
+  String get myDuaEdit => 'Modifier l’invocation';
+
+  @override
+  String get myDuaTitleHint => 'Titre (facultatif)';
+
+  @override
+  String get myDuaTextHint => 'Écrivez votre invocation';
+
+  @override
+  String get myDuaSave => 'Enregistrer';
+
+  @override
+  String get myDuaEditAction => 'Modifier';
+
+  @override
+  String get myDuaDelete => 'Supprimer';
+
+  @override
+  String get myDuaDeleted => 'Invocation supprimée';
+
+  @override
+  String get myDuaDiscardTitle => 'Abandonner vos modifications ?';
+
+  @override
+  String get myDuaDiscard => 'Abandonner';
+
+  @override
+  String get myDuaKeepEditing => 'Continuer';
+
+  @override
+  String get myDuaNotSaved => 'Impossible d’enregistrer sur ce téléphone. Réessayez.';
+
+  @override
   String duaTimes(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -3273,6 +3273,102 @@ abstract class AppLocalizations {
   /// **'No duas in this version of Rafiq.'**
   String get duasNone;
 
+  /// Duas screen: the group of the user's own duas, written by them.
+  ///
+  /// In en, this message translates to:
+  /// **'My duas'**
+  String get myDuas;
+
+  /// Duas screen: the group of the bundled duas, by purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'By purpose'**
+  String get duasByPurpose;
+
+  /// Duas screen: the row that opens a new dua of the user's own.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a dua'**
+  String get myDuaAdd;
+
+  /// Under 'Write a dua'.
+  ///
+  /// In en, this message translates to:
+  /// **'In your own words, kept on this phone'**
+  String get myDuaAddDetail;
+
+  /// Title of the screen where the user writes a new dua.
+  ///
+  /// In en, this message translates to:
+  /// **'New dua'**
+  String get myDuaNew;
+
+  /// Title of the screen where the user edits one of their duas.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dua'**
+  String get myDuaEdit;
+
+  /// Hint of the optional title field of the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get myDuaTitleHint;
+
+  /// Hint of the text field of the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your dua'**
+  String get myDuaTextHint;
+
+  /// Saves the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get myDuaSave;
+
+  /// Tooltip: edit the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get myDuaEditAction;
+
+  /// Tooltip: delete the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get myDuaDelete;
+
+  /// Snackbar after the user deletes one of their duas (with Undo).
+  ///
+  /// In en, this message translates to:
+  /// **'Dua deleted'**
+  String get myDuaDeleted;
+
+  /// Asked when leaving the dua editor with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get myDuaDiscardTitle;
+
+  /// Leaves the dua editor without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get myDuaDiscard;
+
+  /// Stays in the dua editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get myDuaKeepEditing;
+
+  /// The phone refused to save the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save on this phone. Try again.'**
+  String get myDuaNotSaved;
+
   /// No description provided for @duaTimes.
   ///
   /// In en, this message translates to:

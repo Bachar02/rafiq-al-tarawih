@@ -2019,6 +2019,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get duasNone => 'لا أدعية في هذه النسخة من رفيق.';
 
   @override
+  String get myDuas => 'أدعيتي';
+
+  @override
+  String get duasByPurpose => 'حسب الحاجة';
+
+  @override
+  String get myDuaAdd => 'اكتب دعاءً';
+
+  @override
+  String get myDuaAddDetail => 'بكلماتك، ويُحفظ على هذا الهاتف';
+
+  @override
+  String get myDuaNew => 'دعاء جديد';
+
+  @override
+  String get myDuaEdit => 'تعديل الدعاء';
+
+  @override
+  String get myDuaTitleHint => 'العنوان (اختياري)';
+
+  @override
+  String get myDuaTextHint => 'اكتب دعاءك';
+
+  @override
+  String get myDuaSave => 'حفظ';
+
+  @override
+  String get myDuaEditAction => 'تعديل';
+
+  @override
+  String get myDuaDelete => 'حذف';
+
+  @override
+  String get myDuaDeleted => 'حُذف الدعاء';
+
+  @override
+  String get myDuaDiscardTitle => 'تجاهل التعديلات؟';
+
+  @override
+  String get myDuaDiscard => 'تجاهل';
+
+  @override
+  String get myDuaKeepEditing => 'متابعة الكتابة';
+
+  @override
+  String get myDuaNotSaved => 'تعذّر الحفظ على هذا الهاتف. حاول مرة أخرى.';
+
+  @override
   String duaTimes(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
