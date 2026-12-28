@@ -1629,6 +1629,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get adhanSet => 'Adhan activé';
 
   @override
+  String get prayerBarGroup => 'Barre de notifications';
+
+  @override
+  String get prayerBar => 'Horaires de prière dans la barre de notifications';
+
+  @override
+  String get prayerBarDetail => 'Les prières du jour et le temps restant avant la prochaine, toujours à portée de main';
+
+  @override
+  String get prayerBarChannel => 'Horaires de prière';
+
+  @override
+  String get prayerBarSet => 'Les horaires de prière sont dans la barre de notifications';
+
+  @override
   String adhanFor(String prayer) {
     return 'Adhan de $prayer';
   }

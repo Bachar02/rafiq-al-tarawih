@@ -2661,6 +2661,36 @@ abstract class AppLocalizations {
   /// **'Adhan on'**
   String get adhanSet;
 
+  /// Prayer times: the group of the prayer times in the notification bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification bar'**
+  String get prayerBarGroup;
+
+  /// Prayer times: the switch for a quiet notification that stays in the shade with the day's five prayers and a countdown to the next.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times in the notification bar'**
+  String get prayerBar;
+
+  /// Prayer times: under the notification bar switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s prayers and the time left until the next, always at hand'**
+  String get prayerBarDetail;
+
+  /// The notification channel's name in Android's settings for the notification-bar prayer times.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get prayerBarChannel;
+
+  /// Snackbar after the notification-bar prayer times are turned on.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times are in the notification bar'**
+  String get prayerBarSet;
+
   /// No description provided for @adhanFor.
   ///
   /// In en, this message translates to:

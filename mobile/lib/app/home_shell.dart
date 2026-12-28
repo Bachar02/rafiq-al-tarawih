@@ -13,6 +13,7 @@ import '../features/heart/heart_controller.dart' show quranTargetsProvider;
 import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/more/more_screen.dart';
 import '../features/navigate/navigate_screen.dart';
+import '../features/prayer/prayer_bar.dart' show prayerBarSyncProvider;
 import '../features/notifications/notify_journal.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/reader/reading_review_sheet.dart';
@@ -78,6 +79,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void _hidden() {
     _syncReminders();
     unawaited(ref.read(glanceSyncProvider).push());
+    unawaited(ref.read(prayerBarSyncProvider).push());
   }
 
   /// On screen again, perhaps in another town: a place that came from the
@@ -87,6 +89,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     // The widget, if one is placed, as the app now stands; after a restore
     // from the restored data, at once.
     unawaited(ref.read(glanceSyncProvider).push(force: force));
+    // The prayer times in the notification bar move their month on (PLAN.md §53.3).
+    unawaited(ref.read(prayerBarSyncProvider).push(force: force));
     ref.read(prayerSettingsProvider.notifier).followLocation();
     _welcomeBack();
     _askTaraweehKhatmSoon();
@@ -301,6 +305,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     ref.listen(readingSessionProvider.select((s) => s.ask), (_, __) => _review());
     // What the home-screen widget shows changed: a new snapshot once it settles.
     ref.listen(glanceInputsProvider, (_, __) => ref.read(glanceSyncProvider).soon());
+    // The prayer times in the notification bar: a setting, the place or the language changed.
+    ref.listen(prayerSettingsProvider, (_, __) => unawaited(ref.read(prayerBarSyncProvider).push()));
+    ref.listen(appLocaleProvider, (_, __) => unawaited(ref.read(prayerBarSyncProvider).push()));
     // Each day's Quran target is kept as the day goes, heart shown or not (PLAN.md §52).
     ref.listen(quranTargetsProvider, (_, __) {});
     final l = context.l10n;

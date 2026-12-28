@@ -91,6 +91,31 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     if (!saved) messenger.showSnackBar(SnackBar(content: Text(l.prayerNotSaved)));
   }
 
+  /// The prayer times in the notification bar (PLAN.md §53.3): on asks for
+  /// permission to notify first, as the adhan does.
+  Future<void> _setBar(bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    if (on) {
+      bool allowed;
+      try {
+        allowed = await ref.read(remindersProvider).requestPermission();
+      } catch (_) {
+        allowed = false;
+      }
+      if (!allowed) {
+        messenger.showSnackBar(SnackBar(content: Text(l.reminderBlocked)));
+        return;
+      }
+    }
+    final saved = await ref.read(prayerSettingsProvider.notifier).update((s) => s.withBar(on: on));
+    if (!saved) {
+      messenger.showSnackBar(SnackBar(content: Text(l.prayerNotSaved)));
+    } else if (on) {
+      messenger.showSnackBar(SnackBar(content: Text(l.prayerBarSet)));
+    }
+  }
+
   Future<void> _chooseAlert(Prayer prayer, AdhanAlert current) async {
     final l = context.l10n;
     final alert = await showChoiceSheet<AdhanAlert>(
@@ -304,6 +329,18 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             onAction: () => allowAdhanAlarms(ref),
           ),
         ],
+        RubricGroup(
+          label: l.prayerBarGroup,
+          children: [
+            RubricRow(
+              key: const ValueKey('prayer-bar'),
+              label: l.prayerBar,
+              detail: l.prayerBarDetail,
+              onTap: () => _setBar(!settings.barOn),
+              trailing: Switch(value: settings.barOn, onChanged: _setBar),
+            ),
+          ],
+        ),
         RubricGroup(
           label: l.groupCalculation,
           children: [

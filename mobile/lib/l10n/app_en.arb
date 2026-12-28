@@ -1198,6 +1198,16 @@
   "adhanOffDetail": "The call to prayer at each prayer time, even when Rafiq is closed",
   "adhanOnDetail": "Tap a prayer above to choose how it is called",
   "adhanSet": "Adhan on",
+  "prayerBarGroup": "Notification bar",
+  "@prayerBarGroup": {"description": "Prayer times: the group of the prayer times in the notification bar."},
+  "prayerBar": "Prayer times in the notification bar",
+  "@prayerBar": {"description": "Prayer times: the switch for a quiet notification that stays in the shade with the day's five prayers and a countdown to the next."},
+  "prayerBarDetail": "Today’s prayers and the time left until the next, always at hand",
+  "@prayerBarDetail": {"description": "Prayer times: under the notification bar switch."},
+  "prayerBarChannel": "Prayer times",
+  "@prayerBarChannel": {"description": "The notification channel's name in Android's settings for the notification-bar prayer times."},
+  "prayerBarSet": "Prayer times are in the notification bar",
+  "@prayerBarSet": {"description": "Snackbar after the notification-bar prayer times are turned on."},
   "adhanFor": "Adhan for {prayer}",
   "@adhanFor": {
     "placeholders": {

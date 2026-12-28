@@ -1621,6 +1621,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanSet => 'Adhan on';
 
   @override
+  String get prayerBarGroup => 'Notification bar';
+
+  @override
+  String get prayerBar => 'Prayer times in the notification bar';
+
+  @override
+  String get prayerBarDetail => 'Today’s prayers and the time left until the next, always at hand';
+
+  @override
+  String get prayerBarChannel => 'Prayer times';
+
+  @override
+  String get prayerBarSet => 'Prayer times are in the notification bar';
+
+  @override
   String adhanFor(String prayer) {
     return 'Adhan for $prayer';
   }

@@ -321,7 +321,7 @@ void main() {
     testWidgets('the takbir only, and a test of it', (tester) async {
       await launch(tester, settings: withTunis.withAdhan(on: true));
       await openPrayer(tester);
-      await reveal(tester, 'Test the adhan');
+      await reveal(tester, 'Recording');
       await tester.tap(find.text('Recording'));
       await settle(tester);
       await tester.tap(find.text('The opening takbir only'));
@@ -330,6 +330,7 @@ void main() {
       expect(h.reminders.adhan.first.tone!.sound, 'adhan_takbir');
       expect(h.reminders.adhan.first.tone!.channelName, 'Adhan: the takbir only');
 
+      await reveal(tester, 'Test the adhan');
       await tester.tap(find.text('Test the adhan'));
       await settle(tester);
       expect(h.reminders.shown, hasLength(1));

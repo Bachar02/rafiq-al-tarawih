@@ -428,10 +428,13 @@ void main() {
         await meetsGuidelines(tester);
         await tester.tapAt(const Offset(20, 20)); // close the sheet
         await settle(tester);
+        await tester.scrollUntilVisible(find.text('The adhan may come late'), 200,
+            scrollable: find.byType(Scrollable).first);
+        await settle(tester);
+        await meetsGuidelines(tester); // the notice, the recording
         await tester.scrollUntilVisible(find.text('Adjust the times'), 200, scrollable: find.byType(Scrollable).first);
         await settle(tester);
-        expect(find.text('The adhan may come late'), findsOneWidget);
-        await meetsGuidelines(tester); // the notice, the recording, the calculation
+        await meetsGuidelines(tester); // the notification bar, the calculation
         await tester.tap(find.text('Method'));
         await settle(tester);
         expect(find.text('Automatic: Tunisia'), findsOneWidget);

@@ -1662,6 +1662,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanSet => 'تم تفعيل الأذان';
 
   @override
+  String get prayerBarGroup => 'شريط الإشعارات';
+
+  @override
+  String get prayerBar => 'مواقيت الصلاة في شريط الإشعارات';
+
+  @override
+  String get prayerBarDetail => 'صلوات اليوم والوقت المتبقي حتى الصلاة التالية، في متناول يدك دائمًا';
+
+  @override
+  String get prayerBarChannel => 'مواقيت الصلاة';
+
+  @override
+  String get prayerBarSet => 'مواقيت الصلاة الآن في شريط الإشعارات';
+
+  @override
   String adhanFor(String prayer) {
     return 'أذان $prayer';
   }
