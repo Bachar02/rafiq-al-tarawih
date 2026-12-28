@@ -2175,3 +2175,13 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 - The owner's decision: Settings → About no longer has "Licences" (Flutter's licence page); Sources and credits is enough for the user. The row, its two strings (en/fr/ar) and `lib/app/licences.dart` are gone.
 - The licence texts still travel inside the app (the OFL texts of the fonts, Tanzil's and GeoNames' notices, Apache 2.0 for the speech model), as those licences ask; `about_test` checks they stay bundled. They are simply not shown.
 - The three builds of §52.4 were made again from 61b403b (same version, 1.0.1+12; the table there is the new one), signatures verified again (same certificate). Checks: format and analyze clean, 1261 tests, goldens 79/79 (no golden shows the About group).
+
+## 53. Update 1.0.2 (after the first production release)
+
+1.0.1+12 was sent to production review on 2026-12-28. Everything below goes into the next update.
+
+### 53.1 Sheets clear the navigation bar
+
+- **Found by** a tester (Galaxy S25 FE, three-button navigation; Play Console's "Edge-to-edge may not display for all users" warning says the same): the last row of every bottom sheet sat half under the navigation buttons. From Android 15 an app targeting SDK 35 draws under the bar; `showModalBottomSheet(useSafeArea: true)` keeps only the top, left and right clear.
+- **Fix** in one place, `showRubricSheet` (every sheet of the app): the content sits in a `SafeArea` for the bottom only; the sheet's surface still reaches the edge. Where the phone reports no bar (Android 14 and older), nothing moves; with gestures, a thin strip.
+- `test/components/sheet_insets_test.dart`: the app's choice sheet with a 48 px bar, its last option above it (fails on the old code); with no bar, as before.
