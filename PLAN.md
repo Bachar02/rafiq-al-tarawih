@@ -2200,3 +2200,12 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 - **When Dart sends** (`PrayerBarSync`): when the app is shown or hidden (the month moves on), when the prayer settings or the language change; never the same plan twice in a run; nothing while it has been off since the app started; after a restore, at once. Not touched by a pause of the reminders or Taraweeh mode: it informs, it never calls.
 - **Not done here:** the widget keeps no countdown (the owner's choice in §47.4); the notification's countdown is the tester's request.
 - Tests: `test/features/prayer_bar_test.dart` (the plan, the setting, the switch, permission refused, when it is sent), `PrayerBarPlanTest.kt` (the plan as Android reads it, the next prayer and its day). The Prayer times screen's scrolled golden shows the new group.
+
+### 53.4 My duas (the owner's idea)
+
+- **Duas → My duas**, above the duas by purpose (now labelled "By purpose"): the user's own duas, written in their own words, in any language, read whenever they want. Nothing of the app's religious text is added: only what the user typed.
+- **Write a dua** (the row with +, "In your own words, kept on this phone" while there are none): an optional title (80 characters) and the text (4,000), Save in the bar, disabled while the text is empty. Leaving with changes asks "Discard your changes?" (Keep editing / Discard). The newest first; a dua without a title is listed by its first line.
+- **Reading one:** the text large and selectable; in Arabic script, right to left in the adhkar's Arabic type (`hasArabic`). Edit and Delete in the bar; Delete has Undo.
+- **Kept** in `my_duas.v1` (`MyDuasStore`, versioned JSON; a record or an entry that cannot be read is copied aside before the next write, the rule of `reading_store.dart`). A backup carries it with every other preference.
+- 16 strings (en, fr, ar). Tests: `test/features/my_duas_test.dart` (writing, the list, reading, editing, delete and undo, the discard question, Arabic, the backup, an unreadable record); golden `duas_mine`.
+

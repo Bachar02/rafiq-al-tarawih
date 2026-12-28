@@ -17,6 +17,7 @@ import 'package:rafiq/core/prayer/prayer_times.dart';
 import 'package:rafiq/core/recognition/models.dart';
 import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/khatm.dart';
+import 'package:rafiq/data/my_duas.dart';
 import 'package:rafiq/data/note.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/adhkar.dart' show AdhkarStore;
@@ -743,6 +744,25 @@ void main() {
       await tester.tap(find.text(prayerTimes));
       await settle(tester);
     }
+
+    testWidgets('duas: my own duas above the purposes (PLAN.md §53.4), light', (tester) async {
+      await launch(
+        tester,
+        prefs: {
+          'theme_mode': 'light',
+          MyDuasStore.key: jsonEncode({
+            'v': 1,
+            'duas': [
+              {'id': 'a', 'title': 'For my parents', 'text': 'O Allah, have mercy on them.'},
+              {'id': 'b', 'title': '', 'text': 'For my exams, and for patience'},
+            ],
+          }),
+        },
+        taraweeh: false,
+      );
+      await openPrayer(tester, 'More', 'Duas');
+      await expectGolden(tester, 'duas_mine');
+    });
 
     testWidgets('prayer times: no place yet, location refused, light', (tester) async {
       await launch(tester, prefs: {'theme_mode': 'light'}, taraweeh: false, now: morning);
