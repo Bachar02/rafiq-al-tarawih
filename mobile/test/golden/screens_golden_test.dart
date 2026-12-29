@@ -220,7 +220,7 @@ void main() {
 
     testWidgets('Surahs tab, dark', (tester) async {
       await launch(tester, prefs: {...readingAt(18, 10), 'theme_mode': 'dark'}, taraweeh: false);
-      await tapNav(tester, 'Surahs');
+      await openSurahs(tester);
       await expectGolden(tester, 'surahs');
     });
 
@@ -542,10 +542,10 @@ void main() {
           'adhkar_day.v1': jsonEncode({'v': 1, 'day': '2026-11-04', 'counts': counts}),
         };
 
-    Future<void> openAdhkar(WidgetTester tester, String more, String adhkar, [String? collection]) async {
+    /// The bar's Adhkar tab (PLAN.md §53.7), then [collection].
+    Future<void> openAdhkar(WidgetTester tester, String adhkar, [String? collection]) async {
       await settle(tester);
-      await tapNav(tester, more);
-      await tester.tap(find.text(adhkar));
+      await tapNav(tester, adhkar);
       await settle(tester);
       if (collection != null) {
         await tester.tap(find.text(collection));
@@ -562,13 +562,13 @@ void main() {
         },
         taraweeh: false,
       );
-      await openAdhkar(tester, 'More', 'Adhkar');
+      await openAdhkar(tester, 'Adhkar');
       await expectGolden(tester, 'adhkar');
     });
 
     testWidgets('adhkar: the morning opens on Ayat al-Kursi, light', (tester) async {
       await launch(tester, prefs: {'theme_mode': 'light'}, taraweeh: false);
-      await openAdhkar(tester, 'More', 'Adhkar', 'Morning adhkar');
+      await openAdhkar(tester, 'Adhkar', 'Morning adhkar');
       await expectGolden(tester, 'adhkar_morning');
     });
 
@@ -581,7 +581,7 @@ void main() {
         },
         taraweeh: false,
       );
-      await openAdhkar(tester, 'More', 'Adhkar', 'After prayer');
+      await openAdhkar(tester, 'Adhkar', 'After prayer');
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
       await settle(tester);
       await expectGolden(tester, 'adhkar_prayer');
@@ -597,7 +597,7 @@ void main() {
         },
         taraweeh: false,
       );
-      await openAdhkar(tester, 'المزيد', 'الأذكار', 'أذكار المساء');
+      await openAdhkar(tester, 'الأذكار', 'أذكار المساء');
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
       await settle(tester);
       await expectGolden(tester, 'ar_adhkar_evening');
