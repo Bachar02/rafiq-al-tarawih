@@ -3222,4 +3222,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyContact => 'Si vous écrivez à cette adresse, votre message sert uniquement à vous répondre.';
+
+  @override
+  String get progressTitle => 'Votre progression';
+
+  @override
+  String get chartConsistency => 'Régularité';
+
+  @override
+  String get chartReading => 'Lecture';
+
+  @override
+  String get chartPrayers => 'Prières';
+
+  @override
+  String get chartConsistencyCaption =>
+      'Les prières, le Coran et les adhkar de chaque jour, comptés comme le cœur les compte';
+
+  @override
+  String get chartPrayersCaption => 'Les prières que vous avez notées chaque jour';
+
+  @override
+  String daysWithDeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours avec quelque chose de noté',
+      one: '1 jour avec quelque chose de noté',
+      zero: 'rien de noté',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String semConsistencyGrid(int weeks, String days) {
+    return 'Graphique de régularité, les $weeks dernières semaines : $days.';
+  }
+
+  @override
+  String semPrayersGrid(int weeks, String prayers) {
+    return 'Graphique des prières, les $weeks dernières semaines : $prayers.';
+  }
 }

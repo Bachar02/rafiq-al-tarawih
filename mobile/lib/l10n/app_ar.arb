@@ -864,5 +864,14 @@
   "aboutCreditsDetail": "من أين جاء نص القرآن والترجمات والأذكار والبيانات",
   "developerShown": "ظهرت إعدادات المطوّر",
   "developerHide": "إخفاء إعدادات المطوّر",
-  "privacyContact": "إذا راسلتَ هذا العنوان، فلا تُستخدم رسالتك إلا للرد عليك."
+  "privacyContact": "إذا راسلتَ هذا العنوان، فلا تُستخدم رسالتك إلا للرد عليك.",
+  "progressTitle": "تقدّمك",
+  "chartConsistency": "المداومة",
+  "chartReading": "القراءة",
+  "chartPrayers": "الصلاة",
+  "chartConsistencyCaption": "صلوات كل يوم وقرآنه وأذكاره، محسوبةً كما يحسبها القلب",
+  "chartPrayersCaption": "الصلوات التي سجّلتها كل يوم",
+  "daysWithDeeds": "{count, plural, =0{لا شيء مسجّل} =1{يوم واحد سُجّل فيه شيء} =2{يومان سُجّل فيهما شيء} few{{count} أيام سُجّل فيها شيء} other{{count} يومًا سُجّل فيها شيء}}",
+  "semConsistencyGrid": "مخطط المداومة، آخر {weeks} أسبوعًا: {days}.",
+  "semPrayersGrid": "مخطط الصلاة، آخر {weeks} أسبوعًا: {prayers}."
 }

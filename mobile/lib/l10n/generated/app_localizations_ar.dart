@@ -3277,4 +3277,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyContact => 'إذا راسلتَ هذا العنوان، فلا تُستخدم رسالتك إلا للرد عليك.';
+
+  @override
+  String get progressTitle => 'تقدّمك';
+
+  @override
+  String get chartConsistency => 'المداومة';
+
+  @override
+  String get chartReading => 'القراءة';
+
+  @override
+  String get chartPrayers => 'الصلاة';
+
+  @override
+  String get chartConsistencyCaption => 'صلوات كل يوم وقرآنه وأذكاره، محسوبةً كما يحسبها القلب';
+
+  @override
+  String get chartPrayersCaption => 'الصلوات التي سجّلتها كل يوم';
+
+  @override
+  String daysWithDeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا سُجّل فيها شيء',
+      few: '$count أيام سُجّل فيها شيء',
+      two: 'يومان سُجّل فيهما شيء',
+      one: 'يوم واحد سُجّل فيه شيء',
+      zero: 'لا شيء مسجّل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String semConsistencyGrid(int weeks, String days) {
+    return 'مخطط المداومة، آخر $weeks أسبوعًا: $days.';
+  }
+
+  @override
+  String semPrayersGrid(int weeks, String prayers) {
+    return 'مخطط الصلاة، آخر $weeks أسبوعًا: $prayers.';
+  }
 }

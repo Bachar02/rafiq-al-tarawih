@@ -3206,4 +3206,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyContact => 'If you write to this address, your message is used only to answer you.';
+
+  @override
+  String get progressTitle => 'Your progress';
+
+  @override
+  String get chartConsistency => 'Consistency';
+
+  @override
+  String get chartReading => 'Reading';
+
+  @override
+  String get chartPrayers => 'Prayers';
+
+  @override
+  String get chartConsistencyCaption => 'Each day’s prayers, Quran and adhkar, counted as the heart counts them';
+
+  @override
+  String get chartPrayersCaption => 'The prayers you noted each day';
+
+  @override
+  String daysWithDeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with something noted',
+      one: '1 day with something noted',
+      zero: 'nothing noted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String semConsistencyGrid(int weeks, String days) {
+    return 'Consistency chart, the last $weeks weeks: $days.';
+  }
+
+  @override
+  String semPrayersGrid(int weeks, String prayers) {
+    return 'Prayers chart, the last $weeks weeks: $prayers.';
+  }
 }

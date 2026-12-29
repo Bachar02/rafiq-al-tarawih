@@ -5282,6 +5282,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you write to this address, your message is used only to answer you.'**
   String get privacyContact;
+
+  /// Title of the progress screen when it has more than the reading chart (PLAN.md §53.8).
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get progressTitle;
+
+  /// Progress screen tab (PLAN.md §53.8): each day's prayers, Quran and adhkar together.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get chartConsistency;
+
+  /// Progress screen tab (PLAN.md §53.8): pages read each day.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get chartReading;
+
+  /// Progress screen tab (PLAN.md §53.8): prayers noted each day.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers'**
+  String get chartPrayers;
+
+  /// Progress screen (PLAN.md §53.8): under the Consistency tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Each day’s prayers, Quran and adhkar, counted as the heart counts them'**
+  String get chartConsistencyCaption;
+
+  /// Progress screen (PLAN.md §53.8): under the Prayers tab. Never a judgement: a prayer not noted is only not noted.
+  ///
+  /// In en, this message translates to:
+  /// **'The prayers you noted each day'**
+  String get chartPrayersCaption;
+
+  /// Progress screen (PLAN.md §53.8): for the screen reader's chart label.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{nothing noted} =1{1 day with something noted} other{{count} days with something noted}}'**
+  String daysWithDeeds(int count);
+
+  /// Screen reader label of the Consistency chart (PLAN.md §53.8).
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency chart, the last {weeks} weeks: {days}.'**
+  String semConsistencyGrid(int weeks, String days);
+
+  /// Screen reader label of the Prayers chart (PLAN.md §53.8): prayers = a count of prayers noted, as heartDayPrayerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers chart, the last {weeks} weeks: {prayers}.'**
+  String semPrayersGrid(int weeks, String prayers);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
