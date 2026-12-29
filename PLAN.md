@@ -1709,7 +1709,7 @@ The owner asked for a reminder and notification system for the whole app with th
 - The log keeps each notification's wording (`w` in the plan and the entries) and gives each wording's record (`wordingRecords`).
 - The reading reminder picks through it. **Its catalog holds only today's two wordings** (plain, and with the day's target), so nothing the user sees has changed; the last word of the back-off is never varied (`reading.last`).
 
-**For the owner's approval before anything ships (D9):** the drafted catalog, 16 new wordings beside today's (reading reminder 8 in all, 3 each for Al-Kahf, Ramadan is near, the last ten nights, the run and the way back), in English, French and Arabic, on the review page https://claude.ai/artifact/Lv8TLu85DYWs2hP5etyFNW. No ayah, hadith or dua; nothing about loss, risk, guilt or urgency. Once approved: the strings join the ARB files, the catalogs in `Wordings` and the notes' choice through the same picker.
+**For the owner's approval before anything ships (D9):** the drafted catalog, 16 new wordings beside today's (reading reminder 8 in all, 3 each for Al-Kahf, Ramadan is near, the last ten nights, the run and the way back), in English, French and Arabic,, on a review page. No ayah, hadith or dua; nothing about loss, risk, guilt or urgency. Once approved: the strings join the ARB files, the catalogs in `Wordings` and the notes' choice through the same picker.
 
 **Tests:** 1114 pass (1105 before); analyze and format clean. New (9): the prior and the penalty, eligibility, turns between equals, the better followed, not twice in a row, today's reading catalog, the wording from plan to entry and back, an unreadable wording set aside; the back-off's reminders carry their wording ids.
 
