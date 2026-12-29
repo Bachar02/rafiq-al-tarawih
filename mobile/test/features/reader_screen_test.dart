@@ -161,6 +161,8 @@ void main() {
     await launch(tester);
     tester.widget<AyahBlock>(ayah(2)).onTap!();
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Copy the ayah')); // last in the sheet
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Copy the ayah'));
     await tester.pumpAndSettle();
     expect(copied.single, endsWith('— Al-Fatiha 1:2'));

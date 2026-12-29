@@ -442,18 +442,19 @@ void main() {
     });
 
     /// Ayat al-Kursi in the study view, from its ayah sheet.
-    Future<void> study255(WidgetTester tester, String action) async {
+    Future<void> study255(WidgetTester tester, String? action) async {
       await settle(tester);
       final ayah = find.byWidgetPredicate((w) => w is AyahBlock && w.verse.id == loadQuran().verseId(2, 255));
       tester.widget<AyahBlock>(ayah.first).onTap!();
       await settle(tester);
-      await tester.tap(find.text(action));
+      // The start of the translation opens it; Tafsir opens the tafsir.
+      await tester.tap(action == null ? find.byKey(const ValueKey('ayah-translation-preview')) : find.text(action));
       await settle(tester);
     }
 
     testWidgets('study view: Saheeh International on 2:255, with footnotes, light', (tester) async {
       await launch(tester, prefs: {...readingAt(2, 255), 'theme_mode': 'light'}, taraweeh: false);
-      await study255(tester, 'Translation');
+      await study255(tester, null);
       await expectGolden(tester, 'study_translation');
     });
 
