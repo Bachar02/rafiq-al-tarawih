@@ -216,19 +216,17 @@ void main() {
         await launch(tester, {'theme_mode': theme});
         tester.widget<AyahBlock>(find.byWidgetPredicate((w) => w is AyahBlock && w.verse.id == 2)).onTap!();
         await settle(tester);
-        await meetsGuidelines(tester); // the ayah sheet, Translation and Tafsir live
-        await tester.ensureVisible(find.text('Translation'));
+        await meetsGuidelines(tester); // the ayah sheet, the translation's start and Tafsir live
+        await tester.tap(find.byKey(const ValueKey('ayah-translation-preview')));
         await settle(tester);
-        await tester.tap(find.text('Translation'));
-        await settle(tester);
-        expect(find.textContaining('QuranEnc.com'), findsOneWidget);
-        await meetsGuidelines(tester);
-        await tester.tap(find.text('Tafsir'));
-        await settle(tester);
+        expect(find.textContaining('QuranEnc.com'), findsNWidgets(2), reason: 'the translation, then the tafsir');
         await meetsGuidelines(tester);
         await tester.tap(find.byTooltip('Choose the text'));
         await settle(tester);
-        await meetsGuidelines(tester);
+        await meetsGuidelines(tester); // which text
+        await tester.tap(find.text('Tafsir'));
+        await settle(tester);
+        await meetsGuidelines(tester); // which tafsir
       });
 
       testWidgets('the reading chart and the daily reminder', (tester) async {
@@ -741,11 +739,11 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Tafsir'));
     await settle(tester);
-    expect(tester.takeException(), isNull, reason: 'study view, tafsir');
-    await tester.tap(find.text('Translation'));
-    await settle(tester);
-    expect(tester.takeException(), isNull, reason: 'study view, translation');
+    expect(tester.takeException(), isNull, reason: 'study view, scrolled to the tafsir');
     await tester.tap(find.byTooltip('Choose the text'));
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'which text');
+    await tester.tap(find.text('Translation'));
     await settle(tester);
     expect(find.text('Choose a translation'), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'source sheet');
