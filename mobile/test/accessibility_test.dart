@@ -152,7 +152,7 @@ void main() {
 
       testWidgets('Go to and search', (tester) async {
         await launch(tester, {'theme_mode': theme});
-        await tapNav(tester, 'Surahs');
+        await openSurahs(tester);
         await meetsGuidelines(tester);
         await tapNav(tester, 'Bookmarks');
         await meetsGuidelines(tester);
@@ -367,8 +367,7 @@ void main() {
           'theme_mode': theme,
           'adhkar_day.v1': '{"v":1,"day":"2026-11-04","counts":{"prayer/pr01":1,"prayer/pr04":5}}',
         });
-        await tapNav(tester, 'More');
-        await tester.tap(find.text('Adhkar'));
+        await tapNav(tester, 'Adhkar');
         await settle(tester);
         await meetsGuidelines(tester);
         await tester.tap(find.text('After prayer'));
@@ -378,8 +377,7 @@ void main() {
 
       testWidgets('dhikr reminders: the setting and how often', (tester) async {
         await launch(tester, {'theme_mode': theme, 'dhikr_reminders_on': true});
-        await tapNav(tester, 'More');
-        await tester.tap(find.text('Adhkar'));
+        await tapNav(tester, 'Adhkar');
         await settle(tester);
         await tester.ensureVisible(find.text('How often'));
         await settle(tester);
@@ -637,9 +635,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {});
-    await tapNav(tester, 'More');
-    await scrollMoreTo(tester, 'Adhkar'); // under the TodayCard at 200%
-    await tester.tap(find.text('Adhkar'));
+    await tapNav(tester, 'Adhkar');
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'adhkar screen');
     await tester.ensureVisible(find.text('Before sleep'));
@@ -657,9 +653,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {'dhikr_reminders_on': true});
-    await tapNav(tester, 'More');
-    await scrollMoreTo(tester, 'Adhkar'); // under the TodayCard at 200%
-    await tester.tap(find.text('Adhkar'));
+    await tapNav(tester, 'Adhkar');
     await settle(tester);
     await tester.scrollUntilVisible(find.text('How often'), 200, scrollable: find.byType(Scrollable).first);
     await settle(tester);
@@ -805,7 +799,9 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {'daily_goal_pages': 20});
     expect(tester.takeException(), isNull, reason: 'reader');
-    for (final tab in ['Surahs', 'Bookmarks', 'More', 'Read']) {
+    await openSurahs(tester);
+    expect(tester.takeException(), isNull, reason: 'Surahs');
+    for (final tab in ['Adhkar', 'Bookmarks', 'More', 'Read']) {
       await tapNav(tester, tab);
       expect(tester.takeException(), isNull, reason: tab);
     }

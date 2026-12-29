@@ -7,8 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The shell's tabs. Taraweeh is not a tab: its button opens the full-screen
-/// mode and starts listening (one tap, PLAN.md §18).
-enum HomeTab { read, surahs, bookmarks, more }
+/// mode and starts listening (one tap, PLAN.md §18). Surahs has no place in
+/// the bar since Adhkar took it (PLAN.md §53.7): the reader's surah title
+/// opens it, and the bar shows Read meanwhile.
+enum HomeTab { read, surahs, adhkar, bookmarks, more }
 
 class HomeTabController extends Notifier<HomeTab> {
   @override

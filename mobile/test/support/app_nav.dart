@@ -4,10 +4,18 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq/features/more/more_screen.dart';
+import 'package:rafiq/features/reader/widgets/reader_bar.dart';
 
 /// Tap a destination of the bottom bar by its label (Read, Surahs, ...).
 Future<void> tapNav(WidgetTester tester, String label) async {
   await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+  await tester.pumpAndSettle();
+}
+
+/// The surah index, from the reader: its title opens it (Surahs left the
+/// bar for Adhkar, PLAN.md §53.7).
+Future<void> openSurahs(WidgetTester tester) async {
+  await tester.tap(find.descendant(of: find.byType(ReaderBar), matching: find.byType(InkWell)).first);
   await tester.pumpAndSettle();
 }
 
@@ -17,10 +25,12 @@ Future<void> tapNav(WidgetTester tester, String label) async {
 Future<void> openMoreRow(WidgetTester tester, String row, {String more = 'More'}) async {
   await tapNav(tester, more);
   final list = find.descendant(of: find.byType(MoreScreen), matching: find.byType(Scrollable)).first;
-  await tester.scrollUntilVisible(find.text(row), 200, scrollable: list);
-  await tester.ensureVisible(find.text(row));
+  // In More's list, not the bar (Adhkar is in both).
+  final target = find.descendant(of: find.byType(MoreScreen), matching: find.text(row));
+  await tester.scrollUntilVisible(target, 200, scrollable: list);
+  await tester.ensureVisible(target);
   await tester.pumpAndSettle();
-  await tester.tap(find.text(row));
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 

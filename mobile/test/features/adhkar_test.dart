@@ -7,6 +7,8 @@ import 'package:rafiq/app/app.dart';
 import 'package:rafiq/data/adhkar.dart';
 import 'package:rafiq/features/adhkar/adhkar_controller.dart';
 import 'package:rafiq/features/adhkar/adhkar_screen.dart';
+import 'package:rafiq/features/more/more_screen.dart';
+import 'package:rafiq/features/navigate/navigate_screen.dart';
 import 'package:rafiq/features/study/study_screen.dart';
 
 import '../support/app_nav.dart';
@@ -32,8 +34,7 @@ void main() {
   }
 
   Future<void> openAdhkar(WidgetTester tester) async {
-    await tapNav(tester, 'More');
-    await tester.tap(find.text('Adhkar'));
+    await tapNav(tester, 'Adhkar');
     await settle(tester);
   }
 
@@ -70,11 +71,35 @@ void main() {
   Map<String, dynamic> saved() => jsonDecode(h.prefs.getString(AdhkarStore.key)!) as Map<String, dynamic>;
 
   group('the Adhkar screen', () {
+    testWidgets('the bar leads to it in one tap, where Surahs was; the surah index keeps Read lit', (tester) async {
+      await launch(tester);
+      NavigationBar bar() => tester.widget<NavigationBar>(find.byType(NavigationBar));
+      final labels = [
+        for (final d in bar().destinations) (d as NavigationDestination).label,
+      ];
+      expect(labels, ['Read', 'Adhkar', 'Bookmarks', 'Taraweeh', 'More']);
+      await tapNav(tester, 'Adhkar');
+      expect(find.byType(AdhkarScreen), findsOneWidget);
+      expect(bar().selectedIndex, 1);
+      expect(find.byTooltip('Back'), findsNothing, reason: 'a tab, not a page pushed over the app');
+      await tester.tap(find.text('Morning adhkar'));
+      await settle(tester);
+      expect(find.byType(DhikrListScreen), findsOneWidget);
+      await tester.pageBack();
+      await settle(tester);
+      expect(find.byType(AdhkarScreen), findsOneWidget, reason: 'back to the tab');
+
+      await tapNav(tester, 'Read');
+      await openSurahs(tester);
+      expect(find.byType(QuranIndex), findsOneWidget);
+      expect(bar().selectedIndex, 0, reason: 'the index is part of reading');
+    });
+
     testWidgets('More leads to it, saying what this time of day calls for', (tester) async {
       await launch(tester); // 20:00
       await tapNav(tester, 'More');
       expect(find.text('Now: Evening adhkar'), findsOneWidget);
-      await tester.tap(find.text('Adhkar'));
+      await tester.tap(find.descendant(of: find.byType(MoreScreen), matching: find.text('Adhkar')));
       await settle(tester);
       expect(find.byType(AdhkarScreen), findsOneWidget);
       for (final title in ['Morning adhkar', 'Evening adhkar', 'After prayer', 'Before sleep', 'Any time']) {
@@ -230,8 +255,7 @@ void main() {
 
     testWidgets('Arabic interface: no meaning (the words are the text), sources in Arabic', (tester) async {
       await launch(tester, {'language': 'ar'});
-      await tapNav(tester, 'المزيد');
-      await tester.tap(find.text('الأذكار'));
+      await tapNav(tester, 'الأذكار');
       await settle(tester);
       await tester.tap(find.text('أذكار بعد الصلاة'));
       await settle(tester);
@@ -243,8 +267,7 @@ void main() {
 
     testWidgets('French interface: the French meaning', (tester) async {
       await launch(tester, {'language': 'fr'});
-      await tapNav(tester, 'Plus');
-      await tester.tap(find.text('Adhkar'));
+      await tapNav(tester, 'Adhkar');
       await settle(tester);
       await tester.tap(find.text('Après la prière'));
       await settle(tester);

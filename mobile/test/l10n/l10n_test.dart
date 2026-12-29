@@ -135,7 +135,10 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await launch(tester, language, size: const Size(960, 1704)); // 320 × 568
         expect(tester.takeException(), isNull);
-        await tapNav(tester, switch (language) { 'ar' => 'السور', 'fr' => 'Sourates', _ => 'Surahs' });
+        await openSurahs(tester);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tapNav(tester, switch (language) { 'ar' => 'الأذكار', _ => 'Adhkar' });
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });

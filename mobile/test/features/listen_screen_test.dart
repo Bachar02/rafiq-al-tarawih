@@ -268,7 +268,7 @@ void main() {
       await settle(tester);
       await tapAndFinish(tester, find.byTooltip('Back to reading'));
       expect(find.byType(ReaderScreen), findsOneWidget);
-      await tapNav(tester, 'Surahs');
+      await openSurahs(tester);
       expect(find.textContaining('Baqar'), findsWidgets, reason: 'the surah list');
       expect(h.modelPack!.fetches, 0, reason: 'Play carries on with it on its own');
     });

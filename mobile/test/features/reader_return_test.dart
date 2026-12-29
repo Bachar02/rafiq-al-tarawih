@@ -146,9 +146,9 @@ void main() {
     expect(backButton('Back to search'), findsNothing);
   });
 
-  testWidgets('the Surahs tab: "Back to surahs"', (tester) async {
+  testWidgets('the surah index: "Back to surahs"', (tester) async {
     final container = await launch(tester);
-    await tapNav(tester, 'Surahs');
+    await openSurahs(tester);
     await tester.ensureVisible(find.text('Juz'));
     await tester.tap(find.text('Juz'));
     await tester.pumpAndSettle();
