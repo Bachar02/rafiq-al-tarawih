@@ -45,6 +45,23 @@ void main() {
     await settle(tester);
   }
 
+  /// [target] in the progress screen's list, scrolled to (the list is lazy).
+  Future<void> reveal(WidgetTester tester, Finder target) async {
+    await tester.scrollUntilVisible(target, 200,
+        scrollable: find.descendant(of: find.byType(ProgressScreen), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(target.first);
+    await settle(tester);
+  }
+
+  /// One of the charts' tabs (PLAN.md §53.8).
+  Future<void> chartTab(WidgetTester tester, String label) async {
+    final tab = find.descendant(of: find.byType(TabBar), matching: find.text(label));
+    await tester.ensureVisible(tab); // the tabs scroll when their labels are long
+    await tester.pumpAndSettle();
+    await tester.tap(tab);
+    await settle(tester);
+  }
+
   ProviderContainer container(WidgetTester tester) => ProviderScope.containerOf(tester.element(find.byType(RafiqApp)));
 
   group('the chart', () {
@@ -58,6 +75,7 @@ void main() {
       await tester.tap(find.byType(TodayCard));
       await settle(tester);
       expect(find.byType(ProgressScreen), findsOneWidget);
+      await chartTab(tester, 'Reading');
       expect(find.text('2 days in a row'), findsOneWidget);
       expect(find.text('Longest: 2 days in a row'), findsOneWidget);
       expect(find.text('Wed, Nov 4: 0 pages'), findsOneWidget, reason: 'today, until another day is tapped');
@@ -66,16 +84,16 @@ void main() {
     testWidgets('a tapped day says its pages; the last 7 days and the totals', (tester) async {
       await launch(tester, history);
       await openReading(tester);
+      await chartTab(tester, 'Reading');
       tester.widget<ReadingGrid>(find.byType(ReadingGrid)).onDay!(DateTime(2026, 11, 3));
       await settle(tester);
       expect(find.text('Tue, Nov 3: 6 pages'), findsOneWidget);
       // Each bar is one item for a screen reader.
       expect(find.bySemanticsLabel('Mon, Nov 2: 3 pages'), findsOneWidget);
       expect(find.bySemanticsLabel('Fri, Oct 30: 0 pages'), findsOneWidget);
-      await tester.ensureVisible(find.text('Pages this month'));
-      await settle(tester);
+      await reveal(tester, find.text('Pages this month'));
       expect(find.text('9'), findsOneWidget);
-      await tester.ensureVisible(find.text('Al-Bukhari and Muslim'));
+      await reveal(tester, find.text('Al-Bukhari and Muslim'));
       expect(find.textContaining('most consistent'), findsOneWidget);
     });
 
@@ -181,8 +199,7 @@ void main() {
     testWidgets('turned on: permission asked, a week of reminders, the text says where to continue', (tester) async {
       await launch(tester, {'daily_goal_pages': 10}, DateTime(2026, 11, 4, 9));
       await openReading(tester);
-      await tester.ensureVisible(find.text('Daily reminder').last);
-      await settle(tester);
+      await reveal(tester, find.text('Daily reminder'));
       await tester.tap(find.text('Daily reminder').last);
       await settle(tester);
       expect(h.reminders.asked, 1);
@@ -201,8 +218,7 @@ void main() {
       await launch(tester);
       h.reminders.allow = false;
       await openReading(tester);
-      await tester.ensureVisible(find.text('Daily reminder').last);
-      await settle(tester);
+      await reveal(tester, find.text('Daily reminder'));
       await tester.tap(find.text('Daily reminder').last);
       await settle(tester);
       expect(h.prefs.getBool('reminder_on') ?? false, isFalse);
@@ -214,8 +230,7 @@ void main() {
       await launch(tester, {'reminder_on': true}, DateTime(2026, 11, 4, 9));
       expect(h.reminders.scheduled, hasLength(7), reason: 'scheduled when the app opens');
       await openReading(tester);
-      await tester.ensureVisible(find.text('Daily reminder').last);
-      await settle(tester);
+      await reveal(tester, find.text('Daily reminder'));
       await tester.tap(find.text('Daily reminder').last);
       await settle(tester);
       expect(h.prefs.getBool('reminder_on'), isFalse);

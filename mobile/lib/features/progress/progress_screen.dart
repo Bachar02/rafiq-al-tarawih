@@ -4,15 +4,15 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../../data/learned_time.dart' show LearnedReminder;
 import '../notifications/learned_screen.dart' show learnedReminderLabel;
-import '../../app/components/charts/chart_tokens.dart';
 import '../../app/components/settings_group.dart';
 import '../../app/providers.dart';
 import '../../app/routes.dart';
 import '../../app/theme.dart';
 import '../../data/reading_stats.dart';
 import '../../l10n/l10n.dart';
-import '../../app/components/charts/reading_grid.dart';
 import '../../app/components/charts/week_bars.dart';
+import '../heart/heart_controller.dart' show heartShownProvider, salahProvider;
+import 'progress_charts.dart';
 import 'reminder.dart';
 
 /// A day and its pages, as the chart and the bars say it.
@@ -48,52 +48,19 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final taraweehKhatms = ref.watch(taraweehKhatmsProvider.select((k) => k.count));
     final selected = _selected ?? stats.today;
     final caption = RubricText.caption.copyWith(color: c.inkSecondary);
-    const weeks = 53;
+    final charts = progressCharts(heartShown: ref.watch(heartShownProvider), salah: ref.watch(salahProvider));
     return Scaffold(
-      appBar: AppBar(title: Text(l.yourReading)),
+      // "Your progress" once there is more than reading to show.
+      appBar: AppBar(title: Text(charts.length > 1 ? l.progressTitle : l.yourReading)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(RubricSpace.gutter, RubricSpace.s2, RubricSpace.gutter, RubricSpace.s8),
         children: [
+          // The year at a glance: Consistency, Reading and Prayers
+          // (PLAN.md §53.8); then the reading in detail.
+          ProgressCharts(selected: selected, onDay: (day) => setState(() => _selected = day)),
+          const SizedBox(height: RubricSpace.s6),
           Text(runLabel(l, stats), style: RubricText.sheetTitle.copyWith(color: c.ink)),
           if (stats.bestRun > 0) Text(l.readingBestRun(l.daysCount(stats.bestRun)), style: caption),
-          const SizedBox(height: RubricSpace.s4),
-          _Panel(
-            children: [
-              // Opens on today's end; older weeks scroll into view.
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                reverse: true,
-                child: ReadingGrid(
-                  stats: stats,
-                  weeks: weeks,
-                  months: true,
-                  selected: selected,
-                  semanticLabel: l.semReadingGrid(
-                    weeks,
-                    l.daysWithReading(stats.daysSince(gridStart(stats.today, weeks, _firstDay(context)))),
-                  ),
-                  onDay: (day) => setState(() => _selected = day),
-                ),
-              ),
-              const SizedBox(height: RubricSpace.s3),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: RubricSpace.s4,
-                runSpacing: RubricSpace.s2,
-                children: [
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      dayPagesLabel(context, selected, stats.pagesOn(selected)),
-                      style: RubricText.label.copyWith(color: c.ink),
-                    ),
-                  ),
-                  const _Legend(),
-                ],
-              ),
-            ],
-          ),
           const SizedBox(height: RubricSpace.s6),
           Semantics(
             header: true,
@@ -137,59 +104,6 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           ),
           const SizedBox(height: RubricSpace.s1),
           Text(l.consistencyHadithSource, textAlign: TextAlign.center, style: caption),
-        ],
-      ),
-    );
-  }
-}
-
-int _firstDay(BuildContext context) => MaterialLocalizations.of(context).firstDayOfWeekIndex;
-
-class _Panel extends StatelessWidget {
-  const _Panel({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: BorderRadius.circular(RubricRadius.md),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(RubricSpace.s4),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-        ),
-      );
-}
-
-/// Less ▢▢▢▢▢ More: the five shades.
-class _Legend extends StatelessWidget {
-  const _Legend();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final c = context.colors;
-    final caption = RubricText.caption.copyWith(color: c.inkSecondary);
-    // Wraps rather than overflowing with large system text.
-    return ExcludeSemantics(
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: RubricSpace.s1,
-        children: [
-          Text(l.chartLess, style: caption),
-          const SizedBox(width: RubricSpace.s1),
-          for (final shade in readingShades(c))
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 1.5),
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: shade, borderRadius: BorderRadius.circular(3)),
-                child: const SizedBox(width: 12, height: 12),
-              ),
-            ),
-          const SizedBox(width: RubricSpace.s1),
-          Text(l.chartMore, style: caption),
         ],
       ),
     );

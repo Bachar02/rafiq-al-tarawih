@@ -505,6 +505,42 @@ void main() {
       await expectGolden(tester, 'ar_reading_chart');
     });
 
+    testWidgets('progress, the Prayers chart: prayers noted and an excused week, dark', (tester) async {
+      // Three weeks of prayers before 4 November 2026: most days all five,
+      // some fewer, an excused week in between (PLAN.md §53.8).
+      final days = <String, List<String>>{};
+      const names = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      for (var i = 1; i <= 21; i++) {
+        final d = DateTime(2026, 11, 4 - i);
+        final noted = i % 5 == 0 ? 2 : (i % 3 == 0 ? 4 : 5);
+        days['${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}'] =
+            names.take(noted).toList();
+      }
+      for (final k in ['2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25', '2026-10-26']) {
+        days.remove(k);
+      }
+      await launch(
+        tester,
+        prefs: {
+          ...season(),
+          'theme_mode': 'dark',
+          'salah_log.v1': jsonEncode({
+            'v': 1,
+            'days': days,
+            'excused': [
+              {'from': '2026-10-22', 'to': '2026-10-26'}
+            ],
+            'since': '2026-10-01',
+          }),
+        },
+        taraweeh: false,
+      );
+      await openReading(tester, 'More');
+      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Prayers')));
+      await settle(tester);
+      await expectGolden(tester, 'progress_prayers');
+    });
+
     testWidgets('More: the TodayCard at the top, 4 of 10 pages today, light', (tester) async {
       await launch(
         tester,
