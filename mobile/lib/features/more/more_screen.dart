@@ -9,7 +9,7 @@ import '../../data/khatm.dart';
 import '../../l10n/l10n.dart';
 import '../adhkar/adhkar_controller.dart';
 import '../khatm/khatm_screen.dart' show khatmTimeLine;
-import '../myday/my_day_screen.dart' show todaysTasks;
+import '../myday/my_day_summary.dart';
 import '../prayer/prayer_controller.dart';
 import '../prayer/prayer_screen.dart' show clockLabel;
 import '../heart/heart_card.dart';
@@ -33,9 +33,6 @@ class MoreScreen extends ConsumerWidget {
     final now = adhkarNow(clock);
     // The next prayer, once a place is known.
     final next = prayerTimetable(ref.watch(prayerSettingsProvider), clock, ref.watch(wallClockProvider))?.next;
-    final anyTask = ref.watch(dayTasksProvider.select((b) => b.tasks.isNotEmpty));
-    final today = todaysTasks(ref);
-    final done = today.where((t) => t.done).length;
     return Scaffold(
       appBar: AppBar(automaticallyImplyLeading: false, title: Text(l.navMore)),
       body: ListView(
@@ -60,12 +57,9 @@ class MoreScreen extends ConsumerWidget {
                 onTap: () => AppRoutes.prayer(context),
               ),
               RubricRow(
+                key: const ValueKey('my-day-row'),
                 label: l.myDay,
-                detail: !anyTask
-                    ? l.myDayDetail
-                    : today.isEmpty
-                        ? l.myDayNothingToday
-                        : l.myDayProgress(done, today.length),
+                detail: myDayLine(context, ref),
                 trailing: Icon(Icons.chevron_right, color: c.inkSecondary),
                 onTap: () => AppRoutes.myDay(context),
               ),

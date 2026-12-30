@@ -17,7 +17,6 @@ import '../../l10n/l10n.dart';
 import '../../data/khatm.dart' show dateOnly;
 import '../heart/heart_controller.dart' show heartShownProvider, salahProvider;
 import '../heart/heart_parts.dart' show PrayerCheck;
-import '../myday/my_day_summary.dart';
 import 'adhan_sync.dart';
 import 'place_screen.dart';
 import 'prayer_controller.dart';
@@ -214,8 +213,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           const SizedBox(height: RubricSpace.s4),
           PlaceFailureNotice(failure: _failure!),
         ],
-        // Tasks on the clock work without a place.
-        const MyDaySummary(),
       ],
     );
   }
@@ -288,7 +285,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             ],
           ),
         ],
-        const MyDaySummary(),
         RubricGroup(
           label: l.adhan,
           children: [

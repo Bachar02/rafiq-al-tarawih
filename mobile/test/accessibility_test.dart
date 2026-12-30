@@ -443,7 +443,7 @@ void main() {
         await meetsGuidelines(tester);
       });
 
-      testWidgets('My Day: the day, the editor, the summary on Prayer times', (tester) async {
+      testWidgets('My Day: the day, the editor, its row in More', (tester) async {
         await launch(tester, {'theme_mode': theme, ...prayerPrefs, ...myDayPrefs});
         h.reminders.exact = false; // the notice about late reminders shows
         await tapNav(tester, 'More');
@@ -469,12 +469,10 @@ void main() {
         await settle(tester);
         await tester.pageBack();
         await settle(tester);
-        await tester.tap(find.text('Prayer times'));
-        await settle(tester);
-        await tester.scrollUntilVisible(find.byKey(const ValueKey('my-day-summary')), 200,
+        await tester.scrollUntilVisible(find.byKey(const ValueKey('my-day-row')), 200,
             scrollable: find.byType(Scrollable).first);
         await settle(tester);
-        await meetsGuidelines(tester);
+        await meetsGuidelines(tester); // More, with My Day's row
       });
 
       testWidgets('My Day without a place: the waiting task and the notice', (tester) async {

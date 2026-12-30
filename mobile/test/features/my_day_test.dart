@@ -112,7 +112,8 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('0 of 1 done today'), findsOneWidget, reason: 'the More row');
+    expect(find.textContaining('Still to do: Read Al-Mulk · 15 min after Isha'), findsOneWidget,
+        reason: 'the More row');
   });
 
   testWidgets('ticked off: saved for today, said, and undone', (tester) async {
@@ -272,21 +273,19 @@ void main() {
     });
   });
 
-  group('on Prayer Times', () {
-    testWidgets('the next task not done and the count; a tap opens My Day', (tester) async {
+  group('its row in More', () {
+    Finder row() => find.byKey(const ValueKey('my-day-row'));
+
+    testWidgets('the next task not done, with its time; a tap opens My Day', (tester) async {
       await launch(tester, {
         ...place,
         PrefsReadingStore.dayTasksKey: tasks([walk, mulk])
       });
       await tapNav(tester, 'More');
-      await tester.tap(find.text('Prayer times'));
-      await tester.pumpAndSettle();
-      final summary = find.byKey(const ValueKey('my-day-summary'));
-      await tester.scrollUntilVisible(summary, 200, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(row(), 200, scrollable: find.byType(Scrollable).first);
       // 20:00: Isha + 15 is past, the walk at 21:30 is next.
-      expect(find.descendant(of: summary, matching: find.text('Next: Evening walk')), findsOneWidget);
-      expect(find.descendant(of: summary, matching: find.text('9:30 PM · 0 of 2 done today')), findsOneWidget);
-      await tester.tap(summary);
+      expect(find.descendant(of: row(), matching: find.text('Next: Evening walk · 9:30 PM')), findsOneWidget);
+      await tester.tap(row());
       await tester.pumpAndSettle();
       expect(find.byType(MyDayScreen), findsOneWidget);
     });
@@ -297,15 +296,12 @@ void main() {
         PrefsReadingStore.dayTasksKey: tasks([mulk])
       });
       await tapNav(tester, 'More');
-      await tester.tap(find.text('Prayer times'));
-      await tester.pumpAndSettle();
-      final summary = find.byKey(const ValueKey('my-day-summary'));
-      await tester.scrollUntilVisible(summary, 200, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(row(), 200, scrollable: find.byType(Scrollable).first);
       // 20:00: Isha + 15 has passed.
-      expect(find.descendant(of: summary, matching: find.text('Still to do: Read Al-Mulk')), findsOneWidget);
+      expect(find.descendant(of: row(), matching: find.textContaining('Still to do: Read Al-Mulk · ')), findsOneWidget);
     });
 
-    testWidgets('all done today, said; with no place, under the way to set one', (tester) async {
+    testWidgets('all done today, said; no task yet, what My Day is for', (tester) async {
       await launch(tester, {
         PrefsReadingStore.dayTasksKey: tasks([
           walk
@@ -314,11 +310,20 @@ void main() {
         })
       });
       await tapNav(tester, 'More');
+      await tester.scrollUntilVisible(row(), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.descendant(of: row(), matching: find.text('All done for today')), findsOneWidget);
+    });
+
+    testWidgets('not on Prayer times any more: My Day has one place', (tester) async {
+      await launch(tester, {
+        ...place,
+        PrefsReadingStore.dayTasksKey: tasks([walk])
+      });
+      await tapNav(tester, 'More');
       await tester.tap(find.text('Prayer times'));
       await tester.pumpAndSettle();
-      final summary = find.byKey(const ValueKey('my-day-summary'));
-      await tester.scrollUntilVisible(summary, 200, scrollable: find.byType(Scrollable).first);
-      expect(find.descendant(of: summary, matching: find.text('All done for today')), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Adhan'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.textContaining('Evening walk'), findsNothing);
     });
   });
 
