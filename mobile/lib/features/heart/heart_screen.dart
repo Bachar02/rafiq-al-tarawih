@@ -1,5 +1,5 @@
-/// The heart's screen (PLAN.md §46; `heart-spec.md` §4.2): the heart large,
-/// the five prayers to note (the light answers where it is seen), the day's
+/// The heart's screen (PLAN.md §46; `heart-spec.md` §4.2): the heart large
+/// and alive, its five steps (§53.9), the five prayers to note (the light answers where it is seen), the day's
 /// Quran and remembrance, the last 30 days, the excused option.
 library;
 
@@ -20,6 +20,7 @@ import '../prayer/prayer_screen.dart' show clockLabel;
 import 'heart_calendar.dart';
 import 'heart_controller.dart';
 import 'heart_parts.dart';
+import 'heart_steps.dart';
 import 'heart_view.dart';
 
 class HeartScreen extends ConsumerStatefulWidget {
@@ -146,7 +147,8 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(RubricSpace.gutter, 0, RubricSpace.gutter, RubricSpace.s8),
         children: [
-          const SizedBox(height: RubricSpace.s6),
+          // Room for the rays above it.
+          const SizedBox(height: RubricSpace.s8),
           Center(
             child: Semantics(
               image: true,
@@ -171,6 +173,9 @@ class _HeartScreenState extends ConsumerState<HeartScreen> {
               ),
             ),
           ),
+          const SizedBox(height: RubricSpace.s6),
+          // Where the light stands among its five steps (PLAN.md §53.9).
+          LightSteps(level: reading.level, from: reading.from),
           const SizedBox(height: RubricSpace.s6),
           if (noPlace) ...[
             InkWell(
