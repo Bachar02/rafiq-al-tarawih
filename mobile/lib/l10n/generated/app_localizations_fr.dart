@@ -3236,8 +3236,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chartPrayers => 'Prières';
 
   @override
-  String get chartConsistencyCaption =>
-      'Les prières, le Coran et les adhkar de chaque jour, comptés comme le cœur les compte';
+  String get chartConsistencyCaption => 'Les prières, le Coran et les adhkar de chaque jour';
 
   @override
   String get chartPrayersCaption => 'Les prières que vous avez notées chaque jour';

@@ -869,7 +869,7 @@
   "chartConsistency": "Régularité",
   "chartReading": "Lecture",
   "chartPrayers": "Prières",
-  "chartConsistencyCaption": "Les prières, le Coran et les adhkar de chaque jour, comptés comme le cœur les compte",
+  "chartConsistencyCaption": "Les prières, le Coran et les adhkar de chaque jour",
   "chartPrayersCaption": "Les prières que vous avez notées chaque jour",
   "daysWithDeeds": "{count, plural, =0{rien de noté} =1{1 jour avec quelque chose de noté} other{{count} jours avec quelque chose de noté}}",
   "semConsistencyGrid": "Graphique de régularité, les {weeks} dernières semaines : {days}.",

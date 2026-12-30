@@ -1951,7 +1951,7 @@
   "@chartReading": {"description": "Progress screen tab (PLAN.md §53.8): pages read each day."},
   "chartPrayers": "Prayers",
   "@chartPrayers": {"description": "Progress screen tab (PLAN.md §53.8): prayers noted each day."},
-  "chartConsistencyCaption": "Each day’s prayers, Quran and adhkar, counted as the heart counts them",
+  "chartConsistencyCaption": "Each day’s prayers, Quran and adhkar",
   "@chartConsistencyCaption": {"description": "Progress screen (PLAN.md §53.8): under the Consistency tab."},
   "chartPrayersCaption": "The prayers you noted each day",
   "@chartPrayersCaption": {"description": "Progress screen (PLAN.md §53.8): under the Prayers tab. Never a judgement: a prayer not noted is only not noted."},

@@ -5310,7 +5310,7 @@ abstract class AppLocalizations {
   /// Progress screen (PLAN.md §53.8): under the Consistency tab.
   ///
   /// In en, this message translates to:
-  /// **'Each day’s prayers, Quran and adhkar, counted as the heart counts them'**
+  /// **'Each day’s prayers, Quran and adhkar'**
   String get chartConsistencyCaption;
 
   /// Progress screen (PLAN.md §53.8): under the Prayers tab. Never a judgement: a prayer not noted is only not noted.

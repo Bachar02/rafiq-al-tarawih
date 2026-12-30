@@ -98,7 +98,7 @@ void main() {
       await open(tester, records);
       expect(find.text('Your progress'), findsOneWidget);
       expect(tabLabels(tester), ['Consistency', 'Reading', 'Prayers']);
-      expect(find.textContaining('counted as the heart counts them'), findsOneWidget);
+      expect(find.text('Each day’s prayers, Quran and adhkar'), findsOneWidget);
 
       await tapDay(tester, DateTime(2026, 11, 3));
       expect(find.text('Tuesday, November 3 · 3 prayers · 6 pages'), findsOneWidget);

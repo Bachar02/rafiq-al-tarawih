@@ -3291,7 +3291,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chartPrayers => 'الصلاة';
 
   @override
-  String get chartConsistencyCaption => 'صلوات كل يوم وقرآنه وأذكاره، محسوبةً كما يحسبها القلب';
+  String get chartConsistencyCaption => 'صلوات كل يوم وقرآنه وأذكاره';
 
   @override
   String get chartPrayersCaption => 'الصلوات التي سجّلتها كل يوم';

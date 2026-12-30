@@ -3220,7 +3220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chartPrayers => 'Prayers';
 
   @override
-  String get chartConsistencyCaption => 'Each day’s prayers, Quran and adhkar, counted as the heart counts them';
+  String get chartConsistencyCaption => 'Each day’s prayers, Quran and adhkar';
 
   @override
   String get chartPrayersCaption => 'The prayers you noted each day';

@@ -869,7 +869,7 @@
   "chartConsistency": "المداومة",
   "chartReading": "القراءة",
   "chartPrayers": "الصلاة",
-  "chartConsistencyCaption": "صلوات كل يوم وقرآنه وأذكاره، محسوبةً كما يحسبها القلب",
+  "chartConsistencyCaption": "صلوات كل يوم وقرآنه وأذكاره",
   "chartPrayersCaption": "الصلوات التي سجّلتها كل يوم",
   "daysWithDeeds": "{count, plural, =0{لا شيء مسجّل} =1{يوم واحد سُجّل فيه شيء} =2{يومان سُجّل فيهما شيء} few{{count} أيام سُجّل فيها شيء} other{{count} يومًا سُجّل فيها شيء}}",
   "semConsistencyGrid": "مخطط المداومة، آخر {weeks} أسبوعًا: {days}.",
