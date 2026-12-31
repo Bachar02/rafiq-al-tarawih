@@ -1709,7 +1709,7 @@ The owner asked for a reminder and notification system for the whole app with th
 - The log keeps each notification's wording (`w` in the plan and the entries) and gives each wording's record (`wordingRecords`).
 - The reading reminder picks through it. **Its catalog holds only today's two wordings** (plain, and with the day's target), so nothing the user sees has changed; the last word of the back-off is never varied (`reading.last`).
 
-**For the owner's approval before anything ships (D9):** the drafted catalog, 16 new wordings beside today's (reading reminder 8 in all, 3 each for Al-Kahf, Ramadan is near, the last ten nights, the run and the way back), in English, French and Arabic, on the review page https://claude.ai/artifact/Lv8TLu85DYWs2hP5etyFNW. No ayah, hadith or dua; nothing about loss, risk, guilt or urgency. Once approved: the strings join the ARB files, the catalogs in `Wordings` and the notes' choice through the same picker.
+**For the owner's approval before anything ships (D9):** the drafted catalog, 16 new wordings beside today's (reading reminder 8 in all, 3 each for Al-Kahf, Ramadan is near, the last ten nights, the run and the way back), in English, French and Arabic,, on a review page. No ayah, hadith or dua; nothing about loss, risk, guilt or urgency. Once approved: the strings join the ARB files, the catalogs in `Wordings` and the notes' choice through the same picker.
 
 **Tests:** 1114 pass (1105 before); analyze and format clean. New (9): the prior and the penalty, eligibility, turns between equals, the better followed, not twice in a row, today's reading catalog, the wording from plan to entry and back, an unreadable wording set aside; the back-off's reminders carry their wording ids.
 
@@ -2099,7 +2099,7 @@ Built: `ReadingStats` (no `currentRest`, no `paused`), `runLabel`, the glance sn
 ## 50. Release prep: About, and the developer settings out of sight (7 December 2026)
 
 - Settings → Developer is never in the Play build (`developerBuildProvider`), and in the sideload build only after seven taps on the version under About (`developer_shown`; a "Hide developer settings" row puts it away). While hidden, the stored developer settings are off (`developerToolsProvider`, `diagnosticsShownProvider`, `wordHighlightProvider`): a backup made with them on cannot turn them on in the Play build.
-- About: a lead for the whole app; the version (from Android, `app.rafiq.rafiq/about`); Send feedback (the email app, to the address of the privacy policy, subject "Rafiq <version> (Android <n>)"; no email app: the address copied); Privacy policy; Sources and credits (`credits_screen.dart`, the old paragraph, one heading per source); Licences (Flutter's page, plus the OFL texts of the fonts, Tanzil's and GeoNames' notices and Apache 2.0 for the speech model, `lib/app/licences.dart`).
+- About: a lead for the whole app; the version (from Android, `app.rafiq.rafiq/about`); Send feedback (the email app, to the address of the privacy policy, subject "Rafiq <version> (Android <n>)"; no email app: the address copied); Privacy policy; Sources and credits (`credits_screen.dart`, the old paragraph, one heading per source); Licences (Flutter's page, plus the OFL texts of the fonts, Tanzil's and GeoNames' notices and Apache 2.0 for the speech model, `lib/app/licences.dart`). *Removed in §52.5.*
 - The privacy policy says what an email to the developer is used for (the app, docs/privacy and the rafiq-privacy repo).
 
 ## 51. Release prep: the review of the branch, the testers' build (7 December 2026)
@@ -2158,9 +2158,9 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 
   | File | Bytes | SHA-256 (start) | Version code |
   |---|---|---|---|
-  | `rafiq-1.0.1-play.aab` | 160,055,620 | `e1459b2f85c554a5` | 12 |
-  | `rafiq-1.0.1-arm64.apk` | 94,568,283 | `5935a6d2e51f3343` | 2012 |
-  | `rafiq-1.0.1-arm32.apk` | 83,905,353 | `ad02bec7923655ef` | 1012 |
+  | `rafiq-1.0.1-play.aab` | 159,624,965 | `99781203d1371ac8` | 12 |
+  | `rafiq-1.0.1-arm64.apk` | 94,437,211 | `5014024c610a54e5` | 2012 |
+  | `rafiq-1.0.1-arm32.apk` | 83,725,129 | `d96102556e611441` | 1012 |
 
   Debug symbols are in `symbols-play` and `symbols-sideload`. The before/after goldens are in `goldens-before-after`.
 - Signatures:
@@ -2169,3 +2169,80 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 - **Checks:** `dart format` clean, `flutter analyze` clean, all tests pass (1261, +11), goldens 79/79 in Docker.
 - **For the testers:** the bundle goes to the Closed testing track as an update. Testers who installed the sideload APK update it with the new APK (signed with the same key). They cannot move to Play without a backup, an uninstall and a restore (§49).
 - **Not yet:** the phone pass of the new pace over several days (it is slow by design: a tester sees clear on the 2nd full day at the earliest). The first start on a phone that has a khatm and older reading: check that the earlier days in the calendar do not change at the update.
+
+### 52.5 No licence page
+
+- The owner's decision: Settings → About no longer has "Licences" (Flutter's licence page); Sources and credits is enough for the user. The row, its two strings (en/fr/ar) and `lib/app/licences.dart` are gone.
+- The licence texts still travel inside the app (the OFL texts of the fonts, Tanzil's and GeoNames' notices, Apache 2.0 for the speech model), as those licences ask; `about_test` checks they stay bundled. They are simply not shown.
+- The three builds of §52.4 were made again from 61b403b (same version, 1.0.1+12; the table there is the new one), signatures verified again (same certificate). Checks: format and analyze clean, 1261 tests, goldens 79/79 (no golden shows the About group).
+
+## 53. Update 1.0.2 (after the first production release)
+
+1.0.1+12 was sent to production review on 2026-12-28. Everything below goes into the next update.
+
+### 53.1 Sheets clear the navigation bar
+
+- **Found by** a tester (Galaxy S25 FE, three-button navigation; Play Console's "Edge-to-edge may not display for all users" warning says the same): the last row of every bottom sheet sat half under the navigation buttons. From Android 15 an app targeting SDK 35 draws under the bar; `showModalBottomSheet(useSafeArea: true)` keeps only the top, left and right clear.
+- **Fix** in one place, `showRubricSheet` (every sheet of the app): the content sits in a `SafeArea` for the bottom only; the sheet's surface still reaches the edge. Where the phone reports no bar (Android 14 and older), nothing moves; with gestures, a thin strip.
+- `test/components/sheet_insets_test.dart`: the app's choice sheet with a 48 px bar, its last option above it (fails on the old code); with no bar, as before.
+
+### 53.2 Adhkar: a count complete is felt; a new day shows from zero
+
+- **The owner's idea:** when a dhikr's count is complete (the 33rd, the 100th), the phone vibrates so the user knows without looking. There was already a firmer `HapticFeedback` on the last tap, but Android plays touch feedback through the phone's "touch vibration" setting, very soft or off on many Samsung phones. Now two short pulses of its own (50 ms, 70 ms apart; `Haptics.kt` through `app.rafiq.rafiq/haptics`, the `VIBRATE` permission declared), not muted by that setting; the phone's silent and vibration modes still apply. Each count keeps its light tick. `Haptics` in Dart (`hapticsProvider`), a fake in the tests.
+- **A tester's "reset the counters each day":** they were already kept per day, but a screen left open overnight drew yesterday's counts again until the next tap. `AdhkarDayController.rollOver()` when the app is shown again: past midnight, the counts show from zero.
+- Tests (`adhkar_test`): 32 ticks and one "done" for a dhikr of 33; left open overnight, back the next day, yesterday's counts gone (fails without the roll-over).
+
+### 53.3 Prayer times in the notification bar (a tester's request)
+
+- **Asked by** a tester: each prayer's time in the notification bar, with a countdown, so as not to search for the times. Off by default: Prayer times → **Notification bar** → "Prayer times in the notification bar" (`PrayerSettings.barOn`, `'bar'` in the record; a record from before reads off). Turning it on asks for permission to notify, as the adhan does.
+- **What it shows:** one quiet notification (channel `prayer_bar`, low importance: shade and status bar, never a sound, a pop-up or a badge; `CATEGORY_STATUS`, ongoing). Collapsed: the next prayer, its time, and the time left counting down. Expanded: the same line, then the day's five prayers, the next in bold, those passed in the quieter colour. The place's name beside the app's. Android's own notification text styles, so it follows the light or dark shade; right to left in Arabic (`setLayoutDirection`, as the widget). A tap opens Prayer times (the adhan's route, never logged as a reminder).
+- **How it keeps going** (`android/.../PrayerBar.kt`): Dart hands a month of days (`PrayerBarPlan`: each day's five prayers, names and times as the app writes them); Android follows it alone. The countdown is a system `Chronometer`: nothing of ours runs between two prayers. One alarm at a time moves it on at each prayer: on the minute where exact alarms are allowed, else within Android's 10-minute window, and then the notification times out at the prayer rather than count past it. Non-waking alarms: asleep, nobody looks, and the alarm comes as the screen turns on. `PrayerBarReceiver` draws it again after a restart, an app update, the clock set by hand or a new time zone. Past the month it goes away until the app is opened.
+- **When Dart sends** (`PrayerBarSync`): when the app is shown or hidden (the month moves on), when the prayer settings or the language change; never the same plan twice in a run; nothing while it has been off since the app started; after a restore, at once. Not touched by a pause of the reminders or Taraweeh mode: it informs, it never calls.
+- **Not done here:** the widget keeps no countdown (the owner's choice in §47.4); the notification's countdown is the tester's request.
+- Tests: `test/features/prayer_bar_test.dart` (the plan, the setting, the switch, permission refused, when it is sent), `PrayerBarPlanTest.kt` (the plan as Android reads it, the next prayer and its day). The Prayer times screen's scrolled golden shows the new group.
+
+### 53.4 My duas (the owner's idea)
+
+- **Duas → My duas**, above the duas by purpose (now labelled "By purpose"): the user's own duas, written in their own words, in any language, read whenever they want. Nothing of the app's religious text is added: only what the user typed.
+- **Write a dua** (the row with +, "In your own words, kept on this phone" while there are none): an optional title (80 characters) and the text (4,000), Save in the bar, disabled while the text is empty. Leaving with changes asks "Discard your changes?" (Keep editing / Discard). The newest first; a dua without a title is listed by its first line.
+- **Reading one:** the text large and selectable; in Arabic script, right to left in the adhkar's Arabic type (`hasArabic`). Edit and Delete in the bar; Delete has Undo.
+- **Kept** in `my_duas.v1` (`MyDuasStore`, versioned JSON; a record or an entry that cannot be read is copied aside before the next write, the rule of `reading_store.dart`). A backup carries it with every other preference.
+- 16 strings (en, fr, ar). Tests: `test/features/my_duas_test.dart` (writing, the list, reading, editing, delete and undo, the discard question, Arabic, the backup, an unreadable record); golden `duas_mine`.
+
+### 53.5 Version 1.0.2+13 (test build)
+
+- Version **1.0.2+13**. A test APK for the owner's phone (arm64, sideload, signed with our key, versionCode 2013): `C:\Users\bacha\rafiq-releases\1.0.2+13-test\`. Not the release: the Play bundle and both APKs are built when the update is ready, after the phone pass.
+- **Phone pass, still to do:** the prayer times in the notification bar (collapsed and expanded, light and dark, Arabic; the countdown; moving on at a prayer with and without "Alarms & reminders"; after a restart); the vibration when a dhikr is complete, with the phone's touch vibration off; My duas; the sheets with the three-button bar.
+
+### 53.6 Translation and tafsir together (a tester's request)
+
+- **Asked by** a tester: the translation and the tafsir on one page, without switching. The study view had a Translation | Tafsir switch; now one column per ayah: the ayah, **Translation** (the text, its footnotes, its credit and the note that it is not the Quran itself), then **Tafsir** (the text and its credit). Opened from Tafsir, the first page scrolls to the tafsir once both texts are in; from the translation, it starts at the top. Swiping to another ayah starts at its top. The page is a column rather than a lazy list, so the tafsir is laid out to be scrolled to (one ayah's texts are short).
+- **Choose the text** (the button in the bar) asks which, the translation or the tafsir (nothing ticked: both are shown), then the list as before; with only one bundled, straight to its list.
+- **The ayah sheet** shows the start of the translation under the ayah (two lines on a short phone, three from 800 dp), with its name and a **Tafsir** button: a tap on it opens the study view, Tafsir opens it at the tafsir. It takes the place of the two buttons, so Bookmark, Note and Share stay in view on a 360 × 780 phone (checked on the golden; Copy, last, scrolls). Before the text is in, if it cannot be read, or with no translation, the two buttons as before. Texts shown exactly as published, the preview cut only by the ellipsis.
+- No new strings. Tests: `study_test` (the preview, one page with both credits and the order, the scroll to the tafsir on 2:255 and none for the translation, the choice of text, French and Arabic, a slow and a failed text), `accessibility_test` (guidelines, 200% text), `reader_screen_test` (Copy reached by scrolling). Goldens `ayah_sheet`, `study_translation` and `ar_study_tafsir` re-rendered.
+
+### 53.7 Adhkar in the bottom bar (a tester's request, the owner's choice)
+
+- **Asked by** a tester: the adhkar in the bar instead of Surahs, which the reader already opens. The owner chose the smallest change: **Read · Adhkar · Bookmarks · Taraweeh · More** (Taraweeh stays all year).
+- **Adhkar** is a tab (`HomeTab.adhkar`): the same screen as before, without a back arrow; a collection opens over it and Back returns to it. More keeps its Adhkar row (with what this time of day calls for); a dhikr reminder still opens the screen as before.
+- **Surahs** keeps its tab state but has no place in the bar: the reader's surah title opens it (as before, "Open the index" to a screen reader), the TodayCard and "Back to surahs" still lead to it, and the bar shows Read lit meanwhile (the index is part of reading). Back from it returns to the reader.
+- Tests: the bar's labels and order, the tab in one tap and back to it from a collection, Read lit on the index (`adhkar_test`); tests that went through the Surahs button now open the index from the reader's title (`openSurahs`), and More's rows are found in More's list (Adhkar is in both). 17 goldens re-rendered for the bar. Already so before: on a 320 dp phone "Bookmarks" wraps onto two lines under its icon.
+
+### 53.8 Your progress: Consistency, Reading, Prayers (the owner's idea)
+
+- **The owner's request:** charts beyond reading, "reading | salat | consistency", Consistency first, swiped between. The owner chose: the Reading screen, renamed **Your progress**, one year grid with three tabs; with the heart hidden, no Consistency and Reading first.
+- **Consistency:** each day shaded by what it held, weighted as the heart weighs it (`DayDeeds.score`: prayers 55%, Quran 30%, adhkar 15%; before the first prayer noted, the better of with and without prayers, as the light counts it). The day's own share, not the light itself, which carries the days before. Nothing noted is an empty square; any deed shows; an excused or paused day is drawn hollow. The line under it is the heart calendar's (`dayLine`: "Tuesday, November 3 · 3 prayers · 6 pages").
+- **Prayers:** prayers noted (1–2, 3, 4, all five); excused days hollow, "Excused from prayer" in the legend and the day's line. Shown with the heart, or while prayers were ever noted (the user's own record, kept when the heart is hidden).
+- **Reading:** as before. The chosen day stays chosen from chart to chart. The run, the last 7 days, the totals and the reminder follow under the charts. One chart only (heart hidden, no prayer ever noted): no tabs and the old title, "Your reading".
+- **Swiping:** the tabs, or a swipe; the grid scrolls back through the year, so a drag past its newest end moves to the next chart and past its oldest end to the one before (`OverscrollNotification`, 32 dp). The tabs are as wide as their labels (whole on a 360 dp phone; they scroll with large text).
+- **Shared code:** `ReadingGrid.days` (a level per day and hollow days) beside the reading grid, which is unchanged, as are the TodayCard and the widget. `lib/features/progress/progress_charts.dart`. 9 strings (en, fr, ar).
+- Tests: `test/features/progress_charts_test.dart` (the levels, which charts, each chart's day line, excused days, the chosen day kept, screen reader labels, the swipe past the edge, the heart hidden with and without prayers); `progress_test` updated. Goldens `reading_chart` and `ar_reading_chart` (Consistency first), new `progress_prayers`.
+
+
+### 53.9 My Day in one place; the living heart and its five steps (the owner's requests)
+
+- **My Day** was both a row in More and a block on Prayer times. It is now only in More, where its row says the next task and its time ("Next: Evening walk · 9:30 PM", "Still to do: …", "All done for today"). Prayer times holds the times and the adhan. The Consistency caption is shortened to "Each day's prayers, Quran and adhkar".
+- **The five steps** (`heart_steps.dart`): under the heart's sentence, Veiled · Clearing · Clear · Shining · Luminous, one equal segment each; lit softly up to where today started (`LightReading.from`), today's part brighter, a marker at the light; the light's own word in bold. Right to left in Arabic. It only shows: nothing changes the light but what was already there (the owner: keep the heart as built, add this). The heart's label already says the word, so a screen reader is not told twice.
+- **The living heart** (`HeartMotion`, `HeartLife`, `Speck` in `heart_view.dart`): on the heart's screen, at every light: the inner light breathes (12 s), the halo breathes (14 s) or, from Shining, swells with the beat, an ember flickers at the centre (clearest while veiled: the light that never goes out), the veil drifts. From Clearing, specks of light rise from it (up to 10 when luminous). From Clear's top, faint rays turn behind it (90 s) and a shine crosses it every 7 s. From Shining it beats as before and its edge lights with each beat. Each layer grows in with the light, the same from luminous up. On paper the glow is the lamp made light enough to glow (`HeartPainter.glowOf`).
+- **Where it stops:** the More card and the introduction are unchanged (still, today's look). With reduced motion the screen shows every layer still, with a fuller halo, and no specks. Off screen and in the background the ticker stops (the route's TickerMode). The heart repaints alone (`RepaintBoundary`). Kill switch as before: `--dart-define=HEART_MOTION=false`.
+- Tests: `heart_motion_test` (alive at every light, the beat, the edge and halo with it, the rays' turn and the shine's timing, a speck's rise, each layer by light, still on the card, covered or with reduced motion), `heart_look_test` (one look from luminous up, the new layers too), `heart_steps_test` (positions, the bold word, Arabic at twice the text size), `my_day_test` (the row in More, not on Prayer times). Goldens re-rendered: `heart`, `heart_dark`, `ar_heart`; `prayer_times`, `prayer_intro`, `ar_prayer_times`; `reading_chart`, `ar_reading_chart`.

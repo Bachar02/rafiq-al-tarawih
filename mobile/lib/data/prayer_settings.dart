@@ -119,6 +119,7 @@ class PrayerSettings {
     this.adhanOn = false,
     this.alerts = const {},
     this.sound = AdhanSound.full,
+    this.barOn = false,
   });
 
   /// Null until the user gives one: then there are no times to show.
@@ -140,6 +141,10 @@ class PrayerSettings {
   final Map<Prayer, AdhanAlert> alerts;
 
   final AdhanSound sound;
+
+  /// The prayer times in the notification bar (PLAN.md §53.3): off until the
+  /// user turns them on.
+  final bool barOn;
 
   PrayerMethod get effectiveMethod => method ?? PrayerMethod.forCountry(place?.countryCode);
 
@@ -190,6 +195,8 @@ class PrayerSettings {
 
   PrayerSettings withSound(AdhanSound sound) => _copy(sound: () => sound);
 
+  PrayerSettings withBar({required bool on}) => _copy(barOn: () => on);
+
   PrayerSettings _copy({
     Place? Function()? place,
     PrayerMethod? Function()? method,
@@ -198,6 +205,7 @@ class PrayerSettings {
     bool Function()? adhanOn,
     Map<Prayer, AdhanAlert> Function()? alerts,
     AdhanSound Function()? sound,
+    bool Function()? barOn,
   }) =>
       PrayerSettings(
         place: place == null ? this.place : place(),
@@ -207,6 +215,7 @@ class PrayerSettings {
         adhanOn: adhanOn == null ? this.adhanOn : adhanOn(),
         alerts: Map.unmodifiable(alerts == null ? this.alerts : alerts()),
         sound: sound == null ? this.sound : sound(),
+        barOn: barOn == null ? this.barOn : barOn(),
       );
 
   Map<String, Object?> toJson() => {
@@ -218,6 +227,7 @@ class PrayerSettings {
         'adhan': adhanOn,
         'alerts': {for (final e in alerts.entries) e.key.name: e.value.name},
         'sound': sound.name,
+        'bar': barOn,
       };
 
   /// Null if [json] is not a version 1 record. A part that cannot be read
@@ -245,6 +255,7 @@ class PrayerSettings {
               prayers[e.key]!: AdhanAlert.values.asNameMap()[e.value]!,
       }),
       sound: AdhanSound.values.asNameMap()[json['sound']] ?? AdhanSound.full,
+      barOn: json['bar'] == true,
     );
   }
 }

@@ -26,6 +26,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(DuasScreen), findsOneWidget);
     await tester.scrollUntilVisible(find.text(purpose), 200, scrollable: find.byType(Scrollable).last);
+    // Above the purposes, My duas (PLAN.md §53.4): the row all the way in view.
+    await tester.ensureVisible(find.text(purpose));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(purpose));
     await tester.pumpAndSettle();
   }

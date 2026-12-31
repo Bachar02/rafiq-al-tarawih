@@ -79,6 +79,28 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        // A dhikr's count complete (PLAN.md §53.2): two short pulses, felt
+        // whatever the phone's touch vibration (that setting softens or mutes
+        // Flutter's HapticFeedback).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/haptics").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "done" -> {
+                    Haptics.done(applicationContext)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+        // The prayer times in the notification bar (PLAN.md §53.3).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/prayer_bar").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "replace" -> {
+                    PrayerBar.replace(applicationContext, call.arguments as? Map<*, *>)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
         launchGlance = if (restored) null else intent?.getStringExtra(GlanceWidgets.EXTRA_TAP)?.let { "glance:$it" }
         glance = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.rafiq.rafiq/glance").apply {
             setMethodCallHandler { call, result ->

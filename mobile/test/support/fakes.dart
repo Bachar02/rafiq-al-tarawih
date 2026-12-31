@@ -35,6 +35,8 @@ import 'package:rafiq/data/taraweeh_ledger.dart';
 import 'package:rafiq/data/surah_names.dart';
 import 'package:rafiq/features/glance/glance_bridge.dart';
 import 'package:rafiq/features/glance/glance_sync.dart' show glanceBridgeProvider;
+import 'package:rafiq/features/prayer/prayer_bar.dart' show FakePrayerBarBridge, prayerBarBridgeProvider;
+import 'package:rafiq/services/haptics.dart';
 import 'package:rafiq/services/backup_files.dart';
 import 'package:rafiq/services/location.dart';
 import 'package:rafiq/services/ondevice/model_pack.dart';
@@ -568,6 +570,12 @@ class Harness {
 
   /// The home-screen widget: none placed unless a test places one.
   final glance = FakeGlanceBridge(isPlaced: false);
+
+  /// The prayer times in the notification bar: every plan Android received.
+  final prayerBar = FakePrayerBarBridge();
+
+  /// What the user felt (PLAN.md §53.2).
+  final haptics = FakeHaptics();
   final engines = <FakeEngine>[];
   final addresses = <String>[];
   ServerHealth health = const ServerHealth.ok(latency: Duration(milliseconds: 12), asr: true, device: 'cuda');
@@ -620,6 +628,8 @@ class Harness {
         sharerProvider.overrideWithValue(sharer),
         remindersProvider.overrideWithValue(reminders),
         glanceBridgeProvider.overrideWithValue(glance),
+        prayerBarBridgeProvider.overrideWithValue(prayerBar),
+        hapticsProvider.overrideWithValue(haptics),
         clockProvider.overrideWithValue(() => now),
         healthCheckerProvider.overrideWithValue((_) async => health),
         modelPackProvider.overrideWithValue(modelPack),

@@ -51,6 +51,7 @@ import '../services/ondevice/model_pack.dart';
 import '../services/ondevice/ondevice_engine.dart';
 import '../services/ondevice/ondevice_transcriber.dart';
 import '../services/reminders.dart';
+import '../services/haptics.dart';
 import '../services/screen_awake.dart';
 import '../services/server_health.dart';
 import '../services/server_recognition_engine.dart';
@@ -330,6 +331,9 @@ final restoredProvider = Provider<bool>((ref) => false);
 final sharerProvider = Provider<Sharer>((ref) => const PlatformSharer());
 
 final screenAwakeProvider = Provider<ScreenAwake>((ref) => const WakelockScreenAwake());
+
+/// The vibrations that say something (PLAN.md §53.2).
+final hapticsProvider = Provider<Haptics>((ref) => const PlatformHaptics());
 
 final healthCheckerProvider = Provider<HealthChecker>((ref) => checkServerHealth);
 

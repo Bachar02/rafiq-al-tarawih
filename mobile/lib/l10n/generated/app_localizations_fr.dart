@@ -1629,6 +1629,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get adhanSet => 'Adhan activé';
 
   @override
+  String get prayerBarGroup => 'Barre de notifications';
+
+  @override
+  String get prayerBar => 'Horaires de prière dans la barre de notifications';
+
+  @override
+  String get prayerBarDetail => 'Les prières du jour et le temps restant avant la prochaine, toujours à portée de main';
+
+  @override
+  String get prayerBarChannel => 'Horaires de prière';
+
+  @override
+  String get prayerBarSet => 'Les horaires de prière sont dans la barre de notifications';
+
+  @override
   String adhanFor(String prayer) {
     return 'Adhan de $prayer';
   }
@@ -1972,6 +1987,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get duasNone => 'Aucune doua dans cette version de Rafiq.';
+
+  @override
+  String get myDuas => 'Mes invocations';
+
+  @override
+  String get duasByPurpose => 'Par besoin';
+
+  @override
+  String get myDuaAdd => 'Écrire une invocation';
+
+  @override
+  String get myDuaAddDetail => 'Avec vos propres mots, gardée sur ce téléphone';
+
+  @override
+  String get myDuaNew => 'Nouvelle invocation';
+
+  @override
+  String get myDuaEdit => 'Modifier l’invocation';
+
+  @override
+  String get myDuaTitleHint => 'Titre (facultatif)';
+
+  @override
+  String get myDuaTextHint => 'Écrivez votre invocation';
+
+  @override
+  String get myDuaSave => 'Enregistrer';
+
+  @override
+  String get myDuaEditAction => 'Modifier';
+
+  @override
+  String get myDuaDelete => 'Supprimer';
+
+  @override
+  String get myDuaDeleted => 'Invocation supprimée';
+
+  @override
+  String get myDuaDiscardTitle => 'Abandonner vos modifications ?';
+
+  @override
+  String get myDuaDiscard => 'Abandonner';
+
+  @override
+  String get myDuaKeepEditing => 'Continuer';
+
+  @override
+  String get myDuaNotSaved => 'Impossible d’enregistrer sur ce téléphone. Réessayez.';
 
   @override
   String duaTimes(int count) {
@@ -3152,12 +3215,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutCreditsDetail => 'D’où viennent le texte du Coran, les traductions, les adhkar et les données';
 
   @override
-  String get aboutLicences => 'Licences';
-
-  @override
-  String get aboutLicencesDetail => 'Les licences des polices, des données et des logiciels utilisés par Rafiq';
-
-  @override
   String get developerShown => 'Réglages développeur affichés';
 
   @override
@@ -3165,4 +3222,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyContact => 'Si vous écrivez à cette adresse, votre message sert uniquement à vous répondre.';
+
+  @override
+  String get progressTitle => 'Votre progression';
+
+  @override
+  String get chartConsistency => 'Régularité';
+
+  @override
+  String get chartReading => 'Lecture';
+
+  @override
+  String get chartPrayers => 'Prières';
+
+  @override
+  String get chartConsistencyCaption => 'Les prières, le Coran et les adhkar de chaque jour';
+
+  @override
+  String get chartPrayersCaption => 'Les prières que vous avez notées chaque jour';
+
+  @override
+  String daysWithDeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours avec quelque chose de noté',
+      one: '1 jour avec quelque chose de noté',
+      zero: 'rien de noté',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String semConsistencyGrid(int weeks, String days) {
+    return 'Graphique de régularité, les $weeks dernières semaines : $days.';
+  }
+
+  @override
+  String semPrayersGrid(int weeks, String prayers) {
+    return 'Graphique des prières, les $weeks dernières semaines : $prayers.';
+  }
 }

@@ -1662,6 +1662,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanSet => 'تم تفعيل الأذان';
 
   @override
+  String get prayerBarGroup => 'شريط الإشعارات';
+
+  @override
+  String get prayerBar => 'مواقيت الصلاة في شريط الإشعارات';
+
+  @override
+  String get prayerBarDetail => 'صلوات اليوم والوقت المتبقي حتى الصلاة التالية، في متناول يدك دائمًا';
+
+  @override
+  String get prayerBarChannel => 'مواقيت الصلاة';
+
+  @override
+  String get prayerBarSet => 'مواقيت الصلاة الآن في شريط الإشعارات';
+
+  @override
   String adhanFor(String prayer) {
     return 'أذان $prayer';
   }
@@ -2002,6 +2017,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get duasNone => 'لا أدعية في هذه النسخة من رفيق.';
+
+  @override
+  String get myDuas => 'أدعيتي';
+
+  @override
+  String get duasByPurpose => 'حسب الحاجة';
+
+  @override
+  String get myDuaAdd => 'اكتب دعاءً';
+
+  @override
+  String get myDuaAddDetail => 'بكلماتك، ويُحفظ على هذا الهاتف';
+
+  @override
+  String get myDuaNew => 'دعاء جديد';
+
+  @override
+  String get myDuaEdit => 'تعديل الدعاء';
+
+  @override
+  String get myDuaTitleHint => 'العنوان (اختياري)';
+
+  @override
+  String get myDuaTextHint => 'اكتب دعاءك';
+
+  @override
+  String get myDuaSave => 'حفظ';
+
+  @override
+  String get myDuaEditAction => 'تعديل';
+
+  @override
+  String get myDuaDelete => 'حذف';
+
+  @override
+  String get myDuaDeleted => 'حُذف الدعاء';
+
+  @override
+  String get myDuaDiscardTitle => 'تجاهل التعديلات؟';
+
+  @override
+  String get myDuaDiscard => 'تجاهل';
+
+  @override
+  String get myDuaKeepEditing => 'متابعة الكتابة';
+
+  @override
+  String get myDuaNotSaved => 'تعذّر الحفظ على هذا الهاتف. حاول مرة أخرى.';
 
   @override
   String duaTimes(int count) {
@@ -3207,12 +3270,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutCreditsDetail => 'من أين جاء نص القرآن والترجمات والأذكار والبيانات';
 
   @override
-  String get aboutLicences => 'التراخيص';
-
-  @override
-  String get aboutLicencesDetail => 'تراخيص الخطوط والبيانات والبرامج التي يستخدمها رفيق';
-
-  @override
   String get developerShown => 'ظهرت إعدادات المطوّر';
 
   @override
@@ -3220,4 +3277,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyContact => 'إذا راسلتَ هذا العنوان، فلا تُستخدم رسالتك إلا للرد عليك.';
+
+  @override
+  String get progressTitle => 'تقدّمك';
+
+  @override
+  String get chartConsistency => 'المداومة';
+
+  @override
+  String get chartReading => 'القراءة';
+
+  @override
+  String get chartPrayers => 'الصلاة';
+
+  @override
+  String get chartConsistencyCaption => 'صلوات كل يوم وقرآنه وأذكاره';
+
+  @override
+  String get chartPrayersCaption => 'الصلوات التي سجّلتها كل يوم';
+
+  @override
+  String daysWithDeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا سُجّل فيها شيء',
+      few: '$count أيام سُجّل فيها شيء',
+      two: 'يومان سُجّل فيهما شيء',
+      one: 'يوم واحد سُجّل فيه شيء',
+      zero: 'لا شيء مسجّل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String semConsistencyGrid(int weeks, String days) {
+    return 'مخطط المداومة، آخر $weeks أسبوعًا: $days.';
+  }
+
+  @override
+  String semPrayersGrid(int weeks, String prayers) {
+    return 'مخطط الصلاة، آخر $weeks أسبوعًا: $prayers.';
+  }
 }

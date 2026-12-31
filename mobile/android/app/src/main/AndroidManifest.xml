@@ -6,6 +6,8 @@
     <!-- The reminders and the adhan: kept across a restart of the phone.
          (POST_NOTIFICATIONS comes with flutter_local_notifications.) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- A dhikr's count complete: two short pulses (Haptics.kt, PLAN.md §53.2). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- A dhikr reminder: a small card at the top right of the screen, over
          other apps, until the user taps it ("Appear on top"). Android leaves
          it off until the user allows it; until then a dhikr is a notification
@@ -73,6 +75,17 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <!-- The prayer times in the notification bar (PrayerBar.kt, PLAN.md §53.3): moved on at
+             each prayer, and drawn again after a restart, an app update or a change of the clock. -->
+        <receiver android:exported="false" android:name=".PrayerBarReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
         <!-- The home-screen widget (PLAN.md §45, glance/RafiqGlance.kt): exported for the

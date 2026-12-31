@@ -17,6 +17,7 @@ import 'package:rafiq/core/prayer/prayer_times.dart';
 import 'package:rafiq/core/recognition/models.dart';
 import 'package:rafiq/data/day_tasks.dart';
 import 'package:rafiq/data/khatm.dart';
+import 'package:rafiq/data/my_duas.dart';
 import 'package:rafiq/data/note.dart';
 import 'package:rafiq/data/prayer_settings.dart';
 import 'package:rafiq/data/adhkar.dart' show AdhkarStore;
@@ -219,7 +220,7 @@ void main() {
 
     testWidgets('Surahs tab, dark', (tester) async {
       await launch(tester, prefs: {...readingAt(18, 10), 'theme_mode': 'dark'}, taraweeh: false);
-      await tapNav(tester, 'Surahs');
+      await openSurahs(tester);
       await expectGolden(tester, 'surahs');
     });
 
@@ -441,18 +442,19 @@ void main() {
     });
 
     /// Ayat al-Kursi in the study view, from its ayah sheet.
-    Future<void> study255(WidgetTester tester, String action) async {
+    Future<void> study255(WidgetTester tester, String? action) async {
       await settle(tester);
       final ayah = find.byWidgetPredicate((w) => w is AyahBlock && w.verse.id == loadQuran().verseId(2, 255));
       tester.widget<AyahBlock>(ayah.first).onTap!();
       await settle(tester);
-      await tester.tap(find.text(action));
+      // The start of the translation opens it; Tafsir opens the tafsir.
+      await tester.tap(action == null ? find.byKey(const ValueKey('ayah-translation-preview')) : find.text(action));
       await settle(tester);
     }
 
     testWidgets('study view: Saheeh International on 2:255, with footnotes, light', (tester) async {
       await launch(tester, prefs: {...readingAt(2, 255), 'theme_mode': 'light'}, taraweeh: false);
-      await study255(tester, 'Translation');
+      await study255(tester, null);
       await expectGolden(tester, 'study_translation');
     });
 
@@ -503,6 +505,42 @@ void main() {
       await expectGolden(tester, 'ar_reading_chart');
     });
 
+    testWidgets('progress, the Prayers chart: prayers noted and an excused week, dark', (tester) async {
+      // Three weeks of prayers before 4 November 2026: most days all five,
+      // some fewer, an excused week in between (PLAN.md §53.8).
+      final days = <String, List<String>>{};
+      const names = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      for (var i = 1; i <= 21; i++) {
+        final d = DateTime(2026, 11, 4 - i);
+        final noted = i % 5 == 0 ? 2 : (i % 3 == 0 ? 4 : 5);
+        days['${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}'] =
+            names.take(noted).toList();
+      }
+      for (final k in ['2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25', '2026-10-26']) {
+        days.remove(k);
+      }
+      await launch(
+        tester,
+        prefs: {
+          ...season(),
+          'theme_mode': 'dark',
+          'salah_log.v1': jsonEncode({
+            'v': 1,
+            'days': days,
+            'excused': [
+              {'from': '2026-10-22', 'to': '2026-10-26'}
+            ],
+            'since': '2026-10-01',
+          }),
+        },
+        taraweeh: false,
+      );
+      await openReading(tester, 'More');
+      await tester.tap(find.descendant(of: find.byType(TabBar), matching: find.text('Prayers')));
+      await settle(tester);
+      await expectGolden(tester, 'progress_prayers');
+    });
+
     testWidgets('More: the TodayCard at the top, 4 of 10 pages today, light', (tester) async {
       await launch(
         tester,
@@ -540,10 +578,10 @@ void main() {
           'adhkar_day.v1': jsonEncode({'v': 1, 'day': '2026-11-04', 'counts': counts}),
         };
 
-    Future<void> openAdhkar(WidgetTester tester, String more, String adhkar, [String? collection]) async {
+    /// The bar's Adhkar tab (PLAN.md §53.7), then [collection].
+    Future<void> openAdhkar(WidgetTester tester, String adhkar, [String? collection]) async {
       await settle(tester);
-      await tapNav(tester, more);
-      await tester.tap(find.text(adhkar));
+      await tapNav(tester, adhkar);
       await settle(tester);
       if (collection != null) {
         await tester.tap(find.text(collection));
@@ -560,13 +598,13 @@ void main() {
         },
         taraweeh: false,
       );
-      await openAdhkar(tester, 'More', 'Adhkar');
+      await openAdhkar(tester, 'Adhkar');
       await expectGolden(tester, 'adhkar');
     });
 
     testWidgets('adhkar: the morning opens on Ayat al-Kursi, light', (tester) async {
       await launch(tester, prefs: {'theme_mode': 'light'}, taraweeh: false);
-      await openAdhkar(tester, 'More', 'Adhkar', 'Morning adhkar');
+      await openAdhkar(tester, 'Adhkar', 'Morning adhkar');
       await expectGolden(tester, 'adhkar_morning');
     });
 
@@ -579,7 +617,7 @@ void main() {
         },
         taraweeh: false,
       );
-      await openAdhkar(tester, 'More', 'Adhkar', 'After prayer');
+      await openAdhkar(tester, 'Adhkar', 'After prayer');
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
       await settle(tester);
       await expectGolden(tester, 'adhkar_prayer');
@@ -595,7 +633,7 @@ void main() {
         },
         taraweeh: false,
       );
-      await openAdhkar(tester, 'المزيد', 'الأذكار', 'أذكار المساء');
+      await openAdhkar(tester, 'الأذكار', 'أذكار المساء');
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
       await settle(tester);
       await expectGolden(tester, 'ar_adhkar_evening');
@@ -743,6 +781,25 @@ void main() {
       await tester.tap(find.text(prayerTimes));
       await settle(tester);
     }
+
+    testWidgets('duas: my own duas above the purposes (PLAN.md §53.4), light', (tester) async {
+      await launch(
+        tester,
+        prefs: {
+          'theme_mode': 'light',
+          MyDuasStore.key: jsonEncode({
+            'v': 1,
+            'duas': [
+              {'id': 'a', 'title': 'For my parents', 'text': 'O Allah, have mercy on them.'},
+              {'id': 'b', 'title': '', 'text': 'For my exams, and for patience'},
+            ],
+          }),
+        },
+        taraweeh: false,
+      );
+      await openPrayer(tester, 'More', 'Duas');
+      await expectGolden(tester, 'duas_mine');
+    });
 
     testWidgets('prayer times: no place yet, location refused, light', (tester) async {
       await launch(tester, prefs: {'theme_mode': 'light'}, taraweeh: false, now: morning);

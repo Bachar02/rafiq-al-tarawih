@@ -238,10 +238,13 @@ int? ayahPayloadVerse(String payload) =>
     payload.startsWith(ayahPayloadPrefix) ? int.tryParse(payload.substring(ayahPayloadPrefix.length)) : null;
 
 /// What the native side sends when an ayah notification is tapped:
-/// `ayah:<verse id>` (android/.../Ayah.kt), and the dhikr's `adhkar`.
+/// `ayah:<verse id>` (android/.../Ayah.kt), the prayer times in the
+/// notification bar's `prayer` (android/.../PrayerBar.kt), and the dhikr's
+/// `adhkar`.
 String? payloadOfNativeOpen(String? open) {
   if (open == null) return null;
   if (open.startsWith('ayah:')) return '$ayahPayloadPrefix${open.substring(5)}';
+  if (open == adhanPayload) return adhanPayload;
   return dhikrPayload;
 }
 

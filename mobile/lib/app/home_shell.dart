@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/notifications/gentle_prompts.dart';
 import '../features/notifications/learned_screen.dart' show maybeOfferLearnedTime;
+import '../features/adhkar/adhkar_screen.dart';
 import '../features/bookmarks/bookmarks_screen.dart';
 import '../features/glance/glance_bridge.dart';
 import '../features/glance/glance_inputs.dart';
@@ -13,6 +14,7 @@ import '../features/heart/heart_controller.dart' show quranTargetsProvider;
 import '../features/listen/taraweeh_khatm_prompt.dart';
 import '../features/more/more_screen.dart';
 import '../features/navigate/navigate_screen.dart';
+import '../features/prayer/prayer_bar.dart' show prayerBarSyncProvider;
 import '../features/notifications/notify_journal.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/reader/reading_review_sheet.dart';
@@ -31,8 +33,8 @@ import 'navigation.dart';
 import 'providers.dart';
 import 'routes.dart';
 
-/// The app's frame: a labelled bar at the bottom. Read · Surahs · Bookmarks ·
-/// Taraweeh · More.
+/// The app's frame: a labelled bar at the bottom. Read · Adhkar · Bookmarks ·
+/// Taraweeh · More; the surah index opens from the reader's title.
 ///
 /// The reader is always alive underneath (its place and scroll survive a
 /// visit elsewhere); the other tabs are built fresh on each visit, so their
@@ -53,9 +55,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// Bar positions; Taraweeh sits between Bookmarks and More.
   static const _taraweeh = 3;
 
+  /// The surah index is part of reading: Read stays lit while it is open.
   static int _indexOf(HomeTab tab) => switch (tab) {
-        HomeTab.read => 0,
-        HomeTab.surahs => 1,
+        HomeTab.read || HomeTab.surahs => 0,
+        HomeTab.adhkar => 1,
         HomeTab.bookmarks => 2,
         HomeTab.more => 4,
       };
@@ -78,15 +81,20 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void _hidden() {
     _syncReminders();
     unawaited(ref.read(glanceSyncProvider).push());
+    unawaited(ref.read(prayerBarSyncProvider).push());
   }
 
   /// On screen again, perhaps in another town: a place that came from the
   /// phone's location follows it (which schedules the adhans again).
   void _shown({bool force = false}) {
+    // A new day since the adhkar were last counted: they show from zero.
+    ref.read(adhkarDayProvider.notifier).rollOver();
     _syncReminders(force: force);
     // The widget, if one is placed, as the app now stands; after a restore
     // from the restored data, at once.
     unawaited(ref.read(glanceSyncProvider).push(force: force));
+    // The prayer times in the notification bar move their month on (PLAN.md §53.3).
+    unawaited(ref.read(prayerBarSyncProvider).push(force: force));
     ref.read(prayerSettingsProvider.notifier).followLocation();
     _welcomeBack();
     _askTaraweehKhatmSoon();
@@ -301,6 +309,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     ref.listen(readingSessionProvider.select((s) => s.ask), (_, __) => _review());
     // What the home-screen widget shows changed: a new snapshot once it settles.
     ref.listen(glanceInputsProvider, (_, __) => ref.read(glanceSyncProvider).soon());
+    // The prayer times in the notification bar: a setting, the place or the language changed.
+    ref.listen(prayerSettingsProvider, (_, __) => unawaited(ref.read(prayerBarSyncProvider).push()));
+    ref.listen(appLocaleProvider, (_, __) => unawaited(ref.read(prayerBarSyncProvider).push()));
     // Each day's Quran target is kept as the day goes, heart shown or not (PLAN.md §52).
     ref.listen(quranTargetsProvider, (_, __) {});
     final l = context.l10n;
@@ -321,6 +332,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               child: TickerMode(enabled: tab == HomeTab.read, child: const ReaderScreen()),
             ),
             if (tab == HomeTab.surahs) const _SurahsTab(),
+            if (tab == HomeTab.adhkar) const AdhkarScreen(),
             if (tab == HomeTab.bookmarks) const BookmarksScreen(),
             if (tab == HomeTab.more) const MoreScreen(),
           ],
@@ -329,7 +341,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           selectedIndex: _indexOf(tab),
           onDestinationSelected: (i) => switch (i) {
             0 => tabs.select(HomeTab.read),
-            1 => tabs.select(HomeTab.surahs),
+            1 => tabs.select(HomeTab.adhkar),
             2 => tabs.select(HomeTab.bookmarks),
             _taraweeh => _openTaraweeh(),
             _ => tabs.select(HomeTab.more),
@@ -340,9 +352,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               selectedIcon: const Icon(Icons.menu_book),
               label: l.navRead,
             ),
+            // The adhkar in one tap, every morning and evening (a tester's
+            // request, PLAN.md §53.7), where the surah index was.
             NavigationDestination(
-              icon: const Icon(Icons.format_list_bulleted),
-              label: l.navSurahs,
+              icon: const Icon(Icons.wb_twilight_outlined),
+              selectedIcon: const Icon(Icons.wb_twilight),
+              label: l.adhkar,
             ),
             NavigationDestination(
               icon: const Icon(Icons.bookmarks_outlined),

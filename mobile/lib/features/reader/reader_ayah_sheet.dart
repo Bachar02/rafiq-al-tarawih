@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/components/quran_text.dart';
 import '../../app/components/sheet.dart';
+import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/text/quran_display.dart';
 import '../../data/quran.dart';
+import '../../data/study_text.dart';
 import '../../data/surah_names.dart';
 import '../../l10n/l10n.dart';
 
@@ -40,7 +43,7 @@ Future<ReaderAyahAction?> showReaderAyahSheet(
             const SizedBox(height: RubricSpace.s2),
             // First after the ayah: on a small phone the sheet stops at 70%
             // of the screen, and the meaning is what most taps come for.
-            const _Meaning(),
+            _Meaning(verse: verse),
             const SizedBox(height: RubricSpace.s3),
             if (bookmarked)
               OutlinedButton.icon(
@@ -92,12 +95,21 @@ String ayahClipboardText(Verse verse, SurahNames names) =>
 Future<void> copyAyah(Verse verse, SurahNames names) =>
     Clipboard.setData(ClipboardData(text: ayahClipboardText(verse, names)));
 
-/// Translation and tafsir, which open the study view.
-class _Meaning extends StatelessWidget {
-  const _Meaning();
+/// Translation and tafsir, which open the study view: the start of the
+/// translation with a Tafsir button when it is in (PLAN.md §53.6), else the
+/// two buttons alone.
+class _Meaning extends ConsumerWidget {
+  const _Meaning({required this.verse});
+
+  final Verse verse;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final source = ref.watch(studySourceProvider(StudyKind.translation));
+    final text = source == null ? null : ref.watch(studyTextProvider(source.key)).value?.ayah(verse.id).text.trim();
+    if (source != null && text != null && text.isNotEmpty) {
+      return _TranslationPreview(source: source, text: text);
+    }
     final l = context.l10n;
     final c = context.colors;
     return Column(
@@ -132,6 +144,79 @@ class _Meaning extends StatelessWidget {
         ),
         Divider(color: c.hairline),
       ],
+    );
+  }
+}
+
+/// The start of the ayah's translation, right under it: the meaning without
+/// a second step. A tap opens the study view, with the whole text, its
+/// footnotes, its credit and the tafsir below; Tafsir opens it there. It
+/// takes the place of the two buttons, so the sheet's other actions stay
+/// where they were on a small phone.
+class _TranslationPreview extends StatelessWidget {
+  const _TranslationPreview({required this.source, required this.text});
+
+  final StudySource source;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final ui = Localizations.localeOf(context).languageCode;
+    final arabic = source.language == 'ar';
+    // Two lines on a short phone, three where there is room.
+    final lines = MediaQuery.sizeOf(context).height >= 800 ? 3 : 2;
+    final radius = BorderRadius.circular(RubricRadius.md);
+    return Padding(
+      padding: const EdgeInsets.only(top: RubricSpace.s1),
+      child: Material(
+        color: c.surface,
+        borderRadius: radius,
+        child: InkWell(
+          key: const ValueKey('ayah-translation-preview'),
+          borderRadius: radius,
+          onTap: () => Navigator.pop(context, ReaderAyahAction.translation),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(RubricSpace.s3, RubricSpace.s3, 0, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: RubricSpace.s3),
+                  child: Directionality(
+                    textDirection: source.direction,
+                    child: Text(
+                      text,
+                      locale: Locale(source.language),
+                      maxLines: lines,
+                      overflow: TextOverflow.ellipsis,
+                      style: (arabic ? RubricText.labelAr : RubricText.label).copyWith(color: c.ink),
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        source.name(ui),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: RubricText.caption.copyWith(color: c.inkSecondary),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => Navigator.pop(context, ReaderAyahAction.tafsir),
+                      icon: const Icon(Icons.menu_book_outlined, size: 18),
+                      label: Text(l.tafsir),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

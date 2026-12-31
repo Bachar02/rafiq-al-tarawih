@@ -150,7 +150,7 @@ void main() {
     final mid = quran.pages.start(11) + 2;
     final container = await launch(tester, prefs: {...khatmPrefs(planWith(read: pages(1, 10))), ...readerAt(mid)});
     await tester.pumpAndSettle();
-    await tapNav(tester, 'Surahs');
+    await openSurahs(tester);
     await tester.pumpAndSettle();
     h.reminders.tap(readingPayload);
     await tester.pumpAndSettle();

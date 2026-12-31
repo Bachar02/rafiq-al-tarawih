@@ -152,7 +152,7 @@ void main() {
 
       testWidgets('Go to and search', (tester) async {
         await launch(tester, {'theme_mode': theme});
-        await tapNav(tester, 'Surahs');
+        await openSurahs(tester);
         await meetsGuidelines(tester);
         await tapNav(tester, 'Bookmarks');
         await meetsGuidelines(tester);
@@ -216,19 +216,17 @@ void main() {
         await launch(tester, {'theme_mode': theme});
         tester.widget<AyahBlock>(find.byWidgetPredicate((w) => w is AyahBlock && w.verse.id == 2)).onTap!();
         await settle(tester);
-        await meetsGuidelines(tester); // the ayah sheet, Translation and Tafsir live
-        await tester.ensureVisible(find.text('Translation'));
+        await meetsGuidelines(tester); // the ayah sheet, the translation's start and Tafsir live
+        await tester.tap(find.byKey(const ValueKey('ayah-translation-preview')));
         await settle(tester);
-        await tester.tap(find.text('Translation'));
-        await settle(tester);
-        expect(find.textContaining('QuranEnc.com'), findsOneWidget);
-        await meetsGuidelines(tester);
-        await tester.tap(find.text('Tafsir'));
-        await settle(tester);
+        expect(find.textContaining('QuranEnc.com'), findsNWidgets(2), reason: 'the translation, then the tafsir');
         await meetsGuidelines(tester);
         await tester.tap(find.byTooltip('Choose the text'));
         await settle(tester);
-        await meetsGuidelines(tester);
+        await meetsGuidelines(tester); // which text
+        await tester.tap(find.text('Tafsir'));
+        await settle(tester);
+        await meetsGuidelines(tester); // which tafsir
       });
 
       testWidgets('the reading chart and the daily reminder', (tester) async {
@@ -369,8 +367,7 @@ void main() {
           'theme_mode': theme,
           'adhkar_day.v1': '{"v":1,"day":"2026-11-04","counts":{"prayer/pr01":1,"prayer/pr04":5}}',
         });
-        await tapNav(tester, 'More');
-        await tester.tap(find.text('Adhkar'));
+        await tapNav(tester, 'Adhkar');
         await settle(tester);
         await meetsGuidelines(tester);
         await tester.tap(find.text('After prayer'));
@@ -380,8 +377,7 @@ void main() {
 
       testWidgets('dhikr reminders: the setting and how often', (tester) async {
         await launch(tester, {'theme_mode': theme, 'dhikr_reminders_on': true});
-        await tapNav(tester, 'More');
-        await tester.tap(find.text('Adhkar'));
+        await tapNav(tester, 'Adhkar');
         await settle(tester);
         await tester.ensureVisible(find.text('How often'));
         await settle(tester);
@@ -428,10 +424,13 @@ void main() {
         await meetsGuidelines(tester);
         await tester.tapAt(const Offset(20, 20)); // close the sheet
         await settle(tester);
+        await tester.scrollUntilVisible(find.text('The adhan may come late'), 200,
+            scrollable: find.byType(Scrollable).first);
+        await settle(tester);
+        await meetsGuidelines(tester); // the notice, the recording
         await tester.scrollUntilVisible(find.text('Adjust the times'), 200, scrollable: find.byType(Scrollable).first);
         await settle(tester);
-        expect(find.text('The adhan may come late'), findsOneWidget);
-        await meetsGuidelines(tester); // the notice, the recording, the calculation
+        await meetsGuidelines(tester); // the notification bar, the calculation
         await tester.tap(find.text('Method'));
         await settle(tester);
         expect(find.text('Automatic: Tunisia'), findsOneWidget);
@@ -444,7 +443,7 @@ void main() {
         await meetsGuidelines(tester);
       });
 
-      testWidgets('My Day: the day, the editor, the summary on Prayer times', (tester) async {
+      testWidgets('My Day: the day, the editor, its row in More', (tester) async {
         await launch(tester, {'theme_mode': theme, ...prayerPrefs, ...myDayPrefs});
         h.reminders.exact = false; // the notice about late reminders shows
         await tapNav(tester, 'More');
@@ -470,12 +469,10 @@ void main() {
         await settle(tester);
         await tester.pageBack();
         await settle(tester);
-        await tester.tap(find.text('Prayer times'));
-        await settle(tester);
-        await tester.scrollUntilVisible(find.byKey(const ValueKey('my-day-summary')), 200,
+        await tester.scrollUntilVisible(find.byKey(const ValueKey('my-day-row')), 200,
             scrollable: find.byType(Scrollable).first);
         await settle(tester);
-        await meetsGuidelines(tester);
+        await meetsGuidelines(tester); // More, with My Day's row
       });
 
       testWidgets('My Day without a place: the waiting task and the notice', (tester) async {
@@ -636,9 +633,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {});
-    await tapNav(tester, 'More');
-    await scrollMoreTo(tester, 'Adhkar'); // under the TodayCard at 200%
-    await tester.tap(find.text('Adhkar'));
+    await tapNav(tester, 'Adhkar');
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'adhkar screen');
     await tester.ensureVisible(find.text('Before sleep'));
@@ -656,9 +651,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {'dhikr_reminders_on': true});
-    await tapNav(tester, 'More');
-    await scrollMoreTo(tester, 'Adhkar'); // under the TodayCard at 200%
-    await tester.tap(find.text('Adhkar'));
+    await tapNav(tester, 'Adhkar');
     await settle(tester);
     await tester.scrollUntilVisible(find.text('How often'), 200, scrollable: find.byType(Scrollable).first);
     await settle(tester);
@@ -738,11 +731,11 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Tafsir'));
     await settle(tester);
-    expect(tester.takeException(), isNull, reason: 'study view, tafsir');
-    await tester.tap(find.text('Translation'));
-    await settle(tester);
-    expect(tester.takeException(), isNull, reason: 'study view, translation');
+    expect(tester.takeException(), isNull, reason: 'study view, scrolled to the tafsir');
     await tester.tap(find.byTooltip('Choose the text'));
+    await settle(tester);
+    expect(tester.takeException(), isNull, reason: 'which text');
+    await tester.tap(find.text('Translation'));
     await settle(tester);
     expect(find.text('Choose a translation'), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'source sheet');
@@ -804,7 +797,9 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await launch(tester, {'daily_goal_pages': 20});
     expect(tester.takeException(), isNull, reason: 'reader');
-    for (final tab in ['Surahs', 'Bookmarks', 'More', 'Read']) {
+    await openSurahs(tester);
+    expect(tester.takeException(), isNull, reason: 'Surahs');
+    for (final tab in ['Adhkar', 'Bookmarks', 'More', 'Read']) {
       await tapNav(tester, tab);
       expect(tester.takeException(), isNull, reason: tab);
     }

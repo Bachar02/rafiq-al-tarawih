@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/components/quran_text.dart' show Basmala, basmalaFor;
@@ -84,13 +83,15 @@ class _DhikrListScreenState extends ConsumerState<DhikrListScreen> {
     final reduced = RubricMotion.reduced(context);
     if (controller.today.isDone(_collection, dhikr)) return;
     await controller.count(_collection, dhikr);
-    // A tick for each count, felt without looking; a firmer one when done.
+    // A tick for each count, felt without looking; when done, two short
+    // pulses felt whatever the phone's touch vibration (PLAN.md §53.2).
+    final haptics = ref.read(hapticsProvider);
     if (!controller.today.isDone(_collection, dhikr)) {
-      unawaited(HapticFeedback.selectionClick());
+      unawaited(haptics.tick());
       return;
     }
     // Done: on to the next one still to say.
-    unawaited(HapticFeedback.mediumImpact());
+    unawaited(haptics.done());
     final day = controller.today;
     final next = items.skip(index + 1).where((d) => !day.isDone(_collection, d)).firstOrNull;
     final target = next == null ? null : _keys[next.id]?.currentContext;

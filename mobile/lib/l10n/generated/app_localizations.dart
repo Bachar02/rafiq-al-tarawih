@@ -2661,6 +2661,36 @@ abstract class AppLocalizations {
   /// **'Adhan on'**
   String get adhanSet;
 
+  /// Prayer times: the group of the prayer times in the notification bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification bar'**
+  String get prayerBarGroup;
+
+  /// Prayer times: the switch for a quiet notification that stays in the shade with the day's five prayers and a countdown to the next.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times in the notification bar'**
+  String get prayerBar;
+
+  /// Prayer times: under the notification bar switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s prayers and the time left until the next, always at hand'**
+  String get prayerBarDetail;
+
+  /// The notification channel's name in Android's settings for the notification-bar prayer times.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get prayerBarChannel;
+
+  /// Snackbar after the notification-bar prayer times are turned on.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times are in the notification bar'**
+  String get prayerBarSet;
+
   /// No description provided for @adhanFor.
   ///
   /// In en, this message translates to:
@@ -3242,6 +3272,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No duas in this version of Rafiq.'**
   String get duasNone;
+
+  /// Duas screen: the group of the user's own duas, written by them.
+  ///
+  /// In en, this message translates to:
+  /// **'My duas'**
+  String get myDuas;
+
+  /// Duas screen: the group of the bundled duas, by purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'By purpose'**
+  String get duasByPurpose;
+
+  /// Duas screen: the row that opens a new dua of the user's own.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a dua'**
+  String get myDuaAdd;
+
+  /// Under 'Write a dua'.
+  ///
+  /// In en, this message translates to:
+  /// **'In your own words, kept on this phone'**
+  String get myDuaAddDetail;
+
+  /// Title of the screen where the user writes a new dua.
+  ///
+  /// In en, this message translates to:
+  /// **'New dua'**
+  String get myDuaNew;
+
+  /// Title of the screen where the user edits one of their duas.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dua'**
+  String get myDuaEdit;
+
+  /// Hint of the optional title field of the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get myDuaTitleHint;
+
+  /// Hint of the text field of the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your dua'**
+  String get myDuaTextHint;
+
+  /// Saves the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get myDuaSave;
+
+  /// Tooltip: edit the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get myDuaEditAction;
+
+  /// Tooltip: delete the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get myDuaDelete;
+
+  /// Snackbar after the user deletes one of their duas (with Undo).
+  ///
+  /// In en, this message translates to:
+  /// **'Dua deleted'**
+  String get myDuaDeleted;
+
+  /// Asked when leaving the dua editor with unsaved changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get myDuaDiscardTitle;
+
+  /// Leaves the dua editor without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get myDuaDiscard;
+
+  /// Stays in the dua editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get myDuaKeepEditing;
+
+  /// The phone refused to save the user's dua.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save on this phone. Try again.'**
+  String get myDuaNotSaved;
 
   /// No description provided for @duaTimes.
   ///
@@ -5139,18 +5265,6 @@ abstract class AppLocalizations {
   /// **'Where the Quran text, translations, adhkar and data come from'**
   String get aboutCreditsDetail;
 
-  /// Settings → About: Flutter's licence page.
-  ///
-  /// In en, this message translates to:
-  /// **'Licences'**
-  String get aboutLicences;
-
-  /// No description provided for @aboutLicencesDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'The licences of the fonts, data and software Rafiq uses'**
-  String get aboutLicencesDetail;
-
   /// Snackbar after the seventh tap on the version.
   ///
   /// In en, this message translates to:
@@ -5168,6 +5282,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you write to this address, your message is used only to answer you.'**
   String get privacyContact;
+
+  /// Title of the progress screen when it has more than the reading chart (PLAN.md §53.8).
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get progressTitle;
+
+  /// Progress screen tab (PLAN.md §53.8): each day's prayers, Quran and adhkar together.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get chartConsistency;
+
+  /// Progress screen tab (PLAN.md §53.8): pages read each day.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get chartReading;
+
+  /// Progress screen tab (PLAN.md §53.8): prayers noted each day.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers'**
+  String get chartPrayers;
+
+  /// Progress screen (PLAN.md §53.8): under the Consistency tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Each day’s prayers, Quran and adhkar'**
+  String get chartConsistencyCaption;
+
+  /// Progress screen (PLAN.md §53.8): under the Prayers tab. Never a judgement: a prayer not noted is only not noted.
+  ///
+  /// In en, this message translates to:
+  /// **'The prayers you noted each day'**
+  String get chartPrayersCaption;
+
+  /// Progress screen (PLAN.md §53.8): for the screen reader's chart label.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{nothing noted} =1{1 day with something noted} other{{count} days with something noted}}'**
+  String daysWithDeeds(int count);
+
+  /// Screen reader label of the Consistency chart (PLAN.md §53.8).
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency chart, the last {weeks} weeks: {days}.'**
+  String semConsistencyGrid(int weeks, String days);
+
+  /// Screen reader label of the Prayers chart (PLAN.md §53.8): prayers = a count of prayers noted, as heartDayPrayerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers chart, the last {weeks} weeks: {prayers}.'**
+  String semPrayersGrid(int weeks, String prayers);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

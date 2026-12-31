@@ -111,7 +111,7 @@ void main() {
 
   testWidgets('the surah index opens a surah at its header', (tester) async {
     final container = await launch(tester);
-    await tapNav(tester, 'Surahs');
+    await openSurahs(tester);
     await tester.enterText(find.byType(TextField), 'Kahf');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Al-Kahf'));
@@ -160,6 +160,8 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     await launch(tester);
     tester.widget<AyahBlock>(ayah(2)).onTap!();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Copy the ayah')); // last in the sheet
     await tester.pumpAndSettle();
     await tester.tap(find.text('Copy the ayah'));
     await tester.pumpAndSettle();
@@ -231,7 +233,7 @@ void main() {
 
   testWidgets('go to a juz, then to a page', (tester) async {
     final container = await launch(tester);
-    await tapNav(tester, 'Surahs');
+    await openSurahs(tester);
     await tester.ensureVisible(find.text('Juz'));
     await tester.tap(find.text('Juz'));
     await tester.pumpAndSettle();
@@ -239,7 +241,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(readingPositionProvider), id(2, 142));
 
-    await tapNav(tester, 'Surahs');
+    await openSurahs(tester);
     await tester.ensureVisible(find.text('Pages'));
     await tester.tap(find.text('Pages'));
     await tester.pumpAndSettle();

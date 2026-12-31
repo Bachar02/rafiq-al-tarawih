@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/components/choice_sheet.dart';
 import '../../app/components/quran_text.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -9,16 +10,20 @@ import '../../data/study_text.dart';
 import '../../l10n/l10n.dart';
 import 'study_source_sheet.dart';
 
-/// The meaning of one ayah at a time: the ayah, then its translation or its
-/// tafsir, exactly as published, with the publisher and version under it.
+/// The meaning of one ayah at a time: the ayah, then its translation, then
+/// its tafsir (PLAN.md §53.6: one page, no switching), each exactly as
+/// published, with the publisher and version under it.
 ///
-/// Swipe (or use the buttons) to move to the next or previous ayah, across
-/// surahs. The reader underneath does not move: this is a study view, not a
-/// second reading position.
+/// Opened for the tafsir ([kind]), the first page scrolls to it once both
+/// texts are in. Swipe (or use the buttons) to move to the next or previous
+/// ayah, across surahs. The reader underneath does not move: this is a study
+/// view, not a second reading position.
 class StudyScreen extends ConsumerStatefulWidget {
   const StudyScreen({super.key, required this.verseId, this.kind = StudyKind.translation});
 
   final int verseId;
+
+  /// Which part the user asked for: the tafsir is scrolled to.
   final StudyKind kind;
 
   @override
@@ -28,7 +33,9 @@ class StudyScreen extends ConsumerStatefulWidget {
 class _StudyScreenState extends ConsumerState<StudyScreen> {
   late final PageController _pages = PageController(initialPage: widget.verseId - 1);
   late int _verseId = widget.verseId;
-  late StudyKind _kind = widget.kind;
+
+  /// The tafsir asked for has been scrolled to (once, on the first page).
+  late bool _focused = widget.kind != StudyKind.tafsir;
 
   @override
   void dispose() {
@@ -42,13 +49,35 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
     _pages.animateToPage(target - 1, duration: RubricMotion.settle, curve: RubricMotion.standard);
   }
 
+  /// Which text to change, the translation or the tafsir, then the list.
+  /// Nothing is ticked: both are shown, neither is "the current one".
+  Future<void> _chooseText() async {
+    final l = context.l10n;
+    final kinds = [
+      for (final k in StudyKind.values)
+        if (ref.read(studySourceProvider(k)) != null) k,
+    ];
+    final kind = kinds.length == 1
+        ? kinds.single
+        : await showChoiceSheet<StudyKind?>(
+            context,
+            title: l.chooseText,
+            options: kinds,
+            current: null,
+            label: (k) => k == StudyKind.translation ? l.translation : l.tafsir,
+            detail: (k) => ref.read(studySourceProvider(k!))?.name(l.localeName),
+          );
+    if (kind != null && mounted) await chooseStudySource(context, ref, kind);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final quran = ref.watch(quranProvider);
     final names = ref.watch(surahNamesProvider);
     final verse = quran.verse(_verseId);
-    final source = ref.watch(studySourceProvider(_kind));
+    final any = ref.watch(studySourceProvider(StudyKind.translation)) != null ||
+        ref.watch(studySourceProvider(StudyKind.tafsir)) != null;
     return Scaffold(
       appBar: AppBar(
         // The ayah's reference, compact: a title that changes with every
@@ -61,41 +90,25 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
           IconButton(
             tooltip: l.chooseText,
             icon: const Icon(Icons.library_books_outlined),
-            onPressed: source == null ? null : () => chooseStudySource(context, ref, _kind),
+            onPressed: any ? _chooseText : null,
           ),
         ],
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(RubricSpace.gutter, RubricSpace.s2, RubricSpace.gutter, 0),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<StudyKind>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: StudyKind.translation,
-                    icon: const Icon(Icons.translate, size: 18),
-                    label: Text(l.translation),
-                  ),
-                  ButtonSegment(
-                    value: StudyKind.tafsir,
-                    icon: const Icon(Icons.menu_book_outlined, size: 18),
-                    label: Text(l.tafsir),
-                  ),
-                ],
-                selected: {_kind},
-                onSelectionChanged: (s) => setState(() => _kind = s.first),
-              ),
-            ),
-          ),
           Expanded(
             child: PageView.builder(
               controller: _pages,
               itemCount: Quran.verseCount,
-              onPageChanged: (i) => setState(() => _verseId = i + 1),
-              itemBuilder: (context, i) => _StudyPage(verse: quran.verse(i + 1), kind: _kind),
+              onPageChanged: (i) => setState(() {
+                _verseId = i + 1;
+                _focused = true;
+              }),
+              itemBuilder: (context, i) => _StudyPage(
+                verse: quran.verse(i + 1),
+                focusTafsir: !_focused && i + 1 == widget.verseId,
+                onFocused: () => _focused = true,
+              ),
             ),
           ),
           _StepBar(
@@ -108,44 +121,83 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
   }
 }
 
-/// One ayah and its text, scrolling as one column.
-class _StudyPage extends ConsumerWidget {
-  const _StudyPage({required this.verse, required this.kind});
+/// One ayah, its translation and its tafsir, scrolling as one column.
+class _StudyPage extends ConsumerStatefulWidget {
+  const _StudyPage({required this.verse, required this.focusTafsir, required this.onFocused});
 
   final Verse verse;
-  final StudyKind kind;
+
+  /// Scroll to the tafsir once both texts are in, then say so.
+  final bool focusTafsir;
+  final VoidCallback onFocused;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_StudyPage> createState() => _StudyPageState();
+}
+
+class _StudyPageState extends ConsumerState<_StudyPage> {
+  final _tafsirKey = GlobalKey();
+  bool _scrolled = false;
+
+  void _focus(bool ready) {
+    if (!widget.focusTafsir || _scrolled || !ready) return;
+    _scrolled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _tafsirKey.currentContext;
+      if (target == null || !target.mounted) return;
+      Scrollable.ensureVisible(target, duration: RubricMotion.settle, curve: RubricMotion.standard);
+      widget.onFocused();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final scale = ref.watch(settingsProvider.select((s) => s.textScale));
-    final source = ref.watch(studySourceProvider(kind));
     final c = context.colors;
+    final l = context.l10n;
+    final verse = widget.verse;
+    final parts = [
+      for (final kind in StudyKind.values)
+        if (ref.watch(studySourceProvider(kind)) case final source?)
+          (kind, source, ref.watch(studyTextProvider(source.key))),
+    ];
+    // Both texts in (or failed): the tafsir's place is final.
+    _focus(parts.every((p) => !p.$3.isLoading));
+    // A column, not a lazy list: the tafsir must be laid out to be scrolled
+    // to, and one ayah's texts are short enough to build at once.
     return SelectionArea(
-      child: ListView(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(RubricSpace.gutter, RubricSpace.s4, RubricSpace.gutter, RubricSpace.s8),
-        children: [
-          AyahBlock(
-            verse: verse,
-            tone: AyahTone.reading,
-            // Smaller than the reader's column: the meaning is what this
-            // view is for, and it should start on the first screen.
-            fontSize: 22 * scale,
-            justify: false,
-          ),
-          Divider(height: RubricSpace.s8, color: c.hairline),
-          if (source != null)
-            ref.watch(studyTextProvider(source.key)).when(
-                  data: (text) => StudyAyahText(source: source, ayah: text.ayah(verse.id)),
-                  loading: () => const Padding(
-                    padding: EdgeInsets.all(RubricSpace.s8),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  error: (_, __) => Text(
-                    context.l10n.textLoadFailed,
-                    style: RubricText.label.copyWith(color: c.inkSecondary),
-                  ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AyahBlock(
+              verse: verse,
+              tone: AyahTone.reading,
+              // Smaller than the reader's column: the meaning is what this
+              // view is for, and it should start on the first screen.
+              fontSize: 22 * scale,
+              justify: false,
+            ),
+            for (final (kind, source, text) in parts) ...[
+              Divider(height: RubricSpace.s8, color: c.hairline),
+              Text(
+                key: kind == StudyKind.tafsir ? _tafsirKey : null,
+                (kind == StudyKind.translation ? l.translation : l.tafsir).toUpperCase(),
+                style: RubricText.overlineFor(context).copyWith(color: c.inkSecondary),
+              ),
+              const SizedBox(height: RubricSpace.s3),
+              text.when(
+                data: (t) => StudyAyahText(source: source, ayah: t.ayah(verse.id)),
+                loading: () => const Padding(
+                  padding: EdgeInsets.all(RubricSpace.s8),
+                  child: Center(child: CircularProgressIndicator()),
                 ),
-        ],
+                error: (_, __) => Text(l.textLoadFailed, style: RubricText.label.copyWith(color: c.inkSecondary)),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

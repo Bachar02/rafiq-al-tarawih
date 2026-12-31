@@ -21,7 +21,9 @@ DateTime gridStart(DateTime today, int weeks, int firstDayOfWeek) {
 
 /// Days as squares, one column per week, today's week last (on the inline
 /// end: the right, or the left in right-to-left layouts), each shaded by the
-/// pages read that day ([readingLevel]). Today has a ring.
+/// pages read that day ([readingLevel]), or by any level of the day
+/// ([ReadingGrid.days]: the progress screen's other charts, PLAN.md §53.8).
+/// Today has a ring.
 ///
 /// A picture to the screen reader: [semanticLabel] says what it shows, and
 /// the screens put the same facts in words beside it.
@@ -37,6 +39,30 @@ class ReadingGrid extends StatelessWidget {
     this.selected,
     this.onDay,
   })  : levels = null,
+        today = null,
+        lastDay = null,
+        levelOf = null,
+        hollowOn = null,
+        data = null;
+
+  /// Each day's level (0–4) by [levelOf], up to [lastDay]; a day for which
+  /// [hollowOn] is true is drawn as an outline (excused: neither empty nor
+  /// full). [data] is what the levels come from: a new one repaints.
+  const ReadingGrid.days({
+    super.key,
+    required DateTime this.lastDay,
+    required int Function(DateTime day) this.levelOf,
+    required Object this.data,
+    required this.weeks,
+    required this.semanticLabel,
+    this.hollowOn,
+    this.cell = 12,
+    this.gap = 3,
+    this.months = false,
+    this.selected,
+    this.onDay,
+  })  : stats = null,
+        levels = null,
         today = null;
 
   /// The grid from levels already decided (the glance snapshot's
@@ -53,9 +79,20 @@ class ReadingGrid extends StatelessWidget {
   })  : stats = null,
         months = false,
         selected = null,
-        onDay = null;
+        onDay = null,
+        lastDay = null,
+        levelOf = null,
+        hollowOn = null,
+        data = null;
 
   final ReadingStats? stats;
+
+  /// [ReadingGrid.days]: the last day drawn, each day's level, the days
+  /// drawn hollow, and what they come from.
+  final DateTime? lastDay;
+  final int Function(DateTime day)? levelOf;
+  final bool Function(DateTime day)? hollowOn;
+  final Object? data;
 
   /// Each cell's level (0–4), -1 for a day not drawn.
   final List<int>? levels;
@@ -104,13 +141,18 @@ class ReadingGrid extends StatelessWidget {
         ),
       );
     }
-    final stats = this.stats!;
+    final stats = this.stats;
+    final last = stats?.today ?? lastDay!;
+    final levelOf = stats == null ? this.levelOf! : (DateTime d) => readingLevel(stats.pagesOn(d));
     final firstDay = MaterialLocalizations.of(context).firstDayOfWeekIndex;
-    final first = gridStart(stats.today, weeks, firstDay);
+    final first = gridStart(last, weeks, firstDay);
     final size = Size(weeks * (cell + gap) - gap, 7 * (cell + gap) - gap + (months ? _monthRow : 0));
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final painter = _GridPainter(
-      stats: stats,
+      last: last,
+      levelOf: levelOf,
+      hollowOn: hollowOn,
+      data: stats ?? data!,
       first: first,
       weeks: weeks,
       cell: cell,
@@ -131,7 +173,7 @@ class ReadingGrid extends StatelessWidget {
       final col = x ~/ (cell + gap), row = y ~/ (cell + gap);
       if (col >= weeks || row >= 7) return null;
       final day = DateTime(first.year, first.month, first.day + col * 7 + row);
-      return day.isAfter(stats.today) ? null : day;
+      return day.isAfter(last) ? null : day;
     }
 
     return Semantics(
@@ -211,7 +253,10 @@ class _LevelsPainter extends CustomPainter {
 
 class _GridPainter extends CustomPainter {
   _GridPainter({
-    required this.stats,
+    required this.last,
+    required this.levelOf,
+    required this.hollowOn,
+    required this.data,
     required this.first,
     required this.weeks,
     required this.cell,
@@ -225,7 +270,10 @@ class _GridPainter extends CustomPainter {
     required this.selected,
   });
 
-  final ReadingStats stats;
+  final DateTime last;
+  final int Function(DateTime day) levelOf;
+  final bool Function(DateTime day)? hollowOn;
+  final Object data;
   final DateTime first;
   final int weeks;
   final double cell;
@@ -250,15 +298,23 @@ class _GridPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..color = ring;
+    final hollow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = shades[2];
     final radius = Radius.circular(cell / 4);
     for (var col = 0; col < weeks; col++) {
       for (var row = 0; row < 7; row++) {
         final day = DateTime(first.year, first.month, first.day + col * 7 + row);
-        if (day.isAfter(stats.today)) break;
+        if (day.isAfter(last)) break;
         final rect = Rect.fromLTWH(_x(size, col), top + row * (cell + gap), cell, cell);
-        fill.color = shades[readingLevel(stats.pagesOn(day))];
-        canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), fill);
-        if (day == stats.today || day == selected) {
+        if (hollowOn?.call(day) ?? false) {
+          canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(0.75), radius), hollow);
+        } else {
+          fill.color = shades[levelOf(day).clamp(0, shades.length - 1)];
+          canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), fill);
+        }
+        if (day == last || day == selected) {
           canvas.drawRRect(RRect.fromRectAndRadius(rect.inflate(1.5), radius), outline);
         }
         if (top > 0 && day.day == 1) _month(canvas, size, col, day);
@@ -278,7 +334,8 @@ class _GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GridPainter old) =>
-      old.stats != stats ||
+      old.data != data ||
+      old.last != last ||
       old.first != first ||
       old.weeks != weeks ||
       old.rtl != rtl ||

@@ -6,6 +6,11 @@ import '../theme.dart';
 /// `radius-sheet`, grab handle in `hairline` (all from the theme), and at most
 /// 70% of the screen tall so the current ayah stays visible above it.
 /// Dismissed by drag, scrim tap or the system back gesture.
+///
+/// The sheet's surface reaches the bottom edge, but its content stays above
+/// Android's navigation bar (PLAN.md §53.1): from Android 15 the app draws
+/// under it, and `useSafeArea` keeps only the top, left and right clear. Where
+/// the phone reports no bar (Android 14 and older), nothing is added.
 Future<T?> showRubricSheet<T>(BuildContext context, {required WidgetBuilder builder, bool expand = false}) {
   final maxHeight = MediaQuery.sizeOf(context).height * 0.7;
   return showModalBottomSheet<T>(
@@ -13,7 +18,10 @@ Future<T?> showRubricSheet<T>(BuildContext context, {required WidgetBuilder buil
     isScrollControlled: true,
     useSafeArea: true,
     constraints: BoxConstraints(maxHeight: maxHeight),
-    builder: (context) => expand ? SizedBox(height: maxHeight, child: builder(context)) : builder(context),
+    builder: (context) {
+      final content = SafeArea(top: false, left: false, right: false, child: Builder(builder: builder));
+      return expand ? SizedBox(height: maxHeight, child: content) : content;
+    },
   );
 }
 

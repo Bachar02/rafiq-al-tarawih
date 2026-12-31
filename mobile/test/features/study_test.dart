@@ -10,6 +10,8 @@ import 'package:rafiq/app/components/quran_text.dart';
 import 'package:rafiq/data/quran.dart';
 import 'package:rafiq/data/settings.dart';
 import 'package:rafiq/data/study_text.dart';
+import 'package:rafiq/app/routes.dart';
+import 'package:rafiq/features/reader/reader_screen.dart';
 import 'package:rafiq/features/study/study_screen.dart';
 
 import '../support/app_nav.dart';
@@ -126,24 +128,66 @@ void main() {
       await settle(tester);
     }
 
+    /// Tap ayah [id] in the reader, then the start of its translation.
+    Future<void> fromPreview(WidgetTester tester, int id) async {
+      tester.widget<AyahBlock>(find.byWidgetPredicate((w) => w is AyahBlock && w.verse.id == id)).onTap!();
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('ayah-translation-preview')));
+      await settle(tester);
+    }
+
     Future<String> textOf(String key, int id) async => (await loadStudyTextFile(source(key))).ayah(id).text.trim();
 
-    testWidgets('the ayah sheet opens the translation, credited, and Tafsir switches to the tafsir', (tester) async {
+    testWidgets('the ayah sheet shows the start of the translation, and it opens it with the tafsir', (tester) async {
       await launch(tester);
-      await fromAyahSheet(tester, 2, 'Translation');
+      tester.widget<AyahBlock>(find.byWidgetPredicate((w) => w is AyahBlock && w.verse.id == 2)).onTap!();
+      await settle(tester);
+      final preview = find.byKey(const ValueKey('ayah-translation-preview'));
+      expect(find.descendant(of: preview, matching: find.text(await textOf('english_saheeh', 2))), findsOneWidget);
+      expect(find.descendant(of: preview, matching: find.text('Saheeh International')), findsOneWidget);
+      await tester.tap(preview);
+      await settle(tester);
+
+      // One page: the translation, credited, then the tafsir, credited.
       expect(find.byType(StudyScreen), findsOneWidget);
       expect(find.text('Al-Fatiha 1:2'), findsOneWidget);
+      expect(find.text('TRANSLATION'), findsOneWidget);
       expect(find.text(await textOf('english_saheeh', 2)), findsOneWidget);
       expect(find.text('Saheeh International'), findsOneWidget);
       expect(find.text('Noor International Center · version 1.1.2 · QuranEnc.com'), findsOneWidget);
       expect(find.textContaining('it is not the Quran itself'), findsOneWidget);
-
-      await tester.tap(find.text('Tafsir'));
-      await settle(tester);
+      expect(find.text('TAFSIR'), findsOneWidget);
       expect(find.text(await textOf('arabic_moyassar', 2)), findsOneWidget);
       expect(find.text('In Arabic'), findsOneWidget, reason: 'no English tafsir: the Arabic one says so');
       expect(find.text('King Fahd Glorious Quran Printing Complex · version 1.0.0 · QuranEnc.com'), findsOneWidget);
-      expect(find.textContaining('it is not the Quran itself'), findsNothing);
+      expect(tester.getTopLeft(find.text('TRANSLATION')).dy, lessThan(tester.getTopLeft(find.text('TAFSIR')).dy));
+    });
+
+    testWidgets('opened for the tafsir, the page is scrolled to it; for the translation, it starts at the top',
+        (tester) async {
+      await launch(tester);
+      // Al-Baqarah 2:255, whose texts are longer than the screen.
+      const ayatAlKursi = 7 + 255; // after the seven ayahs of Al-Fatiha
+      unawaited(AppRoutes.study(tester.element(find.byType(ReaderScreen)), verseId: ayatAlKursi));
+      await settle(tester);
+      final list = find.descendant(of: find.byType(StudyScreen), matching: find.byType(Scrollable)).last;
+      expect(tester.state<ScrollableState>(list).position.pixels, 0);
+      await tester.pageBack();
+      await settle(tester);
+
+      unawaited(
+          AppRoutes.study(tester.element(find.byType(ReaderScreen)), verseId: ayatAlKursi, kind: StudyKind.tafsir));
+      await settle(tester);
+      final top = tester.getTopLeft(find.text('TAFSIR')).dy;
+      expect(top, greaterThan(0));
+      expect(top, lessThan(400), reason: 'the tafsir is in view, near the top');
+      expect(
+          tester
+              .state<ScrollableState>(
+                  find.descendant(of: find.byType(StudyScreen), matching: find.byType(Scrollable)).last)
+              .position
+              .pixels,
+          greaterThan(0));
     });
 
     testWidgets('next and previous move by one ayah, across surahs, without moving the reader', (tester) async {
@@ -169,7 +213,7 @@ void main() {
 
     testWidgets('the first ayah has no Previous', (tester) async {
       await launch(tester);
-      await fromAyahSheet(tester, 1, 'Translation');
+      await fromPreview(tester, 1);
       expect(
           tester
               .widget<TextButton>(find.ancestor(of: find.text('Previous ayah'), matching: find.byType(TextButton)))
@@ -182,6 +226,8 @@ void main() {
       await fromAyahSheet(tester, 2, 'Tafsir');
       await tester.tap(find.byTooltip('Choose the text'));
       await settle(tester);
+      await tester.tap(find.text('Tafsir')); // which text: the translation or the tafsir
+      await settle(tester);
       expect(find.text('Choose a tafsir'), findsOneWidget);
       await tester.tap(find.text('Al-Mukhtasar (French)'));
       await settle(tester);
@@ -192,11 +238,9 @@ void main() {
 
     testWidgets('in French: Hamidullah and the French Mukhtasar, with no language label', (tester) async {
       await launch(tester, {'language': 'fr'});
-      await fromAyahSheet(tester, 2, 'Traduction');
+      await fromPreview(tester, 2);
       expect(find.text(await textOf('french_hameedullah', 2)), findsOneWidget);
       expect(find.textContaining('Muhammad Hamidullah · version 1.0.2'), findsOneWidget);
-      await tester.tap(find.text('Tafsir').last);
-      await settle(tester);
       expect(find.text(await textOf('french_mokhtasar', 2)), findsOneWidget);
       expect(find.textContaining('En '), findsNothing);
     });
@@ -206,8 +250,6 @@ void main() {
       await fromAyahSheet(tester, 2, 'تفسير');
       expect(find.text(await textOf('arabic_moyassar', 2)), findsOneWidget);
       expect(find.text('التفسير الميسر'), findsOneWidget);
-      await tester.tap(find.text('ترجمة').last);
-      await settle(tester);
       expect(find.text(await textOf('english_saheeh', 2)), findsOneWidget);
       expect(find.text('باللغة الإنجليزية'), findsOneWidget);
       // The English text keeps its own direction inside the Arabic interface.
@@ -219,7 +261,8 @@ void main() {
       await launch(tester);
       h.studyTexts = (_) => Future.error(const FormatException('damaged'));
       await fromAyahSheet(tester, 2, 'Translation');
-      expect(find.textContaining('could not be opened'), findsOneWidget);
+      expect(find.textContaining('could not be opened'), findsNWidgets(2), reason: 'the translation and the tafsir');
+      expect(find.byKey(const ValueKey('ayah-translation-preview')), findsNothing);
     });
 
     testWidgets('More opens it at the reading position; Settings shows and changes the choice', (tester) async {
@@ -255,7 +298,7 @@ void main() {
         return loadStudyTextFile(s);
       };
       await fromAyahSheet(tester, 2, 'Translation');
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNWidgets(2), reason: 'the translation and the tafsir');
       gate.complete();
       await settle(tester);
       expect(find.text(await textOf('english_saheeh', 2)), findsOneWidget);

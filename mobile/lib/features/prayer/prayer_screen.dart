@@ -17,7 +17,6 @@ import '../../l10n/l10n.dart';
 import '../../data/khatm.dart' show dateOnly;
 import '../heart/heart_controller.dart' show heartShownProvider, salahProvider;
 import '../heart/heart_parts.dart' show PrayerCheck;
-import '../myday/my_day_summary.dart';
 import 'adhan_sync.dart';
 import 'place_screen.dart';
 import 'prayer_controller.dart';
@@ -89,6 +88,31 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     final l = context.l10n;
     final saved = await ref.read(prayerSettingsProvider.notifier).update(change);
     if (!saved) messenger.showSnackBar(SnackBar(content: Text(l.prayerNotSaved)));
+  }
+
+  /// The prayer times in the notification bar (PLAN.md §53.3): on asks for
+  /// permission to notify first, as the adhan does.
+  Future<void> _setBar(bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    if (on) {
+      bool allowed;
+      try {
+        allowed = await ref.read(remindersProvider).requestPermission();
+      } catch (_) {
+        allowed = false;
+      }
+      if (!allowed) {
+        messenger.showSnackBar(SnackBar(content: Text(l.reminderBlocked)));
+        return;
+      }
+    }
+    final saved = await ref.read(prayerSettingsProvider.notifier).update((s) => s.withBar(on: on));
+    if (!saved) {
+      messenger.showSnackBar(SnackBar(content: Text(l.prayerNotSaved)));
+    } else if (on) {
+      messenger.showSnackBar(SnackBar(content: Text(l.prayerBarSet)));
+    }
   }
 
   Future<void> _chooseAlert(Prayer prayer, AdhanAlert current) async {
@@ -189,8 +213,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           const SizedBox(height: RubricSpace.s4),
           PlaceFailureNotice(failure: _failure!),
         ],
-        // Tasks on the clock work without a place.
-        const MyDaySummary(),
       ],
     );
   }
@@ -263,7 +285,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             ],
           ),
         ],
-        const MyDaySummary(),
         RubricGroup(
           label: l.adhan,
           children: [
@@ -304,6 +325,18 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             onAction: () => allowAdhanAlarms(ref),
           ),
         ],
+        RubricGroup(
+          label: l.prayerBarGroup,
+          children: [
+            RubricRow(
+              key: const ValueKey('prayer-bar'),
+              label: l.prayerBar,
+              detail: l.prayerBarDetail,
+              onTap: () => _setBar(!settings.barOn),
+              trailing: Switch(value: settings.barOn, onChanged: _setBar),
+            ),
+          ],
+        ),
         RubricGroup(
           label: l.groupCalculation,
           children: [

@@ -27,6 +27,22 @@ void main() {
     for (final level in [0.9, 0.93, 0.97, 0.999, 1.0]) {
       expect(layers(level), layers(LightModel.luminous), reason: '$level');
       expect(HeartMotion.strengthAt(level), 1, reason: '$level');
+      final life = HeartLife.at(level), top = HeartLife.at(LightModel.luminous);
+      expect([
+        life.rays,
+        life.specks,
+        life.speckOpacity,
+        life.glint,
+        life.rim,
+        life.ember
+      ], [
+        top.rays,
+        top.specks,
+        top.speckOpacity,
+        top.glint,
+        top.rim,
+        top.ember
+      ], reason: 'its screen\'s layers at $level');
       expect(LightCalendar.alphaOf(level), 1, reason: '$level');
     }
     // The spec's fullest values (heart-spec.md §1.3, L = 1).

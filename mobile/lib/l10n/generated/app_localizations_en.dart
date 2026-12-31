@@ -1621,6 +1621,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanSet => 'Adhan on';
 
   @override
+  String get prayerBarGroup => 'Notification bar';
+
+  @override
+  String get prayerBar => 'Prayer times in the notification bar';
+
+  @override
+  String get prayerBarDetail => 'Today’s prayers and the time left until the next, always at hand';
+
+  @override
+  String get prayerBarChannel => 'Prayer times';
+
+  @override
+  String get prayerBarSet => 'Prayer times are in the notification bar';
+
+  @override
   String adhanFor(String prayer) {
     return 'Adhan for $prayer';
   }
@@ -1959,6 +1974,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duasNone => 'No duas in this version of Rafiq.';
+
+  @override
+  String get myDuas => 'My duas';
+
+  @override
+  String get duasByPurpose => 'By purpose';
+
+  @override
+  String get myDuaAdd => 'Write a dua';
+
+  @override
+  String get myDuaAddDetail => 'In your own words, kept on this phone';
+
+  @override
+  String get myDuaNew => 'New dua';
+
+  @override
+  String get myDuaEdit => 'Edit dua';
+
+  @override
+  String get myDuaTitleHint => 'Title (optional)';
+
+  @override
+  String get myDuaTextHint => 'Write your dua';
+
+  @override
+  String get myDuaSave => 'Save';
+
+  @override
+  String get myDuaEditAction => 'Edit';
+
+  @override
+  String get myDuaDelete => 'Delete';
+
+  @override
+  String get myDuaDeleted => 'Dua deleted';
+
+  @override
+  String get myDuaDiscardTitle => 'Discard your changes?';
+
+  @override
+  String get myDuaDiscard => 'Discard';
+
+  @override
+  String get myDuaKeepEditing => 'Keep editing';
+
+  @override
+  String get myDuaNotSaved => 'Could not save on this phone. Try again.';
 
   @override
   String duaTimes(int count) {
@@ -3136,12 +3199,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutCreditsDetail => 'Where the Quran text, translations, adhkar and data come from';
 
   @override
-  String get aboutLicences => 'Licences';
-
-  @override
-  String get aboutLicencesDetail => 'The licences of the fonts, data and software Rafiq uses';
-
-  @override
   String get developerShown => 'Developer settings shown';
 
   @override
@@ -3149,4 +3206,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyContact => 'If you write to this address, your message is used only to answer you.';
+
+  @override
+  String get progressTitle => 'Your progress';
+
+  @override
+  String get chartConsistency => 'Consistency';
+
+  @override
+  String get chartReading => 'Reading';
+
+  @override
+  String get chartPrayers => 'Prayers';
+
+  @override
+  String get chartConsistencyCaption => 'Each day’s prayers, Quran and adhkar';
+
+  @override
+  String get chartPrayersCaption => 'The prayers you noted each day';
+
+  @override
+  String daysWithDeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with something noted',
+      one: '1 day with something noted',
+      zero: 'nothing noted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String semConsistencyGrid(int weeks, String days) {
+    return 'Consistency chart, the last $weeks weeks: $days.';
+  }
+
+  @override
+  String semPrayersGrid(int weeks, String prayers) {
+    return 'Prayers chart, the last $weeks weeks: $prayers.';
+  }
 }

@@ -115,8 +115,7 @@ void main() {
     }
 
     Future<void> openAdhkar(WidgetTester tester) async {
-      await tapNav(tester, 'More');
-      await tester.tap(find.text('Adhkar'));
+      await tapNav(tester, 'Adhkar');
       await settle(tester);
       await tester.ensureVisible(find.text('Dhikr reminders').last);
       await settle(tester);
@@ -181,8 +180,7 @@ void main() {
         expect((t.said, t.meaning), (null, null), reason: 'the words are Arabic');
         expect(t.expanded, t.arabic);
       }
-      await tapNav(tester, 'المزيد');
-      await tester.tap(find.text('الأذكار'));
+      await tapNav(tester, 'الأذكار');
       await settle(tester);
       await tester.ensureVisible(find.text('كم مرة'));
       await settle(tester);
