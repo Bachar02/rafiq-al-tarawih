@@ -2212,6 +2212,7 @@ Version 1.0.0+11 is in Google Play Closed testing (12 testers, 14 days). These c
 ### 53.5 Version 1.0.2+13 (test build)
 
 - Version **1.0.2+13**. A test APK for the owner's phone (arm64, sideload, signed with our key, versionCode 2013): `C:\Users\bacha\rafiq-releases\1.0.2+13-test\`. Not the release: the Play bundle and both APKs are built when the update is ready, after the phone pass.
+- **The release (2 January 2027):** built from master at the merge of everything through §53.9, in `C:\Users\bacha\rafiq-releases\1.0.2+13\`: `rafiq-1.0.2-play.aab` (versionCode 13, for the production update on Play), `rafiq-1.0.2-arm64.apk` (2013) and `rafiq-1.0.2-arm32.apk` (1013) for sideloading, each with its symbols folder; all signed with the upload key (SHA-256 `1A:C4:97:…:C1:14`). The store's "What's new" in English, French and Arabic, each under 500 characters, in `whats-new.txt` beside them.
 - **Phone pass, still to do:** the prayer times in the notification bar (collapsed and expanded, light and dark, Arabic; the countdown; moving on at a prayer with and without "Alarms & reminders"; after a restart); the vibration when a dhikr is complete, with the phone's touch vibration off; My duas; the sheets with the three-button bar.
 
 ### 53.6 Translation and tafsir together (a tester's request)
